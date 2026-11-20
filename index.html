@@ -1,0 +1,1879 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#166534" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Ranking Campeões" />
+  <title>SantriRank Pro — Campeão da Construção (Brasília-DF)</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            campeao: {
+              green: '#15803D',
+              greenDark: '#166534',
+              greenSoft: '#F0FDF4',
+              amber: '#B45309',
+              amberLight: '#D97706',
+              amberSoft: '#FFFBEB',
+              gold: '#CA8A04',
+              surface: '#F7F8FA',
+              card: '#FFFFFF',
+              line: '#E6E8EC',
+              ink: '#111827',
+              muted: '#6B7280',
+              subtle: '#9CA3AF'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #F7F8FA;
+      color: #111827;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .hairline-card {
+      background: #FFFFFF;
+      border: 1px solid #E6E8EC;
+      box-shadow: 0 2px 10px -4px rgba(17, 24, 39, 0.04);
+    }
+
+    .podio-gold {
+      background: linear-gradient(180deg, #FFFDF7 0%, #FFFBEB 100%);
+      border: 1px solid #FDE68A;
+      box-shadow: 0 4px 14px -6px rgba(180, 83, 9, 0.14);
+    }
+
+    .podio-crown {
+      background: linear-gradient(180deg, #F9FEFB 0%, #F0FDF4 100%);
+      border: 1px solid #BBF7D0;
+      box-shadow: 0 4px 14px -6px rgba(21, 128, 61, 0.12);
+    }
+
+    .podio-bronze {
+      background: linear-gradient(180deg, #FFFDFB 0%, #FFF7ED 100%);
+      border: 1px solid #FED7AA;
+      box-shadow: 0 4px 14px -6px rgba(194, 65, 12, 0.10);
+    }
+
+    .btn-primary {
+      background: #166534;
+      color: #FFFFFF;
+      border: 1px solid #14532D;
+      transition: background-color 150ms ease, transform 120ms ease, box-shadow 150ms ease;
+      box-shadow: 0 2px 6px rgba(22, 101, 52, 0.18);
+    }
+    .btn-primary:hover {
+      background: #15803D;
+    }
+    .btn-primary:active {
+      transform: scale(0.99);
+    }
+
+    .btn-ghost {
+      background: #FFFFFF;
+      color: #374151;
+      border: 1px solid #E6E8EC;
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }
+    .btn-ghost:hover {
+      background: #F9FAFB;
+      border-color: #D1D5DB;
+    }
+
+    .phone-shell {
+      background: #18181B;
+      border: 3px solid #27272A;
+      box-shadow: 0 24px 54px -16px rgba(17, 24, 39, 0.18);
+    }
+
+    .phone-viewport {
+      background: #F7F8FA;
+      scrollbar-width: thin;
+      scrollbar-color: #E5E7EB transparent;
+    }
+    .phone-viewport::-webkit-scrollbar {
+      width: 4px;
+    }
+    .phone-viewport::-webkit-scrollbar-thumb {
+      background: #E5E7EB;
+      border-radius: 9999px;
+    }
+
+    @keyframes scanLine {
+      0%, 100% { transform: translateY(8px); opacity: 0.35; }
+      50% { transform: translateY(108px); opacity: 0.95; }
+    }
+    .scan-laser {
+      animation: scanLine 2.6s ease-in-out infinite;
+    }
+
+    .thin-track {
+      height: 6px;
+      background: #EEF0F4;
+      border-radius: 9999px;
+      overflow: hidden;
+    }
+    .thin-fill {
+      height: 100%;
+      border-radius: 9999px;
+      transition: width 400ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Barra Superior Minimalista -->
+  <header class="w-full bg-white/90 backdrop-blur border-b border-campeao-line sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-xl bg-campeao-greenSoft border border-campeao-green/20 flex items-center justify-center text-campeao-greenDark shrink-0">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+            <path d="M4 22h16" />
+            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <span class="font-semibold text-sm text-campeao-ink">SantriRank Pro</span>
+          <span class="hidden sm:inline text-xs text-campeao-muted ml-2">Campeão da Construção • Brasília-DF</span>
+        </div>
+      </div>
+
+      <!-- Seletor de Telas (Desktop) -->
+      <nav aria-label="Telas do aplicativo" class="hidden md:flex items-center gap-1 bg-campeao-surface p-1 rounded-xl border border-campeao-line">
+        <button data-screen-tab="login" onclick="selectScreen('login')" class="screen-tab px-3 py-1 rounded-lg text-xs font-medium transition cursor-pointer"></button>
+        <button data-screen-tab="ranking" onclick="selectScreen('ranking')" class="screen-tab px-3 py-1 rounded-lg text-xs font-medium transition cursor-pointer"></button>
+        <button data-screen-tab="scanner" onclick="selectScreen('scanner')" class="screen-tab px-3 py-1 rounded-lg text-xs font-medium transition cursor-pointer"></button>
+        <button data-screen-tab="equipe" onclick="selectScreen('equipe')" class="screen-tab px-3 py-1 rounded-lg text-xs font-medium transition cursor-pointer"></button>
+        <button data-screen-tab="relatorios" onclick="selectScreen('relatorios')" class="screen-tab px-3 py-1 rounded-lg text-xs font-medium transition cursor-pointer"></button>
+      </nav>
+
+      <!-- Modo de Visualização & Perfil ADM/Operador -->
+      <div class="flex items-center gap-2">
+        <div class="flex items-center bg-campeao-surface p-0.5 rounded-xl border border-campeao-line">
+          <button
+            id="roleAdmBtn"
+            onclick="setUserRole('adm')"
+            class="px-2.5 py-1 rounded-lg text-xs font-medium bg-campeao-greenDark text-white transition cursor-pointer"
+          >
+            ADM
+          </button>
+          <button
+            id="roleOpBtn"
+            onclick="setUserRole('operador')"
+            class="px-2.5 py-1 rounded-lg text-xs font-medium text-campeao-muted hover:text-campeao-ink transition cursor-pointer"
+          >
+            Operador
+          </button>
+        </div>
+
+        <div class="hidden sm:flex items-center bg-campeao-surface p-0.5 rounded-xl border border-campeao-line">
+          <button
+            id="modeSingleBtn"
+            onclick="setViewMode('single')"
+            class="px-2.5 py-1 rounded-lg text-xs font-medium bg-white text-campeao-ink shadow-2xs transition cursor-pointer"
+          >
+            Foco
+          </button>
+          <button
+            id="modeSideBtn"
+            onclick="setViewMode('side')"
+            class="px-2.5 py-1 rounded-lg text-xs font-medium text-campeao-muted hover:text-campeao-ink transition cursor-pointer"
+          >
+            Lado a Lado
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Seletor de Telas (Mobile) -->
+    <nav aria-label="Telas mobile" class="md:hidden px-4 pb-2.5 flex items-center gap-1.5 overflow-x-auto">
+      <button data-screen-tab="login" onclick="selectScreen('login')" class="screen-tab shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer"></button>
+      <button data-screen-tab="ranking" onclick="selectScreen('ranking')" class="screen-tab shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer"></button>
+      <button data-screen-tab="scanner" onclick="selectScreen('scanner')" class="screen-tab shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer"></button>
+      <button data-screen-tab="equipe" onclick="selectScreen('equipe')" class="screen-tab shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer"></button>
+      <button data-screen-tab="relatorios" onclick="selectScreen('relatorios')" class="screen-tab shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer"></button>
+    </nav>
+  </header>
+
+  <!-- Toast Discreto -->
+  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden max-w-xs">
+    <div id="toastInner" class="rounded-2xl px-4 py-2.5 text-white font-medium text-xs shadow-lg flex items-center gap-2 bg-campeao-ink">
+      <span id="toastDot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+      <span id="toastText">Atualizado.</span>
+    </div>
+  </div>
+
+  <!-- Área Central -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col items-center justify-center">
+    <div id="showcaseContainer" class="w-full flex flex-col items-center justify-center"></div>
+  </main>
+
+  <!-- Bottom Sheet / Modal Minimalista de Perfil -->
+  <div id="profileModal" class="fixed inset-0 z-50 hidden bg-black/35 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeProfileModal()">
+    <div class="bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-3xl border border-campeao-line shadow-xl overflow-hidden" onclick="event.stopPropagation()">
+      <div id="profileModalContent"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // ÍCONES VETORIAIS (ICONS) & RÓTULOS
+    // =========================================================================
+
+    const SCREEN_LABELS = {
+      login: 'Login',
+      ranking: 'Ranking',
+      scanner: 'Scanner',
+      equipe: 'Equipe',
+      relatorios: 'Relatórios'
+    };
+
+    const ICONS = {
+      trophy: `
+        <svg class="w-3.5 h-3.5 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+          <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+          <path d="M4 22h16" />
+          <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+          <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+          <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+        </svg>
+      `,
+      crown: `
+        <svg class="w-4 h-4 text-emerald-700" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M3 18h18v2H3v-2zm1.5-10 4.5 4.5L12 6l3 6.5L19.5 8 18 16H6L4.5 8z" />
+        </svg>
+      `,
+      medal: `
+        <svg class="w-3.5 h-3.5 text-orange-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="14" r="6" />
+          <path d="M8.21 8.89 7 3h10l-1.21 5.89" />
+        </svg>
+      `,
+      chevron: `
+        <svg class="w-4 h-4 text-campeao-subtle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="m9 18 6-6-6-6" />
+        </svg>
+      `,
+      lock: `
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+        </svg>
+      `,
+      shield: `
+        <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
+        </svg>
+      `,
+      camera: `
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+          <circle cx="12" cy="13" r="3.5" />
+        </svg>
+      `,
+      paperclip: `
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+        </svg>
+      `,
+      navRanking: `
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+          <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+          <path d="M4 22h16" />
+          <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+          <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+          <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+        </svg>
+      `,
+      navScanner: `
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+          <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+          <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+          <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+          <circle cx="12" cy="12" r="3" />
+        </svg>
+      `,
+      navEquipe: `
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+          <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+        </svg>
+      `,
+      navRelatorios: `
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 3v18h18" />
+          <path d="m19 9-5 5-4-4-3 3" />
+        </svg>
+      `
+    };
+
+    // =========================================================================
+    // DADOS E ESTADO DO PROTÓTIPO
+    // =========================================================================
+
+    const PERIODS = {
+      hoje: { label: 'Hoje', factor: 0.22 },
+      semana: { label: 'Semana', factor: 1.0 },
+      mes: { label: 'Mês', factor: 3.85 }
+    };
+
+    const INITIAL_EMPLOYEES = [
+      {
+        id: 'emp-1',
+        matricula: 'CC-104',
+        nome: 'Rafael Souza',
+        cargo: 'Conferente de Madeira',
+        setor: 'Pátio SIA • Brasília-DF',
+        tier: 'Mestre',
+        pontosSemana: 2840,
+        volumeM3: 148.5,
+        pesoKg: 64200,
+        notas: 46,
+        metaPct: 94
+      },
+      {
+        id: 'emp-2',
+        matricula: 'CC-112',
+        nome: 'Camila Ferreira',
+        cargo: 'Operadora de Empilhadeira',
+        setor: 'Carga & Descarga • Brasília-DF',
+        tier: 'Ouro',
+        pontosSemana: 2690,
+        volumeM3: 162.0,
+        pesoKg: 71800,
+        notas: 41,
+        metaPct: 89
+      },
+      {
+        id: 'emp-3',
+        matricula: 'CC-108',
+        nome: 'Lucas Mendes',
+        cargo: 'Almoxarife',
+        setor: 'Estoque de Chapas • Brasília-DF',
+        tier: 'Ouro',
+        pontosSemana: 2410,
+        volumeM3: 119.2,
+        pesoKg: 49500,
+        notas: 38,
+        metaPct: 82
+      },
+      {
+        id: 'emp-4',
+        matricula: 'CC-119',
+        nome: 'Juliana Rocha',
+        cargo: 'Separadora de Carga',
+        setor: 'Separação • Brasília-DF',
+        tier: 'Prata',
+        pontosSemana: 2085,
+        volumeM3: 96.4,
+        pesoKg: 38900,
+        notas: 33,
+        metaPct: 74
+      },
+      {
+        id: 'emp-5',
+        matricula: 'CC-125',
+        nome: 'Bruno Almeida',
+        cargo: 'Expedição',
+        setor: 'Logística • Brasília-DF',
+        tier: 'Prata',
+        pontosSemana: 1860,
+        volumeM3: 88.0,
+        pesoKg: 41200,
+        notas: 29,
+        metaPct: 68
+      },
+      {
+        id: 'emp-6',
+        matricula: 'CC-131',
+        nome: 'Patrícia Lima',
+        cargo: 'Conferente de Madeira',
+        setor: 'Beneficiamento • Brasília-DF',
+        tier: 'Bronze',
+        pontosSemana: 1620,
+        volumeM3: 74.8,
+        pesoKg: 31400,
+        notas: 25,
+        metaPct: 61
+      },
+      {
+        id: 'emp-7',
+        matricula: 'CC-138',
+        nome: 'Diego Costa',
+        cargo: 'Operador de Empilhadeira',
+        setor: 'Pátio Taguatinga • DF',
+        tier: 'Bronze',
+        pontosSemana: 1445,
+        volumeM3: 69.5,
+        pesoKg: 33700,
+        notas: 22,
+        metaPct: 55
+      }
+    ];
+
+    const OCR_PRESETS = [
+      { id: 'n1', code: 'NF-e 48.912', desc: 'Vigas e Caibros Itaúba', volumeM3: 14.5, pesoKg: 6250 },
+      { id: 'n2', code: 'Romaneio 9.304', desc: 'Compensado Naval 18mm', volumeM3: 11.2, pesoKg: 4180 },
+      { id: 'n3', code: 'Pedido 7.185', desc: 'Eucalipto Tratado', volumeM3: 18.0, pesoKg: 7900 }
+    ];
+
+    const INITIAL_NOTES = [
+      {
+        id: 'note-1',
+        autor: 'Rafael Souza',
+        titulo: 'Lote de vigas 6x12 conferido',
+        detalhe: 'Fardo separado para entrega em Águas Claras.',
+        tempo: '15:40'
+      },
+      {
+        id: 'note-2',
+        autor: 'Camila Ferreira',
+        titulo: 'Descarga doca 02 liberada',
+        detalhe: 'Carreta de chapas concluída no pátio SIA.',
+        tempo: '14:15'
+      },
+      {
+        id: 'note-3',
+        autor: 'Lucas Mendes',
+        titulo: 'Inventário OSB 15mm atualizado',
+        detalhe: 'Conferência semanal sem divergências.',
+        tempo: 'Ontem'
+      }
+    ];
+
+    const REPORT_DATASETS = {
+      geral: {
+        label: 'Geral Madeireira',
+        months: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun'],
+        seriesA: [6.2, 5.0, 4.6, 2.3, 9.3, 6.7],
+        seriesB: [0.9, 3.4, 6.7, 11.0, 7.1, 9.3],
+        seriesC: [3.0, 1.7, 0.9, 5.0, 0.9, 5.0],
+        ocrEfficiency: '98,4%',
+        auditedReceipts: 234
+      },
+      patio: {
+        label: 'Pátio & Corte',
+        months: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun'],
+        seriesA: [5.4, 6.1, 5.8, 4.1, 8.8, 7.4],
+        seriesB: [1.8, 4.2, 7.5, 10.4, 8.2, 9.8],
+        seriesC: [2.6, 2.2, 1.5, 4.6, 2.1, 4.8],
+        ocrEfficiency: '97,9%',
+        auditedReceipts: 112
+      },
+      expedicao: {
+        label: 'Expedição',
+        months: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun'],
+        seriesA: [7.0, 5.6, 5.1, 3.5, 9.8, 8.1],
+        seriesB: [1.4, 3.9, 6.1, 11.4, 7.9, 10.2],
+        seriesC: [3.5, 2.5, 1.8, 5.4, 1.9, 5.6],
+        ocrEfficiency: '99,1%',
+        auditedReceipts: 78
+      },
+      balcao: {
+        label: 'Balcão Brasília',
+        months: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun'],
+        seriesA: [4.8, 4.4, 5.2, 3.9, 7.9, 6.9],
+        seriesB: [2.1, 3.8, 5.9, 9.6, 6.8, 8.7],
+        seriesC: [2.2, 1.9, 1.4, 4.1, 1.6, 4.3],
+        ocrEfficiency: '98,0%',
+        auditedReceipts: 44
+      }
+    };
+
+    let appState = {
+      activeScreen: 'ranking',
+      userRole: 'adm',
+      viewMode: 'single',
+      rankingPeriod: 'semana',
+      loginId: 'ADM-001',
+      loginPin: '••••',
+      employees: JSON.parse(JSON.stringify(INITIAL_EMPLOYEES)),
+      notes: JSON.parse(JSON.stringify(INITIAL_NOTES)),
+      scanPhotoSource: '',
+      scanPhotoName: '',
+      scanObservation: '',
+      equipeTab: 'equipe',
+      reportSector: 'geral',
+      reportWindow: 'semestre',
+      visibleSeries: { A: true, B: true, C: true },
+      selectedChartPoint: { series: 'B', index: 3 },
+      admFilterEmployeeId: 'all',
+      admMetaSemanal: 2200,
+      admAuditStatus: {
+        'emp-1': 'Aprovado',
+        'emp-2': 'Aprovado',
+        'emp-3': 'Pendente'
+      },
+      exportedFormat: '',
+      exportedAt: ''
+    };
+
+    // =========================================================================
+    // FUNÇÕES AUXILIARES E CONTROLE DE NAVEGAÇÃO
+    // =========================================================================
+
+    function calcularPontuacao(volumeM3, pesoKg) {
+      const vol = Number(volumeM3) || 0;
+      const peso = Number(pesoKg) || 0;
+      return Math.max(10, Math.round(vol * 12 + peso * 0.025));
+    }
+
+    function getScaledPoints(basePts) {
+      const factor = PERIODS[appState.rankingPeriod]?.factor || 1;
+      return Math.round(basePts * factor);
+    }
+
+    function getSortedEmployees() {
+      return [...appState.employees].sort(
+        (a, b) => getScaledPoints(b.pontosSemana) - getScaledPoints(a.pontosSemana)
+      );
+    }
+
+    function getInitials(nome) {
+      const parts = String(nome || '').trim().split(/\s+/).filter(Boolean);
+      if (parts.length === 0) return 'CC';
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      const text = document.getElementById('toastText');
+      if (!banner || !text) return;
+      text.textContent = msg;
+      banner.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 2800);
+    }
+
+    function selectScreen(screenKey) {
+      appState.activeScreen = screenKey;
+      if (appState.viewMode !== 'single') {
+        setViewMode('single');
+        return;
+      }
+      renderApp();
+    }
+
+    function setUserRole(role) {
+      appState.userRole = role === 'adm' ? 'adm' : 'operador';
+      appState.loginId = appState.userRole === 'adm' ? 'ADM-001' : 'MAT-104';
+
+      const admBtn = document.getElementById('roleAdmBtn');
+      const opBtn = document.getElementById('roleOpBtn');
+      if (admBtn && opBtn) {
+        if (appState.userRole === 'adm') {
+          admBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-medium bg-campeao-greenDark text-white transition cursor-pointer';
+          opBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-medium text-campeao-muted hover:text-campeao-ink transition cursor-pointer';
+        } else {
+          opBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-medium bg-campeao-ink text-white transition cursor-pointer';
+          admBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-medium text-campeao-muted hover:text-campeao-ink transition cursor-pointer';
+        }
+      }
+
+      renderApp();
+      showToast(
+        appState.userRole === 'adm'
+          ? 'Modo Administrador (ADM) ativado.'
+          : 'Modo Operador ativado.'
+      );
+    }
+
+    function setViewMode(mode) {
+      appState.viewMode = mode === 'side' ? 'side' : 'single';
+      const singleBtn = document.getElementById('modeSingleBtn');
+      const sideBtn = document.getElementById('modeSideBtn');
+      if (singleBtn && sideBtn) {
+        if (appState.viewMode === 'single') {
+          singleBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-medium bg-white text-campeao-ink shadow-2xs transition cursor-pointer';
+          sideBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-medium text-campeao-muted hover:text-campeao-ink transition cursor-pointer';
+        } else {
+          sideBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-medium bg-white text-campeao-ink shadow-2xs transition cursor-pointer';
+          singleBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-medium text-campeao-muted hover:text-campeao-ink transition cursor-pointer';
+        }
+      }
+      renderApp();
+    }
+
+    // =========================================================================
+    // 1. LOGIN — IDENTIDADE VISUAL BRASÍLIA & PERFIL DE ACESSO (ADM / OPERADOR)
+    // =========================================================================
+
+    function renderLoginScreen() {
+      const isAdm = appState.userRole === 'adm';
+      return `
+        <div class="pt-3 pb-2 space-y-5">
+          <div class="text-center space-y-2.5">
+            <div class="mx-auto w-14 h-14 rounded-2xl bg-campeao-greenSoft border border-campeao-green/20 flex items-center justify-center text-campeao-greenDark">
+              <svg class="w-7 h-7" viewBox="0 0 32 32" fill="none">
+                <path d="M4 23H28" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <path d="M8 23C10.5 14.5 13.5 14.5 16 23C18.5 14.5 21.5 14.5 24 23" stroke="#B45309" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="16" cy="9" r="2.2" fill="currentColor"/>
+              </svg>
+            </div>
+            <div>
+              <p class="text-[11px] font-semibold uppercase tracking-widest text-campeao-amber">
+                Madeireira Campeão da Construção
+              </p>
+              <h1 class="text-xl font-bold tracking-tight text-campeao-ink mt-0.5">
+                SantriRank Pro
+              </h1>
+              <p class="text-xs text-campeao-muted">Brasília - DF</p>
+            </div>
+          </div>
+
+          <div class="hairline-card rounded-3xl p-4 space-y-3.5">
+            <div>
+              <label class="block text-[11px] font-medium text-campeao-muted mb-1">Perfil de Acesso</label>
+              <div class="grid grid-cols-2 gap-1.5 bg-campeao-surface p-1 rounded-xl border border-campeao-line">
+                <button
+                  type="button"
+                  onclick="setUserRole('operador')"
+                  class="py-1.5 rounded-lg text-xs font-medium transition cursor-pointer ${
+                    !isAdm ? 'bg-white text-campeao-ink shadow-2xs' : 'text-campeao-muted'
+                  }"
+                >
+                  Operador
+                </button>
+                <button
+                  type="button"
+                  onclick="setUserRole('adm')"
+                  class="py-1.5 rounded-lg text-xs font-medium transition cursor-pointer ${
+                    isAdm ? 'bg-campeao-greenDark text-white' : 'text-campeao-muted'
+                  }"
+                >
+                  Administrador (ADM)
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-medium text-campeao-muted mb-1">
+                ${isAdm ? 'Código ADM ou e-mail' : 'Matrícula ou e-mail'}
+              </label>
+              <input
+                type="text"
+                value="${escapeHtml(appState.loginId)}"
+                oninput="appState.loginId = this.value"
+                placeholder="${isAdm ? 'ADM-001' : 'MAT-104'}"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-campeao-line bg-campeao-surface/60 text-xs font-medium text-campeao-ink focus:outline-none focus:bg-white focus:border-campeao-green transition"
+              />
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-medium text-campeao-muted mb-1">Senha</label>
+              <input
+                type="password"
+                value="${escapeHtml(appState.loginPin)}"
+                oninput="appState.loginPin = this.value"
+                placeholder="••••"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-campeao-line bg-campeao-surface/60 text-xs font-medium text-campeao-ink focus:outline-none focus:bg-white focus:border-campeao-green transition"
+              />
+            </div>
+
+            <button
+              onclick="handleLogin()"
+              class="btn-primary w-full py-2.5 rounded-xl text-xs font-semibold cursor-pointer"
+            >
+              ${isAdm ? 'Entrar como Administrador' : 'Entrar'}
+            </button>
+          </div>
+
+          <p class="text-center text-[11px] text-campeao-subtle">
+            ${isAdm ? 'Acesso completo • Inclui Relatórios Gerenciais' : 'Unidade Brasília • Uso interno'}
+          </p>
+        </div>
+      `;
+    }
+
+    function handleLogin() {
+      appState.viewMode = 'single';
+      setViewMode('single');
+      appState.activeScreen = appState.userRole === 'adm' ? 'relatorios' : 'ranking';
+      renderApp();
+      showToast(
+        appState.userRole === 'adm'
+          ? 'Sessão ADM iniciada.'
+          : 'Sessão de Operador iniciada.'
+      );
+    }
+
+    // =========================================================================
+    // 2. RANKING — TOP 3 COM COROA NO 2º LUGAR & TABELA DE LINHAS POR PERFIL
+    // =========================================================================
+
+    function renderRankingScreen() {
+      const sorted = getSortedEmployees();
+      const top3 = sorted.slice(0, 3);
+      const rest = sorted.slice(3);
+
+      return `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between pt-1">
+            <div>
+              <h1 class="text-lg font-bold tracking-tight text-campeao-ink">Ranking</h1>
+              <p class="text-[11px] text-campeao-muted">Campeão da Construção • Brasília</p>
+            </div>
+
+            <div class="flex bg-white p-0.5 rounded-xl border border-campeao-line">
+              ${Object.entries(PERIODS).map(([key, info]) => {
+                const active = appState.rankingPeriod === key;
+                return `
+                  <button
+                    onclick="setRankingPeriod('${key}')"
+                    class="px-2.5 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer ${
+                      active ? 'bg-campeao-greenDark text-white' : 'text-campeao-muted hover:text-campeao-ink'
+                    }"
+                  >
+                    ${info.label}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between px-0.5">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-campeao-muted">Destaques</span>
+              <span class="text-[11px] text-campeao-subtle">Top 3</span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 items-end">
+              ${top3[1] ? renderPodiumCard(top3[1], 2) : ''}
+              ${top3[0] ? renderPodiumCard(top3[0], 1) : ''}
+              ${top3[2] ? renderPodiumCard(top3[2], 3) : ''}
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between px-0.5">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-campeao-muted">Perfis</span>
+              <span class="text-[11px] text-campeao-subtle">Pontuação</span>
+            </div>
+
+            <div class="hairline-card rounded-2xl divide-y divide-campeao-line overflow-hidden">
+              ${rest.map((emp, idx) => renderProfileRow(emp, idx + 4)).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPodiumCard(emp, pos) {
+      const pts = getScaledPoints(emp.pontosSemana);
+      const firstName = emp.nome.split(' ')[0];
+
+      if (pos === 1) {
+        return `
+          <button
+            onclick="openProfileModal('${emp.id}')"
+            class="podio-gold relative rounded-2xl p-2.5 pt-3.5 min-h-[162px] flex flex-col items-center justify-between text-center ring-1 ring-amber-400/50 transition hover:brightness-[0.99] cursor-pointer"
+          >
+            <div class="w-full flex items-center justify-between">
+              <span class="px-1.5 py-0.5 rounded-md bg-amber-500 text-white text-[9px] font-bold tracking-wide">1º LÍDER</span>
+              ${ICONS.trophy}
+            </div>
+
+            <div class="my-1.5 flex flex-col items-center">
+              <div class="relative mt-2 mb-1.5">
+                <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 text-amber-500 drop-shadow-xs">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M3 18h18v2H3v-2zm1.5-10 4.5 4.5L12 6l3 6.5L19.5 8 18 16H6L4.5 8z" />
+                  </svg>
+                </div>
+                <div class="w-11 h-11 rounded-full bg-white border-2 border-amber-400 flex items-center justify-center text-xs font-bold text-campeao-ink shadow-xs">
+                  ${getInitials(emp.nome)}
+                </div>
+              </div>
+              <p class="text-xs font-bold text-campeao-ink truncate max-w-[88px]">${firstName}</p>
+              <p class="text-[10px] text-campeao-amber font-medium truncate max-w-[88px]">${emp.cargo.split(' ')[0]}</p>
+            </div>
+
+            <span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-xs font-bold text-campeao-amber tabular-nums">
+              ${pts.toLocaleString('pt-BR')} pts
+            </span>
+          </button>
+        `;
+      }
+
+      const cfg =
+        pos === 2
+          ? {
+              cardClass: 'podio-crown min-h-[132px]',
+              icon: `<span class="text-[10px] font-semibold text-campeao-greenDark">Prata</span>`,
+              badgeText: '2º',
+              ptsClass: 'text-campeao-greenDark'
+            }
+          : {
+              cardClass: 'podio-bronze min-h-[124px]',
+              icon: ICONS.medal,
+              badgeText: '3º',
+              ptsClass: 'text-orange-700'
+            };
+
+      return `
+        <button
+          onclick="openProfileModal('${emp.id}')"
+          class="${cfg.cardClass} rounded-2xl p-2.5 flex flex-col items-center justify-between text-center transition hover:brightness-[0.99] cursor-pointer"
+        >
+          <div class="w-full flex items-center justify-between">
+            <span class="text-[10px] font-semibold text-campeao-muted">${cfg.badgeText}</span>
+            ${cfg.icon}
+          </div>
+
+          <div class="my-1.5 flex flex-col items-center">
+            <div class="w-8 h-8 rounded-full bg-white border border-campeao-line flex items-center justify-center text-[11px] font-bold text-campeao-ink mb-1.5">
+              ${getInitials(emp.nome)}
+            </div>
+            <p class="text-xs font-semibold text-campeao-ink truncate max-w-[84px]">${firstName}</p>
+            <p class="text-[10px] text-campeao-muted truncate max-w-[84px]">${emp.cargo.split(' ')[0]}</p>
+          </div>
+
+          <span class="text-xs font-bold ${cfg.ptsClass} tabular-nums">${pts.toLocaleString('pt-BR')}</span>
+        </button>
+      `;
+    }
+
+    function renderProfileRow(emp, pos) {
+      const pts = getScaledPoints(emp.pontosSemana);
+      return `
+        <button
+          onclick="openProfileModal('${emp.id}')"
+          class="w-full px-3.5 py-2.5 flex items-center gap-3 text-left hover:bg-campeao-surface/70 transition cursor-pointer"
+        >
+          <span class="w-5 text-xs font-semibold text-campeao-subtle tabular-nums">${pos}</span>
+
+          <div class="w-8 h-8 rounded-full bg-campeao-surface border border-campeao-line flex items-center justify-center text-[11px] font-semibold text-campeao-ink shrink-0">
+            ${getInitials(emp.nome)}
+          </div>
+
+          <div class="min-w-0 flex-1">
+            <p class="text-[13px] font-semibold text-campeao-ink truncate">${emp.nome}</p>
+            <p class="text-[11px] text-campeao-muted truncate">${emp.cargo}</p>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="text-xs font-semibold text-campeao-greenDark tabular-nums">${pts.toLocaleString('pt-BR')}</span>
+            ${ICONS.chevron}
+          </div>
+        </button>
+      `;
+    }
+
+    // =========================================================================
+    // 3. SCANNER — SIMPLES E DIRETO (FOTO / ANEXAR FOTO + OBSERVAÇÃO)
+    // =========================================================================
+
+    function renderScannerScreen() {
+      const hasPhoto = Boolean(appState.scanPhotoName);
+
+      return `
+        <div class="space-y-4">
+          <div class="pt-1">
+            <h1 class="text-lg font-bold tracking-tight text-campeao-ink">Scanner</h1>
+            <p class="text-[11px] text-campeao-muted">Envie a foto da nota e adicione uma observação</p>
+          </div>
+
+          <!-- Área Limpa da Foto / Preview -->
+          <div class="hairline-card rounded-3xl p-4 space-y-3">
+            ${hasPhoto ? `
+              <div class="rounded-2xl bg-campeao-greenSoft/70 border border-campeao-green/25 p-4 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-10 h-10 rounded-xl bg-white border border-campeao-green/20 flex items-center justify-center text-campeao-greenDark shrink-0">
+                    ${appState.scanPhotoSource === 'camera' ? ICONS.camera : ICONS.paperclip}
+                  </div>
+                  <div class="min-w-0">
+                    <p class="text-xs font-semibold text-campeao-ink truncate">${escapeHtml(appState.scanPhotoName)}</p>
+                    <p class="text-[10px] text-campeao-greenDark font-medium">
+                      ${appState.scanPhotoSource === 'camera' ? 'Capturada pela câmera' : 'Imagem anexada'}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onclick="clearScanPhoto()"
+                  class="px-2.5 py-1 rounded-lg text-[11px] font-medium text-campeao-muted hover:text-campeao-ink bg-white border border-campeao-line cursor-pointer"
+                >
+                  Trocar
+                </button>
+              </div>
+            ` : `
+              <div class="rounded-2xl border border-dashed border-campeao-line bg-campeao-surface/70 py-7 px-4 text-center space-y-1.5">
+                <div class="mx-auto w-10 h-10 rounded-2xl bg-white border border-campeao-line flex items-center justify-center text-campeao-greenDark">
+                  ${ICONS.camera}
+                </div>
+                <p class="text-xs font-semibold text-campeao-ink">Nenhuma foto selecionada</p>
+                <p class="text-[11px] text-campeao-muted">Tire uma foto da nota ou anexe da galeria</p>
+              </div>
+            `}
+
+            <!-- Dois Botões Principais: Tirar Foto ou Anexar Foto -->
+            <div class="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onclick="triggerScanCapture()"
+                class="btn-primary py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
+              >
+                ${ICONS.camera}
+                <span>Tirar Foto</span>
+              </button>
+
+              <label class="btn-ghost py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer">
+                ${ICONS.paperclip}
+                <span>Anexar Foto</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  class="hidden"
+                  onchange="handleAttachPhoto(event)"
+                />
+              </label>
+            </div>
+          </div>
+
+          <!-- Observação Abaixo -->
+          <div class="hairline-card rounded-3xl p-4 space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-campeao-ink mb-1">Observação</label>
+              <textarea
+                rows="3"
+                placeholder="Ex.: Carga conferida no pátio SIA, cliente aguardando..."
+                oninput="appState.scanObservation = this.value"
+                class="w-full px-3.5 py-2.5 rounded-2xl border border-campeao-line bg-campeao-surface/50 text-xs text-campeao-ink placeholder:text-campeao-subtle focus:outline-none focus:bg-white focus:border-campeao-green transition resize-none"
+              >${escapeHtml(appState.scanObservation)}</textarea>
+            </div>
+
+            <button
+              type="button"
+              onclick="submitSimpleScan()"
+              class="btn-primary w-full py-2.5 rounded-xl text-xs font-semibold cursor-pointer"
+            >
+              Enviar Nota
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function triggerScanCapture() {
+      const timeTag = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      appState.scanPhotoSource = 'camera';
+      appState.scanPhotoName = `Foto_Nota_${timeTag.replace(':', 'h')}.jpg`;
+      renderApp();
+      showToast('Foto capturada com sucesso.');
+    }
+
+    function handleAttachPhoto(event) {
+      const file = event.target?.files?.[0];
+      appState.scanPhotoSource = 'anexo';
+      appState.scanPhotoName = file ? file.name : 'Nota_Anexada.jpg';
+      renderApp();
+      showToast('Foto anexada.');
+    }
+
+    function clearScanPhoto() {
+      appState.scanPhotoSource = '';
+      appState.scanPhotoName = '';
+      renderApp();
+    }
+
+    function submitSimpleScan() {
+      if (!appState.scanPhotoName) {
+        showToast('Tire ou anexe uma foto antes de enviar.');
+        return;
+      }
+
+      const leader = getSortedEmployees()[0] || appState.employees[0];
+      const earnedPts = 145;
+      leader.pontosSemana += earnedPts;
+      leader.notas += 1;
+
+      appState.notes.unshift({
+        id: 'note-' + Date.now(),
+        autor: leader.nome,
+        titulo: `${appState.scanPhotoName} (+${earnedPts} pts)`,
+        detalhe: appState.scanObservation.trim() || 'Nota enviada sem observação adicional.',
+        tempo: 'Agora'
+      });
+
+      appState.scanPhotoSource = '';
+      appState.scanPhotoName = '';
+      appState.scanObservation = '';
+      appState.activeScreen = 'ranking';
+      renderApp();
+      showToast(`Nota enviada (+${earnedPts} pts computados).`);
+    }
+
+    function selectOcrPreset(i) {
+      appState.ocrPresetIdx = i;
+      appState.ocrVolume = OCR_PRESETS[i].volumeM3;
+      appState.ocrPeso = OCR_PRESETS[i].pesoKg;
+      renderApp();
+    }
+
+    function confirmOcrPoints() {
+      const pts = calcularPontuacao(appState.ocrVolume, appState.ocrPeso);
+      const emp = appState.employees.find((e) => e.id === appState.ocrEmployeeId) || appState.employees[0];
+      const preset = OCR_PRESETS[appState.ocrPresetIdx];
+
+      emp.pontosSemana += pts;
+      emp.volumeM3 = Number((emp.volumeM3 + Number(appState.ocrVolume || 0)).toFixed(1));
+      emp.pesoKg += Number(appState.ocrPeso || 0);
+      emp.notas += 1;
+
+      appState.notes.unshift({
+        id: 'note-' + Date.now(),
+        autor: emp.nome,
+        titulo: `${preset.code} registrada (+${pts} pts)`,
+        detalhe: `${appState.ocrVolume} m³ • ${Number(appState.ocrPeso).toLocaleString('pt-BR')} kg`,
+        tempo: 'Agora'
+      });
+
+      appState.activeScreen = 'ranking';
+      renderApp();
+      showToast(`+${pts} pts adicionados para ${emp.nome}.`);
+    }
+
+    // =========================================================================
+    // 4. EQUIPE & NOTAS
+    // =========================================================================
+
+    function renderEquipeScreen() {
+      const isEquipe = appState.equipeTab === 'equipe';
+
+      return `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between pt-1">
+            <div>
+              <h1 class="text-lg font-bold tracking-tight text-campeao-ink">Equipe & Notas</h1>
+              <p class="text-[11px] text-campeao-muted">Unidade Brasília-DF</p>
+            </div>
+
+            <div class="flex bg-white p-0.5 rounded-xl border border-campeao-line">
+              <button
+                onclick="appState.equipeTab = 'equipe'; renderApp();"
+                class="px-2.5 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer ${
+                  isEquipe ? 'bg-campeao-greenDark text-white' : 'text-campeao-muted'
+                }"
+              >
+                Equipe
+              </button>
+              <button
+                onclick="appState.equipeTab = 'notas'; renderApp();"
+                class="px-2.5 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer ${
+                  !isEquipe ? 'bg-campeao-greenDark text-white' : 'text-campeao-muted'
+                }"
+              >
+                Notas
+              </button>
+            </div>
+          </div>
+
+          ${isEquipe ? `
+            <div class="hairline-card rounded-2xl divide-y divide-campeao-line overflow-hidden">
+              ${appState.employees.map((emp) => `
+                <button
+                  onclick="openProfileModal('${emp.id}')"
+                  class="w-full px-3.5 py-3 flex items-center gap-3 text-left hover:bg-campeao-surface/70 transition cursor-pointer"
+                >
+                  <div class="w-8 h-8 rounded-full bg-campeao-greenSoft border border-campeao-green/20 flex items-center justify-center text-[11px] font-semibold text-campeao-greenDark shrink-0">
+                    ${getInitials(emp.nome)}
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <p class="text-[13px] font-semibold text-campeao-ink truncate">${emp.nome}</p>
+                    <p class="text-[11px] text-campeao-muted truncate">${emp.cargo}</p>
+                  </div>
+                  <span class="text-[11px] font-medium text-campeao-muted shrink-0">${emp.tier}</span>
+                </button>
+              `).join('')}
+            </div>
+          ` : `
+            <div class="hairline-card rounded-2xl p-3 flex gap-2">
+              <input
+                id="newNoteField"
+                type="text"
+                placeholder="Adicionar observação..."
+                class="flex-1 px-3 py-2 rounded-xl border border-campeao-line bg-campeao-surface/60 text-xs text-campeao-ink focus:outline-none focus:bg-white focus:border-campeao-green"
+              />
+              <button
+                onclick="addNote()"
+                class="btn-primary px-3.5 rounded-xl text-xs font-semibold cursor-pointer"
+              >
+                Salvar
+              </button>
+            </div>
+
+            <div class="hairline-card rounded-2xl divide-y divide-campeao-line overflow-hidden">
+              ${appState.notes.map((n) => `
+                <div class="p-3.5 space-y-1">
+                  <div class="flex items-center justify-between text-[11px] text-campeao-muted">
+                    <span class="font-medium text-campeao-greenDark">${n.autor}</span>
+                    <span>${n.tempo}</span>
+                  </div>
+                  <p class="text-xs font-semibold text-campeao-ink">${n.titulo}</p>
+                  <p class="text-[11px] text-campeao-muted">${n.detalhe}</p>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function addNote() {
+      const el = document.getElementById('newNoteField');
+      if (!el || !el.value.trim()) return;
+      appState.notes.unshift({
+        id: 'note-' + Date.now(),
+        autor: 'Equipe Brasília',
+        titulo: el.value.trim(),
+        detalhe: 'Registro operacional.',
+        tempo: 'Agora'
+      });
+      renderApp();
+      showToast('Observação adicionada.');
+    }
+
+    // =========================================================================
+    // 5. RELATÓRIOS — EXCLUSIVO ADM + GRÁFICO COMPARATIVO MULTI-SÉRIE
+    // =========================================================================
+
+    function renderRelatoriosScreen() {
+      if (appState.userRole !== 'adm') {
+        return `
+          <div class="pt-10 pb-6 px-2 text-center space-y-4">
+            <div class="mx-auto w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-campeao-amber">
+              ${ICONS.lock}
+            </div>
+            <div class="space-y-1.5">
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-amber-50 text-campeao-amber border border-amber-200">
+                Acesso Restrito • ADM
+              </span>
+              <h2 class="text-base font-bold text-campeao-ink">Relatórios Gerenciais</h2>
+              <p class="text-xs text-campeao-muted max-w-[240px] mx-auto leading-relaxed">
+                Esta área é exclusiva para administradores da Madeireira Campeão da Construção.
+              </p>
+            </div>
+            <button
+              onclick="setUserRole('adm')"
+              class="btn-primary px-4 py-2.5 rounded-xl text-xs font-semibold cursor-pointer"
+            >
+              Alternar para Administrador (ADM)
+            </button>
+          </div>
+        `;
+      }
+
+      const ds = REPORT_DATASETS[appState.reportSector] || REPORT_DATASETS.geral;
+      const startIndex = appState.reportWindow === 'trimestre' ? 3 : 0;
+      const months = ds.months.slice(startIndex);
+      const sA = ds.seriesA.slice(startIndex);
+      const sB = ds.seriesB.slice(startIndex);
+      const sC = ds.seriesC.slice(startIndex);
+
+      const sorted = getSortedEmployees();
+      const windowFactor = appState.reportWindow === 'trimestre' ? 0.55 : 1;
+      const sectorFactor = appState.reportSector === 'geral' ? 1 : 0.42;
+      const totalPts = Math.round(
+        sorted.reduce((acc, e) => acc + e.pontosSemana * 6, 0) * windowFactor * sectorFactor
+      );
+      const totalVol = (
+        sorted.reduce((acc, e) => acc + e.volumeM3 * 4, 0) * windowFactor * sectorFactor
+      ).toFixed(1);
+
+      const selectedPt = getSelectedPointSummary(months, sA, sB, sC);
+
+      return `
+        <div class="space-y-3.5">
+          <div class="flex items-start justify-between gap-2 pt-1">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <h1 class="text-lg font-bold tracking-tight text-campeao-ink">Relatórios</h1>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-campeao-greenSoft text-campeao-greenDark border border-campeao-green/20">
+                  ${ICONS.shield}
+                  ADM
+                </span>
+              </div>
+              <p class="text-[11px] text-campeao-muted">Auditoria • Campeão da Construção</p>
+            </div>
+
+            <div class="flex bg-white p-0.5 rounded-xl border border-campeao-line shrink-0">
+              <button
+                onclick="setReportWindow('semestre')"
+                class="px-2 py-1 rounded-lg text-[10px] font-semibold transition cursor-pointer ${
+                  appState.reportWindow === 'semestre'
+                    ? 'bg-campeao-greenDark text-white'
+                    : 'text-campeao-muted hover:text-campeao-ink'
+                }"
+              >
+                Jan–Jun
+              </button>
+              <button
+                onclick="setReportWindow('trimestre')"
+                class="px-2 py-1 rounded-lg text-[10px] font-semibold transition cursor-pointer ${
+                  appState.reportWindow === 'trimestre'
+                    ? 'bg-campeao-greenDark text-white'
+                    : 'text-campeao-muted hover:text-campeao-ink'
+                }"
+              >
+                Últ. 3M
+              </button>
+            </div>
+          </div>
+
+          <!-- Filtros de Setor -->
+          <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+            ${Object.entries(REPORT_DATASETS).map(([key, info]) => {
+              const active = appState.reportSector === key;
+              return `
+                <button
+                  onclick="setReportSector('${key}')"
+                  class="shrink-0 px-2.5 py-1 rounded-xl text-[11px] font-medium border transition cursor-pointer ${
+                    active
+                      ? 'bg-campeao-ink text-white border-campeao-ink'
+                      : 'bg-white text-campeao-muted border-campeao-line hover:text-campeao-ink'
+                  }"
+                >
+                  ${info.label}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- 3 KPIs Compactos do Gerente de Estoque -->
+          <div class="grid grid-cols-3 gap-2">
+            <div class="hairline-card rounded-2xl p-2.5">
+              <p class="text-[10px] text-campeao-muted">Pts Auditados</p>
+              <p class="text-sm font-bold text-campeao-greenDark mt-0.5 tabular-nums">${totalPts.toLocaleString('pt-BR')}</p>
+            </div>
+            <div class="hairline-card rounded-2xl p-2.5">
+              <p class="text-[10px] text-campeao-muted">Volume Estoque</p>
+              <p class="text-sm font-bold text-campeao-amber mt-0.5 tabular-nums">${totalVol} m³</p>
+            </div>
+            <div class="hairline-card rounded-2xl p-2.5">
+              <p class="text-[10px] text-campeao-muted">Precisão OCR</p>
+              <p class="text-sm font-bold text-campeao-ink mt-0.5 tabular-nums">${ds.ocrEfficiency}</p>
+            </div>
+          </div>
+
+          <!-- Gráfico Comparativo Multi-Série (Design Limpo Restaurado) -->
+          <div class="hairline-card rounded-3xl p-3.5 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h2 class="text-xs font-bold text-campeao-ink leading-snug">
+                  Comparativo de desempenho (${months[0]} a ${months[months.length - 1]})
+                </h2>
+                <p class="text-[10px] text-campeao-muted">Movimentação de estoque • ${ds.label}</p>
+              </div>
+              <span class="px-2 py-0.5 rounded-lg bg-campeao-surface border border-campeao-line text-[10px] font-semibold text-campeao-ink shrink-0">
+                ${selectedPt.badge}
+              </span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1.5">
+              ${renderLegendToggle('A', 'Volume m³', 'solid-blue')}
+              ${renderLegendToggle('B', 'Meta Pts', 'hollow-red')}
+              ${renderLegendToggle('C', 'Saídas', 'solid-yellow')}
+            </div>
+
+            <div class="pt-1">
+              ${renderReferenceLineChartSvg(months, sA, sB, sC)}
+            </div>
+          </div>
+
+          <!-- Auditoria por Colaborador com Ações de Gerente de Estoque -->
+          <div class="hairline-card rounded-2xl divide-y divide-campeao-line overflow-hidden">
+            <div class="px-3 py-2 bg-campeao-surface/60 flex items-center justify-between gap-2">
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-campeao-muted">
+                Auditoria & Conferência
+              </span>
+              <select
+                onchange="appState.admFilterEmployeeId = this.value; renderApp();"
+                class="text-[10px] font-semibold text-campeao-ink bg-white border border-campeao-line rounded-lg px-2 py-0.5 focus:outline-none"
+              >
+                <option value="all" ${appState.admFilterEmployeeId === 'all' ? 'selected' : ''}>Todos (${ds.auditedReceipts} notas)</option>
+                ${sorted.map((emp) => `
+                  <option value="${emp.id}" ${appState.admFilterEmployeeId === emp.id ? 'selected' : ''}>${emp.nome}</option>
+                `).join('')}
+              </select>
+            </div>
+            ${(appState.admFilterEmployeeId === 'all'
+              ? sorted.slice(0, 3)
+              : sorted.filter((e) => e.id === appState.admFilterEmployeeId)
+            ).map((emp) => {
+              const adjPts = Math.round(emp.pontosSemana * sectorFactor * 2.4);
+              const status = appState.admAuditStatus[emp.id] || 'Aprovado';
+              const isApproved = status === 'Aprovado';
+              return `
+                <div class="px-3 py-2.5 flex items-center justify-between gap-2 text-xs">
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-1.5">
+                      <p class="font-semibold text-campeao-ink truncate">${emp.nome}</p>
+                      <span class="px-1.5 py-0.2 rounded text-[9px] font-semibold ${
+                        isApproved
+                          ? 'bg-campeao-greenSoft text-campeao-greenDark'
+                          : 'bg-amber-50 text-campeao-amber'
+                      }">
+                        ${status}
+                      </span>
+                    </div>
+                    <p class="text-[10px] text-campeao-muted truncate">${adjPts.toLocaleString('pt-BR')} pts • ${emp.volumeM3} m³ • ${emp.notas} notas</p>
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      onclick="toggleAdmAudit('${emp.id}')"
+                      class="px-2 py-1 rounded-lg text-[10px] font-semibold border transition cursor-pointer ${
+                        isApproved
+                          ? 'bg-white text-campeao-muted border-campeao-line hover:text-campeao-ink'
+                          : 'bg-campeao-greenDark text-white border-campeao-greenDark'
+                      }"
+                    >
+                      ${isApproved ? 'Revisar' : 'Aprovar'}
+                    </button>
+                    <button
+                      type="button"
+                      onclick="adjustAdmBonus('${emp.id}', 50)"
+                      title="Conceder bônus de produtividade (+50 pts)"
+                      class="px-2 py-1 rounded-lg text-[10px] font-bold bg-campeao-amberSoft text-campeao-amber border border-amber-200 hover:brightness-95 transition cursor-pointer"
+                    >
+                      +50
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Controle de Meta do Gerente de Estoque -->
+          <div class="hairline-card rounded-2xl p-3 flex items-center justify-between gap-2">
+            <div>
+              <p class="text-[10px] font-semibold uppercase tracking-wider text-campeao-muted">Meta Semanal do Estoque</p>
+              <p class="text-xs font-bold text-campeao-ink mt-0.5">${appState.admMetaSemanal.toLocaleString('pt-BR')} pts / operador</p>
+            </div>
+            <div class="flex items-center gap-1">
+              <button
+                type="button"
+                onclick="updateAdmMeta(-200)"
+                class="w-7 h-7 rounded-lg border border-campeao-line bg-white text-xs font-bold text-campeao-ink hover:bg-campeao-surface cursor-pointer"
+              >
+                −
+              </button>
+              <button
+                type="button"
+                onclick="updateAdmMeta(200)"
+                class="w-7 h-7 rounded-lg border border-campeao-line bg-white text-xs font-bold text-campeao-ink hover:bg-campeao-surface cursor-pointer"
+              >
+                +
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button
+              onclick="exportReport('CSV')"
+              class="btn-ghost py-2.5 rounded-xl text-xs font-semibold cursor-pointer"
+            >
+              Exportar CSV
+            </button>
+            <button
+              onclick="exportReport('PDF')"
+              class="btn-primary py-2.5 rounded-xl text-xs font-semibold cursor-pointer"
+            >
+              Exportar PDF
+            </button>
+          </div>
+
+          ${appState.exportedAt ? `
+            <p class="text-center text-[11px] font-medium text-campeao-greenDark">
+              Relatório ${appState.exportedFormat} gerado às ${appState.exportedAt}
+            </p>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderLegendToggle(seriesKey, label, styleType) {
+      const visible = appState.visibleSeries[seriesKey];
+      let iconSvg = '';
+      if (styleType === 'solid-blue') {
+        iconSvg = `
+          <svg class="w-6 h-3 shrink-0" viewBox="0 0 28 12">
+            <line x1="5" y1="6" x2="23" y2="6" stroke="#60A5FA" stroke-width="2"/>
+            <circle cx="5" cy="6" r="4.5" fill="#60A5FA"/>
+            <circle cx="23" cy="6" r="4.5" fill="#60A5FA"/>
+          </svg>
+        `;
+      } else if (styleType === 'hollow-red') {
+        iconSvg = `
+          <svg class="w-6 h-3 shrink-0" viewBox="0 0 28 12">
+            <line x1="5" y1="6" x2="23" y2="6" stroke="#DC2626" stroke-width="2"/>
+            <circle cx="5" cy="6" r="4" fill="#FFFFFF" stroke="#DC2626" stroke-width="2"/>
+            <circle cx="23" cy="6" r="4" fill="#FFFFFF" stroke="#DC2626" stroke-width="2"/>
+          </svg>
+        `;
+      } else {
+        iconSvg = `
+          <svg class="w-6 h-3 shrink-0" viewBox="0 0 28 12">
+            <line x1="5" y1="6" x2="23" y2="6" stroke="#FACC15" stroke-width="2"/>
+            <circle cx="5" cy="6" r="4.5" fill="#FACC15"/>
+            <circle cx="23" cy="6" r="4.5" fill="#FACC15"/>
+          </svg>
+        `;
+      }
+
+      return `
+        <button
+          type="button"
+          onclick="toggleReportSeries('${seriesKey}')"
+          class="flex items-center justify-center gap-1.5 px-2 py-1 rounded-xl border text-[10px] font-semibold transition cursor-pointer ${
+            visible
+              ? 'bg-campeao-surface/80 border-campeao-line text-campeao-ink'
+              : 'bg-white border-dashed border-campeao-line text-campeao-subtle opacity-55'
+          }"
+        >
+          ${iconSvg}
+          <span>${label}</span>
+        </button>
+      `;
+    }
+
+    function getSelectedPointSummary(months, sA, sB, sC) {
+      const idx = Math.min(appState.selectedChartPoint.index, months.length - 1);
+      const ser = appState.selectedChartPoint.series;
+      const month = months[idx] || months[0];
+      if (ser === 'A') return { badge: `${month} • Vol: ${sA[idx].toFixed(1)}k` };
+      if (ser === 'C') return { badge: `${month} • Ent: ${sC[idx].toFixed(1)}k` };
+      return { badge: `${month} • Meta: ${sB[idx].toFixed(1)}k` };
+    }
+
+    function renderReferenceLineChartSvg(months, sA, sB, sC) {
+      const W = 316;
+      const H = 198;
+      const padL = 26;
+      const padR = 22;
+      const padT = 16;
+      const padB = 26;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const maxY = 12;
+
+      const xFor = (i) => {
+        if (months.length === 1) return padL + plotW / 2;
+        return padL + 14 + (i * (plotW - 24)) / (months.length - 1);
+      };
+      const yFor = (v) => padT + plotH - (v / maxY) * plotH;
+
+      const yTicks = [0, 2, 4, 6, 8, 10, 12];
+
+      const peakBIdx = sB.indexOf(Math.max(...sB));
+      const peakAIdx = sA.indexOf(Math.max(...sA));
+      const peakCIdx = sC.indexOf(Math.max(...sC));
+
+      const polyPoints = (arr) =>
+        arr.map((v, i) => `${xFor(i).toFixed(1)},${yFor(v).toFixed(1)}`).join(' ');
+
+      return `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto select-none">
+          <defs>
+            <marker id="axisArrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+              <path d="M0,0 L6,3 L0,6 Z" fill="#1F2937" />
+            </marker>
+          </defs>
+
+          ${yTicks.map((tick) => {
+            const y = yFor(tick).toFixed(1);
+            return `
+              ${tick > 0 ? `<line x1="${padL}" y1="${y}" x2="${W - 10}" y2="${y}" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="2,2.5" />` : ''}
+              <text x="${padL - 5}" y="${Number(y) + 3}" text-anchor="end" font-size="8.5" fill="#4B5563" font-weight="500">${tick}</text>
+            `;
+          }).join('')}
+
+          ${months.map((m, i) => {
+            const x = xFor(i).toFixed(1);
+            return `
+              <line x1="${x}" y1="${padT - 4}" x2="${x}" y2="${padT + plotH}" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="2,2.5" />
+              <text x="${x}" y="${H - 8}" text-anchor="middle" font-size="8.5" fill="#374151" font-weight="500">${m}</text>
+            `;
+          }).join('')}
+
+          <line x1="${padL}" y1="${padT + plotH}" x2="${padL}" y2="${padT - 8}" stroke="#1F2937" stroke-width="1.4" marker-end="url(#axisArrow)" />
+          <line x1="${padL}" y1="${padT + plotH}" x2="${W - 8}" y2="${padT + plotH}" stroke="#1F2937" stroke-width="1.4" marker-end="url(#axisArrow)" />
+          <text x="${W - 6}" y="${H - 8}" text-anchor="end" font-size="8" fill="#4B5563" font-weight="600">Mês</text>
+
+          ${appState.visibleSeries.B ? `
+            <line x1="${padL}" y1="${yFor(sB[peakBIdx]).toFixed(1)}" x2="${xFor(peakBIdx).toFixed(1)}" y2="${yFor(sB[peakBIdx]).toFixed(1)}" stroke="#DC2626" stroke-width="1.2" stroke-dasharray="2,2.5" />
+          ` : ''}
+          ${appState.visibleSeries.A ? `
+            <line x1="${padL}" y1="${yFor(sA[peakAIdx]).toFixed(1)}" x2="${xFor(peakAIdx).toFixed(1)}" y2="${yFor(sA[peakAIdx]).toFixed(1)}" stroke="#60A5FA" stroke-width="1.2" stroke-dasharray="2,2.5" />
+          ` : ''}
+          ${appState.visibleSeries.C ? `
+            <line x1="${padL}" y1="${yFor(sC[peakCIdx]).toFixed(1)}" x2="${xFor(peakCIdx).toFixed(1)}" y2="${yFor(sC[peakCIdx]).toFixed(1)}" stroke="#EAB308" stroke-width="1.2" stroke-dasharray="2,2.5" />
+          ` : ''}
+
+          ${appState.visibleSeries.C ? `
+            <polyline fill="none" stroke="#FACC15" stroke-width="2" points="${polyPoints(sC)}" />
+            ${sC.map((v, i) => {
+              const isSel = appState.selectedChartPoint.series === 'C' && appState.selectedChartPoint.index === i;
+              return `
+                <circle
+                  cx="${xFor(i).toFixed(1)}"
+                  cy="${yFor(v).toFixed(1)}"
+                  r="${isSel ? 6 : 4.8}"
+                  fill="#FACC15"
+                  stroke="${isSel ? '#854D0E' : 'none'}"
+                  stroke-width="${isSel ? 1.5 : 0}"
+                  class="cursor-pointer"
+                  onclick="selectChartPoint('C', ${i})"
+                />
+              `;
+            }).join('')}
+          ` : ''}
+
+          ${appState.visibleSeries.A ? `
+            <polyline fill="none" stroke="#60A5FA" stroke-width="2" points="${polyPoints(sA)}" />
+            ${sA.map((v, i) => {
+              const isSel = appState.selectedChartPoint.series === 'A' && appState.selectedChartPoint.index === i;
+              return `
+                <circle
+                  cx="${xFor(i).toFixed(1)}"
+                  cy="${yFor(v).toFixed(1)}"
+                  r="${isSel ? 6 : 4.8}"
+                  fill="#60A5FA"
+                  stroke="${isSel ? '#1E40AF' : 'none'}"
+                  stroke-width="${isSel ? 1.5 : 0}"
+                  class="cursor-pointer"
+                  onclick="selectChartPoint('A', ${i})"
+                />
+              `;
+            }).join('')}
+          ` : ''}
+
+          ${appState.visibleSeries.B ? `
+            <polyline fill="none" stroke="#DC2626" stroke-width="2" points="${polyPoints(sB)}" />
+            ${sB.map((v, i) => {
+              const isSel = appState.selectedChartPoint.series === 'B' && appState.selectedChartPoint.index === i;
+              return `
+                <circle
+                  cx="${xFor(i).toFixed(1)}"
+                  cy="${yFor(v).toFixed(1)}"
+                  r="${isSel ? 5.6 : 4.5}"
+                  fill="#FFFFFF"
+                  stroke="#DC2626"
+                  stroke-width="${isSel ? 2.6 : 2}"
+                  class="cursor-pointer"
+                  onclick="selectChartPoint('B', ${i})"
+                />
+              `;
+            }).join('')}
+          ` : ''}
+        </svg>
+      `;
+    }
+
+    function setReportSector(sector) {
+      appState.reportSector = sector;
+      renderApp();
+    }
+
+    function setReportWindow(win) {
+      appState.reportWindow = win;
+      appState.selectedChartPoint.index = 0;
+      renderApp();
+    }
+
+    function toggleReportSeries(key) {
+      const next = { ...appState.visibleSeries, [key]: !appState.visibleSeries[key] };
+      if (!next.A && !next.B && !next.C) return;
+      appState.visibleSeries = next;
+      renderApp();
+    }
+
+    function selectChartPoint(series, index) {
+      appState.selectedChartPoint = { series, index };
+      renderApp();
+    }
+
+    function exportReport(format = 'PDF') {
+      appState.exportedFormat = format;
+      appState.exportedAt = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      renderApp();
+      showToast(`Relatório ADM (${format}) exportado com sucesso.`);
+    }
+
+    function toggleAdmAudit(empId) {
+      const current = appState.admAuditStatus[empId] || 'Aprovado';
+      appState.admAuditStatus[empId] = current === 'Aprovado' ? 'Pendente' : 'Aprovado';
+      renderApp();
+      showToast(`Status de auditoria atualizado para ${appState.admAuditStatus[empId]}.`);
+    }
+
+    function adjustAdmBonus(empId, bonusPts) {
+      const emp = appState.employees.find((e) => e.id === empId);
+      if (!emp) return;
+      emp.pontosSemana += bonusPts;
+      renderApp();
+      showToast(`Bônus ADM de +${bonusPts} pts aplicado a ${emp.nome}.`);
+    }
+
+    function updateAdmMeta(delta) {
+      appState.admMetaSemanal = Math.max(800, appState.admMetaSemanal + delta);
+      renderApp();
+      showToast(`Meta semanal ajustada para ${appState.admMetaSemanal.toLocaleString('pt-BR')} pts.`);
+    }
+
+    function setRankingPeriod(p) {
+      appState.rankingPeriod = p;
+      renderApp();
+    }
+
+    // =========================================================================
+    // MODAL DE DETALHES DO FUNCIONÁRIO
+    // =========================================================================
+
+    function openProfileModal(empId) {
+      const sorted = getSortedEmployees();
+      const index = sorted.findIndex((e) => e.id === empId);
+      const emp = sorted[index];
+      if (!emp) return;
+
+      const pos = index + 1;
+      const pts = getScaledPoints(emp.pontosSemana);
+
+      document.getElementById('profileModalContent').innerHTML = `
+        <div class="p-5 space-y-4">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-full bg-campeao-greenSoft border border-campeao-green/25 flex items-center justify-center text-sm font-bold text-campeao-greenDark">
+                ${getInitials(emp.nome)}
+              </div>
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <h3 class="text-base font-bold text-campeao-ink">${emp.nome}</h3>
+                  ${pos === 1 ? '<span class="text-amber-500">👑</span>' : ''}
+                </div>
+                <p class="text-xs text-campeao-muted">${emp.cargo} • #${pos}</p>
+              </div>
+            </div>
+            <button onclick="closeProfileModal()" class="w-7 h-7 rounded-lg text-campeao-muted hover:bg-campeao-surface flex items-center justify-center cursor-pointer">
+              ✕
+            </button>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="rounded-2xl bg-campeao-surface p-2.5">
+              <p class="text-[10px] text-campeao-muted">Pontos</p>
+              <p class="text-sm font-bold text-campeao-greenDark mt-0.5">${pts.toLocaleString('pt-BR')}</p>
+            </div>
+            <div class="rounded-2xl bg-campeao-surface p-2.5">
+              <p class="text-[10px] text-campeao-muted">Volume</p>
+              <p class="text-sm font-bold text-campeao-ink mt-0.5">${emp.volumeM3} m³</p>
+            </div>
+            <div class="rounded-2xl bg-campeao-surface p-2.5">
+              <p class="text-[10px] text-campeao-muted">Notas</p>
+              <p class="text-sm font-bold text-campeao-ink mt-0.5">${emp.notas}</p>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs text-campeao-muted">
+              <span>Nível ${emp.tier} • ${emp.setor}</span>
+              <span class="font-semibold text-campeao-ink">${emp.metaPct}%</span>
+            </div>
+            <div class="thin-track">
+              <div class="thin-fill bg-campeao-green" style="width: ${emp.metaPct}%"></div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('profileModal').classList.remove('hidden');
+    }
+
+    function closeProfileModal() {
+      document.getElementById('profileModal').classList.add('hidden');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    // =========================================================================
+    // MOLDURA DO SMARTPHONE & RENDERIZAÇÃO GLOBAL
+    // =========================================================================
+
+    function renderScreenContent(screenKey) {
+      switch (screenKey) {
+        case 'login':
+          return renderLoginScreen();
+        case 'ranking':
+          return renderRankingScreen();
+        case 'scanner':
+          return renderScannerScreen();
+        case 'equipe':
+          return renderEquipeScreen();
+        case 'relatorios':
+          return renderRelatoriosScreen();
+        default:
+          return renderRankingScreen();
+      }
+    }
+
+    function renderBottomNav(screenKey) {
+      const isAdm = appState.userRole === 'adm';
+      const items = [
+        { key: 'ranking', label: 'Ranking', icon: ICONS.navRanking },
+        { key: 'scanner', label: 'Scanner', icon: ICONS.navScanner },
+        { key: 'equipe', label: 'Equipe', icon: ICONS.navEquipe },
+        ...(isAdm ? [{ key: 'relatorios', label: 'Relatórios', icon: ICONS.navRelatorios }] : [])
+      ];
+
+      return `
+        <div class="bg-white/95 backdrop-blur border-t border-campeao-line px-2 py-1.5 flex items-center justify-around">
+          ${items.map((item) => {
+            const active = screenKey === item.key;
+            return `
+              <button
+                type="button"
+                onclick="selectScreen('${item.key}')"
+                class="flex flex-col items-center justify-center gap-0.5 px-3 py-1 rounded-2xl text-[10px] font-semibold transition cursor-pointer ${
+                  active
+                    ? 'bg-campeao-greenSoft text-campeao-greenDark'
+                    : 'text-campeao-muted hover:text-campeao-ink'
+                }"
+              >
+                <span class="${active ? 'text-campeao-greenDark' : 'text-campeao-muted'}">${item.icon}</span>
+                <span>${item.label}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderPhoneFrame(screenKey) {
+      return `
+        <div class="phone-shell w-[360px] max-w-full rounded-[44px] p-2.5">
+          <div class="rounded-[34px] overflow-hidden bg-campeao-surface flex flex-col h-[700px] max-h-[82vh]">
+            <div class="bg-white px-5 pt-2.5 pb-1.5 flex items-center justify-between text-[11px] font-semibold text-campeao-ink border-b border-campeao-line/60">
+              <span>09:41</span>
+              <span class="w-16 h-3.5 rounded-full bg-zinc-900"></span>
+              <span class="text-[10px] text-campeao-muted">${appState.userRole === 'adm' ? 'ADM' : 'OP'}</span>
+            </div>
+
+            <div class="phone-viewport flex-1 overflow-y-auto px-3.5 py-2.5">
+              ${renderScreenContent(screenKey)}
+            </div>
+
+            ${screenKey !== 'login' ? renderBottomNav(screenKey) : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTabs() {
+      const isAdm = appState.userRole === 'adm';
+      document.querySelectorAll('.screen-tab').forEach((btn) => {
+        const key = btn.getAttribute('data-screen-tab');
+        const active = appState.viewMode === 'single' && appState.activeScreen === key;
+        const locked = key === 'relatorios' && !isAdm;
+        btn.textContent = locked ? 'Relatórios (ADM)' : SCREEN_LABELS[key];
+        if (btn.closest('.md\\:hidden')) {
+          btn.className = `screen-tab shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer ${
+            active
+              ? 'bg-campeao-greenDark text-white border-campeao-greenDark'
+              : locked
+                ? 'bg-campeao-surface text-campeao-subtle border-campeao-line'
+                : 'bg-white text-campeao-muted border-campeao-line'
+          }`;
+        } else {
+          btn.className = `screen-tab px-3 py-1 rounded-lg text-xs font-medium transition cursor-pointer ${
+            active
+              ? 'bg-white text-campeao-ink shadow-2xs'
+              : locked
+                ? 'text-campeao-subtle hover:text-campeao-muted'
+                : 'text-campeao-muted hover:text-campeao-ink'
+          }`;
+        }
+      });
+    }
+
+    function renderApp() {
+      renderTabs();
+      const container = document.getElementById('showcaseContainer');
+
+      if (appState.viewMode === 'side') {
+        container.innerHTML = `
+          <div class="w-full grid grid-cols-1 lg:grid-cols-2 gap-8 place-items-center">
+            <div class="flex flex-col items-center gap-2.5">
+              <span class="text-xs font-medium text-campeao-muted">Ranking • Destaques & Perfis</span>
+              ${renderPhoneFrame('ranking')}
+            </div>
+            <div class="flex flex-col items-center gap-2.5">
+              <span class="text-xs font-medium text-campeao-muted">Relatórios • Exclusivo ADM</span>
+              ${renderPhoneFrame('relatorios')}
+            </div>
+          </div>
+        `;
+      } else {
+        container.innerHTML = renderPhoneFrame(appState.activeScreen);
+      }
+    }
+
+    renderApp();
+  </script>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
