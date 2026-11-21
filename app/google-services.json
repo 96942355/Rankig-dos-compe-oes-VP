@@ -1,15 +1,15 @@
 {
   "project_info": {
     "project_number": "000000000000",
-    "project_id": "santrirank-pro",
-    "storage_bucket": "santrirank-pro.appspot.com"
+    "project_id": "rankingdoscampeoes-pro",
+    "storage_bucket": "rankingdoscampeoes-pro.appspot.com"
   },
   "client": [
     {
       "client_info": {
         "mobilesdk_app_id": "1:000000000000:android:0000000000000000000000",
         "android_client_info": {
-          "package_name": "com.aistudio.santrirank.mcdfbx"
+          "package_name": "com.aistudio.rankingdoscampeoes.mcdfbx"
         }
       },
       "oauth_client": [],

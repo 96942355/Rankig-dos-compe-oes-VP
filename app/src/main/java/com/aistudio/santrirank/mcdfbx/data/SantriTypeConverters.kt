@@ -1,22 +1,14 @@
 package com.aistudio.santrirank.mcdfbx.data
 
 import androidx.room.TypeConverter
-import com.aistudio.santrirank.mcdfbx.model.NotaSantri
-import com.google.gson.Gson
-import com.google.gson.reflect.TypeToken
+import java.util.Date
 
-class SantriTypeConverters {
-
-    @TypeConverter
-    fun fromNotaList(value: String?): List<NotaSantri> {
-        if (value == null || value.isEmpty()) return emptyList()
-        val type = object : TypeToken<List<NotaSantri>>() {}.type
-        return Gson().fromJson(value, type)
-    }
+/** Converte entre Date e Long (epoch ms) para persistência no Room. */
+object SantriTypeConverters {
 
     @TypeConverter
-    fun toNotaList(list: List<NotaSantri>?): String {
-        if (list == null || list.isEmpty()) return "[]"
-        return Gson().toJson(list)
-    }
+    fun dateToLong(date: Date?): Long? = date?.time
+
+    @TypeConverter
+    fun longToDate(millis: Long?): Date? = millis?.let { Date(it) }
 }

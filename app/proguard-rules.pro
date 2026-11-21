@@ -55,11 +55,11 @@
 -keep class com.google.android.material.** { *; }
 
 # Keep model classes
--keep class com.aistudio.santrirank.mcdfbx.model.** { *; }
--keep class com.aistudio.santrirank.mcdfbx.ai.** { *; }
--keep class com.aistudio.santrirank.mcdfbx.data.** { *; }
--keep class com.aistudio.santrirank.mcdfbx.security.** { *; }
--keep class com.aistudio.santrirank.mcdfbx.export.** { *; }
+-keep class com.aistudio.rankingdoscampeoes.mcdfbx.model.** { *; }
+-keep class com.aistudio.rankingdoscampeoes.mcdfbx.ai.** { *; }
+-keep class com.aistudio.rankingdoscampeoes.mcdfbx.data.** { *; }
+-keep class com.aistudio.rankingdoscampeoes.mcdfbx.security.** { *; }
+-keep class com.aistudio.rankingdoscampeoes.mcdfbx.export.** { *; }
 
 # Keep ViewModel classes
--keep class com.aistudio.santrirank.mcdfbx.ui.**ViewModel { *; }
+-keep class com.aistudio.rankingdoscampeoes.mcdfbx.ui.**ViewModel { *; }

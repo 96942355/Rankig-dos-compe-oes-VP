@@ -1,536 +1,434 @@
 package com.aistudio.santrirank.mcdfbx.ui
 
-import android.content.Context
-import android.net.Uri
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.aistudio.santrirank.mcdfbx.data.SantriRepository
-import com.aistudio.santrirank.mcdfbx.model.Colaborador
-import com.aistudio.santrirank.mcdfbx.model.NotaSantri
-import com.aistudio.santrirank.mcdfbx.model.ScoringWeights
-import com.aistudio.santrirank.mcdfbx.model.UserWorkspace
-import com.aistudio.santrirank.mcdfbx.ui.theme.RankingPeriod
-import com.aistudio.santrirank.mcdfbx.ui.theme.ReportSector
-import com.aistudio.santrirank.mcdfbx.ui.theme.ReportWindow
-import com.aistudio.santrirank.mcdfbx.ui.theme.SantriTab
-import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.map
+import com.aistudio.santrirank.mcdfbx.model.*
+import com.aistudio.santrirank.mcdfbx.security.AuthSession
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
+/**
+ * ViewModel com StateFlow reativo e ações ADM/Operador.
+ * Expõe estado de autenticação, ranking, colaboradores, notas e auditoria.
+ */
 class SantriRankViewModel @Inject constructor(
-    private val repository: SantriRepository,
-    @ApplicationContext private val context: Context
-) : ViewModel() {
-    // Authentication state
-    private val _currentUser = MutableStateFlow<Colaborador?>(null)
-    val currentUser: StateFlow<Colaborador?> = _currentUser
-    
-    private val _isAdmin = MutableStateFlow(false)
-    val isAdmin: StateFlow<Boolean> = _isAdmin
-    
-    private val _userId = MutableStateFlow("default")
-    val userId: StateFlow<String> = _userId
-    
-    // UI State
-    private val _rankingPeriod = MutableStateFlow(RankingPeriod.SEMANA)
-    val rankingPeriod: StateFlow<RankingPeriod> = _rankingPeriod
-    
-    private val _selectedTab = MutableStateFlow(SantriTab.RANKING)
-    val selectedTab: StateFlow<SantriTab> = _selectedTab
-    
-    private val _isLoading = MutableStateFlow(false)
-    val isLoading: StateFlow<Boolean> = _isLoading
-    
-    private val _errorMessage = MutableStateFlow<String?>(null)
-    val errorMessage: StateFlow<String?> = _errorMessage
-    
-    private val _toastMessage = MutableStateFlow<String?>(null)
-    val toastMessage: StateFlow<String?> = _toastMessage
-    
-    // Scanner state
-    private val _scanPhotoUri = MutableStateFlow<android.net.Uri?>(null)
-    val scanPhotoUri: StateFlow<android.net.Uri?> = _scanPhotoUri
-    
-    private val _scanObservation = MutableStateFlow("")
-    val scanObservation: StateFlow<String> = _scanObservation
-    
-    private val _ocrResult = MutableStateFlow<com.aistudio.santrirank.mcdfbx.ai.OcrScanResult?>(null)
-    val ocrResult: StateFlow<com.aistudio.santrirank.mcdfbx.ai.OcrScanResult?> = _ocrResult
-    
-    private val _selectedEmployeeId = MutableStateFlow<String?>(null)
-    val selectedEmployeeId: StateFlow<String?> = _selectedEmployeeId
-    
-    // Reports state
-    private val _reportSector = MutableStateFlow(ReportSector.GERAL)
-    val reportSector: StateFlow<ReportSector> = _reportSector
-    
-    private val _reportWindow = MutableStateFlow(ReportWindow.SEMESTER)
-    val reportWindow: StateFlow<ReportWindow> = _reportWindow
-    
-    private val _visibleSeries = MutableStateFlow(mapOf(
-        "volume" to true,
-        "meta" to true,
-        "entregas" to true
-    ))
-    val visibleSeries: StateFlow<Map<String, Boolean>> = _visibleSeries
-    
-    private val _auditFilterEmployeeId = MutableStateFlow<String>("all")
-    val auditFilterEmployeeId: StateFlow<String> = _auditFilterEmployeeId
-    
-    private val _admMetaSemanal = MutableStateFlow(2200.0)
-    val admMetaSemanal: StateFlow<Double> = _admMetaSemanal
-    
-    private val _admAuditStatus = MutableStateFlow<Map<String, String>>(mapOf())
-    val admAuditStatus: StateFlow<Map<String, String>> = _admAuditStatus
-    
-    // Notes state
-    private val _equipeTab = MutableStateFlow(EquipeTab.EQUIPE)
-    val equipeTab: StateFlow<EquipeTab> = _equipeTab
-    
-    private val _newNoteText = MutableStateFlow("")
-    val newNoteText: StateFlow<String> = _newNoteText
-    
-    // Data flows
-    val colaboradoresFlow = repository.getActiveColaboradoresFlow(_userId.value)
-    
-    val notasFlow = repository.getApprovedNotasFlow(_userId.value)
-    
-    val weightsFlow = repository.getWeightsFlow()
-    
-    val workspaceFlow = repository.getWorkspaceFlow()
-    
-    // Combined ranking data
-    val rankingFlow = combine(colaboradoresFlow, notasFlow, weightsFlow) { colaboradores, notas, weights ->
-        val w = weights ?: ScoringWeights()
-        buildRanking(colaboradores, notas, w, _rankingPeriod.value.factor)
-    }
-    
-    // Init
+    application: Application,
+    private val repository: SantriRepository
+) : AndroidViewModel(application) {
+
+    private val authSession = AuthSession(application)
+
+    // =========================================================================
+    // ESTADO DE AUTENTICAÇÃO
+    // =========================================================================
+
+    private val _isAuthenticated = MutableStateFlow(false)
+    val isAuthenticated: StateFlow<Boolean> = _isAuthenticated.asStateFlow()
+
+    private val _currentUser = MutableStateFlow<String?>(null)
+    val currentUser: StateFlow<String?> = _currentUser.asStateFlow()
+
+    private val _currentRole = MutableStateFlow<UsuarioRole?>(null)
+    val currentRole: StateFlow<UsuarioRole?> = _currentRole.asStateFlow()
+
+    private val _sessionExpired = MutableStateFlow(false)
+    val sessionExpired: StateFlow<Boolean> = _sessionExpired.asStateFlow()
+
+    private val _primeiroAcesso = MutableStateFlow(false)
+    val primeiroAcesso: StateFlow<Boolean> = _primeiroAcesso.asStateFlow()
+
+    // =========================================================================
+    // ESTADO DE DADOS
+    // =========================================================================
+
+    private val _colaboradores = MutableStateFlow<List<Colaborador>>(emptyList())
+    val colaboradores: StateFlow<List<Colaborador>> = _colaboradores.asStateFlow()
+
+    private val _notas = MutableStateFlow<List<NotaSantri]>(emptyList())
+    val notas: StateFlow<List<NotaSantri]> = _notas.asStateFlow()
+
+    private val _ranking = MutableStateFlow<List<RankingEntry>>(emptyList())
+    val ranking: StateFlow<List<RankingEntry>> = _ranking.asStateFlow()
+
+    private val _weights = MutableStateFlow<ScoringWeights>(ScoringWeights())
+    val weights: StateFlow<ScoringWeights> = _weights.asStateFlow()
+
+    private val _workspace = MutableStateFlow<UserWorkspace>(UserWorkspace())
+    val workspace: StateFlow<UserWorkspace> = _workspace.asStateFlow()
+
+    private val _auditLogs = MutableStateFlow<List<AuditLog>>(emptyList())
+    val auditLogs: StateFlow<List<AuditLog>> = _auditLogs.asStateFlow()
+
+    private val _loading = MutableStateFlow(false)
+    val loading: StateFlow<Boolean> = _loading.asStateFlow()
+
+    private val _error = MutableStateFlow<String?>(null)
+    val error: StateFlow<String?> = _error.asStateFlow()
+
+    @Inject
+    constructor(application: Application) : this(
+        application,
+        throw IllegalStateException("Use Hilt injeção")
+    )
+
     init {
-        loadDefaults()
-    }
-    
-    private fun loadDefaults() {
         viewModelScope.launch {
+            _loading.value = true
             try {
                 repository.seedIfEmpty()
-                val workspace = repository.getWorkspace()
-                _admMetaSemanal.value = workspace.managerPin.toDoubleOrNull() ?: 2200.0
-            } catch (e: Exception) {
-                // Use default
-            }
-        }
-    }
-    
-    // Authentication
-    fun authenticateColaborador(codigo: String, senha: String, isAdminLogin: Boolean) {
-        viewModelScope.launch {
-            _isLoading.value = true
-            _errorMessage.value = null
-            
-            try {
-                if (isAdminLogin) {
-                    // Admin login with username/password
-                    val user = repository.authenticateAdmin(codigo, senha)
-                    if (user != null) {
-                        _isAdmin.value = true
-                        _userId.value = "default"
-                        _currentUser.value = null
-                        showToast("Sessão ADM iniciada")
-                    } else {
-                        _errorMessage.value = "Credenciais de administrador inválidas"
-                    }
-                } else {
-                    // Colaborador login
-                    val colaborador = repository.authenticateColaborador(codigo, senha, _userId.value)
-                    if (colaborador != null) {
-                        _currentUser.value = colaborador
-                        _isAdmin.value = false
-                        showToast("Sessão de Operador iniciada")
-                    } else {
-                        _errorMessage.value = "Matrícula ou senha incorretas"
-                    }
-                }
-            } catch (e: Exception) {
-                _errorMessage.value = "Erro ao autenticar: ${e.message}"
+                carregarDados()
+                _isAuthenticated.value = authSession.isAuthenticated()
+                _currentUser.value = authSession.currentUsername()
+                _currentRole.value = authSession.currentRole()
             } finally {
-                _isLoading.value = false
+                _loading.value = false
             }
         }
     }
-    
-    fun logout() {
-        _currentUser.value = null
-        _isAdmin.value = false
-        _scanPhotoUri.value = null
-        _scanObservation.value = ""
-        _ocrResult.value = null
-        _selectedTab.value = SantriTab.RANKING
-    }
-    
-    fun switchToAdmin() {
-        _isAdmin.value = true
-        _currentUser.value = null
-        _selectedTab.value = SantriTab.RELATORIO
-        showToast("Modo Administrador (ADM) ativado")
-    }
-    
-    fun switchToOperator() {
-        _isAdmin.value = false
-        _selectedTab.value = SantriTab.RANKING
-        showToast("Modo Operador ativado")
-    }
-    
-    // Ranking
-    fun setRankingPeriod(period: RankingPeriod) {
-        _rankingPeriod.value = period
-    }
-    
-    fun setSelectedTab(tab: SantriTab) {
-        if (tab == SantriTab.RELATORIO && !_isAdmin.value) {
-            showToast("Acesso restrito: apenas administradores")
-            return
+
+    private fun carregarDados() = viewModelScope.launch {
+        try {
+            _colaboradores.value = repository.getActiveColaboradores()
+            _notas.value = repository.getAllNotas()
+            _weights.value = repository.getScoringWeights()
+            _workspace.value = repository.getUserWorkspace()
+            _auditLogs.value = repository.getRecentAuditLogs(50)
+            _ranking.value = calcularRanking()
+        } catch (e: Exception) {
+            _error.value = e.message
         }
-        _selectedTab.value = tab
     }
-    
-    private fun buildRanking(
-        colaboradores: List<Colaborador>,
-        notas: List<NotaSantri>,
-        weights: ScoringWeights,
-        periodFactor: Double
-    ): List<RankingEntry> {
-        val notasAprovadas = notas.filter { it.statusAuditoria == "APROVADA" }
-        val notasPorColaborador = notasAprovadas.groupBy { it.colaboradorId }
-        
-        return colaboradores
-            .filter { it.ativo && it.situacao == "ATIVO" }
-            .mapNotNull { colaborador ->
-                val notasColab = notasPorColaborador[colaborador.id] ?: emptyList()
-                if (notasColab.isEmpty()) return@mapNotNull null
-                
-                val totalPontos = (notasColab.sumOf { it.pontuacaoTotal } * periodFactor)
-                val totalVolumeM3 = notasColab.sumOf { it.volumeM3 }
-                val totalNotas = notasColab.size
-                val totalItens = notasColab.sumOf { it.qtdItens }
-                val tier = calculateTier(totalPontos)
-                
-                RankingEntry(
-                    colaborador = colaborador,
-                    totalPontos = totalPontos,
-                    totalVolumeM3 = totalVolumeM3,
-                    totalNotas = totalNotas,
-                    totalItens = totalItens,
-                    tier = tier,
-                    posicao = 0
-                )
-            }
-            .sortedWith(
-                compareByDescending<RankingEntry> { it.totalPontos }
-                    .thenByDescending { it.totalVolumeM3 }
-                    .thenByDescending { it.totalNotas }
-                    .thenByDescending { it.totalItens }
+
+    /** Recalcula o ranking com base nos colaboradores e notas atuais. */
+    fun calcularRanking(): List<RankingEntry> {
+        val colList = _colaboradores.value
+        val notasList = _notas.value
+        val pesos = _weights.value
+        val notasPorColab = notasList.groupBy { it.colaboradorId }
+        return colList.map { c ->
+            val colNotas = notasPorColab[c.id] ?: emptyList()
+            val pontos = colNotas.sumOf { it.pontuacaoTotal } + c.pontosAjusteAdm
+            val volume = colNotas.sumOf { it.volumeM3 }
+            RankingEntry(
+                posicao = 0,
+                colaboradorId = c.id,
+                nome = c.nome,
+                cargo = c.cargo,
+                setor = c.setor,
+                situacao = c.situacao,
+                pontos = pontos,
+                volumeM3 = volume,
+                qtdNotas = colNotas.size,
+                tier = SantriScoreCalculator.tierFor(pontos),
+                avatarIniciais = SantriScoreCalculator.iniciaisAvatar(c.nome)
             )
-            .mapIndexed { index, entry ->
-                entry.copy(posicao = index + 1)
-            }
-    }
-    
-    private fun calculateTier(pontos: Double): String {
-        return when {
-            pontos >= 5000 -> "Mestre"
-            pontos >= 3000 -> "Ouro"
-            pontos >= 1500 -> "Prata"
-            else -> "Bronze"
+        }.sortedByDescending { it.pontos }.withIndex().map { (i, e) ->
+            e.copy(posicao = i + 1)
         }
     }
-    
-    fun calculateTierProgress(pontos: Double): Int {
-        return when {
-            pontos >= 5000 -> 100
-            pontos >= 3000 -> ((pontos - 3000) / 2000 * 100).toInt()
-            pontos >= 1500 -> ((pontos - 1500) / 1500 * 100).toInt()
-            else -> (pontos / 1500 * 100).toInt()
-        }.coerceIn(0, 100)
-    }
-    
-    // Scanner
-    fun setScanPhotoUri(uri: android.net.Uri?) {
-        _scanPhotoUri.value = uri
-    }
-    
-    fun setScanObservation(text: String) {
-        _scanObservation.value = text
-    }
-    
-    fun scanDocument() {
-        _scanPhotoUri.value?.let { uri ->
-            viewModelScope.launch {
-                _isLoading.value = true
-                val result = repository.scanDocument(uri)
-                _isLoading.value = false
-                
-                when (result) {
-                    is com.aistudio.santrirank.mcdfbx.ai.Result.Success -> {
-                        _ocrResult.value = result.value
-                        showToast("OCR concluído com sucesso")
-                    }
-                    is com.aistudio.santrirank.mcdfbx.ai.Result.Failure -> {
-                        _errorMessage.value = "Falha no OCR: ${result.error.message}"
-                    }
+
+    // =========================================================================
+    // AUTOENTICAÇÃO
+    // =========================================================================
+
+    fun login(username: String, password: String) = viewModelScope.launch {
+        _loading.value = true
+        try {
+            val resultado = repository.authenticate(username, password)
+            when (resultado) {
+                is AuthResult.Success -> {
+                    authSession.start(resultado.username, resultado.role, "token_${System.currentTimeMillis()}")
+                    _isAuthenticated.value = true
+                    _currentUser.value = resultado.username
+                    _currentRole.value = resultado.role
+                    _primeiroAcesso.value = resultado.primeiroAcesso
+                    authSession.touch()
+                    carregarDados()
                 }
+                is AuthResult.Error -> _error.value = resultado.message
+                is AuthResult.Locked -> _error.value = "Conta bloqueada. Tente novamente em ${resultado.secondsRemaining}s"
             }
+        } finally {
+            _loading.value = false
         }
     }
-    
-    fun confirmOcrPoints() {
-        _ocrResult.value?.let { ocr ->
-            _selectedEmployeeId.value?.let { empId ->
-                viewModelScope.launch {
-                    _isLoading.value = true
-                    
-                    val colaborador = repository.getColaboradorById(empId)
-                    if (colaborador != null) {
-                        val weights = repository.getWeights()
-                        val breakdown = com.aistudio.santrirank.mcdfbx.model.SantriScoreCalculator.calculate(
-                            ocr.qtdItens,
-                            ocr.qtdUnidades,
-                            ocr.volumeM3,
-                            ocr.areaM2,
-                            ocr.metrosLineares,
-                            ocr.qtdSacos,
-                            weights,
-                            0
-                        )
-                        
-                        val nota = NotaSantri.create(
-                            userId = _userId.value,
-                            numeroNotaSantri = ocr.numeroPedidoOuNota,
-                            mesReferencia = android.text.format.DateFormat.format("MM/yyyy", System.currentTimeMillis()).toString(),
-                            colaboradorId = colaborador.id,
-                            colaboradorNome = colaborador.nome,
-                            dataEmissao = ocr.dataEmissao,
-                            qtdItens = ocr.qtdItens,
-                            qtdUnidades = ocr.qtdUnidades,
-                            volumeM3 = ocr.volumeM3,
-                            areaM2 = ocr.areaM2,
-                            metrosLineares = ocr.metrosLineares,
-                            qtdSacos = ocr.qtdSacos,
-                            tempoExecucaoMin = 0.0,
-                            qtdErros = 0,
-                            observacaoQualidade = _scanObservation.value,
-                            origemRegistro = "OCR_FOTO",
-                            pontuacaoTotal = breakdown.total,
-                            textoOcrBruto = ocr.textoOcrBruto,
-                            fotoUri = _scanPhotoUri.value.toString()
-                        )
-                        
-                        repository.insertNota(nota)
-                        
-                        // Update colaborador stats
-                        val updatedColab = colaborador.copy(
-                            pontosSemana = colaborador.pontosSemana + breakdown.total.toInt(),
-                            volumeM3 = colaborador.volumeM3 + ocr.volumeM3,
-                            pesoKg = colaborador.pesoKg + (ocr.qtdUnidades * 100).toInt(), // rough estimate
-                            notas = colaborador.notas + 1,
-                            updatedAt = System.currentTimeMillis()
-                        )
-                        repository.updateColaborador(updatedColab)
-                        
-                        clearScanner()
-                        setSelectedTab(SantriTab.RANKING)
-                        showToast("+${breakdown.total} pts adicionados para ${colaborador.nome}")
-                    }
-                    _isLoading.value = false
-                }
-            }
+
+    fun logout() = viewModelScope.launch {
+        authSession.clear()
+        _isAuthenticated.value = false
+        _currentUser.value = null
+        _currentRole.value = null
+    }
+
+    fun isAdmin(): Boolean = _currentRole.value == UsuarioRole.ADMIN
+
+    fun refreshSession() {
+        authSession.touch()
+        if (System.currentTimeMillis() - authSession.token().let { if (it == null) 0L else 1L } > 0) {
+            // sessão ativa
         }
     }
-    
-    fun clearScanner() {
-        _scanPhotoUri.value = null
-        _scanObservation.value = ""
-        _ocrResult.value = null
-        _selectedEmployeeId.value = null
+
+    fun verificarSessaoExpirada(): Boolean {
+        val expirada = !authSession.isAuthenticated() && authSession.currentUsername() == null
+        _sessionExpired.value = expirada
+        return expirada
     }
-    
-    fun setSelectedEmployeeId(id: String?) {
-        _selectedEmployeeId.value = id
-    }
-    
-    // Reports
-    fun setReportSector(sector: ReportSector) {
-        _reportSector.value = sector
-    }
-    
-    fun setReportWindow(window: ReportWindow) {
-        _reportWindow.value = window
-    }
-    
-    fun toggleSeries(seriesKey: String) {
-        _visibleSeries.value = _visibleSeries.value.toMutableMap().apply {
-            this[seriesKey] = !this.getOrDefault(seriesKey, true)
-            if (values.none { it }) {
-                this[seriesKey] = true // Prevent all hidden
-            }
-        }
-    }
-    
-    fun setAuditFilterEmployeeId(id: String) {
-        _auditFilterEmployeeId.value = id
-    }
-    
-    fun toggleAuditStatus(employeeId: String) {
-        val current = _admAuditStatus.value[employeeId] ?: "APROVADO"
-        val newStatus = if (current == "APROVADO") "PENDENTE" else "APROVADO"
-        _admAuditStatus.value = _admAuditStatus.value.toMutableMap().apply {
-            this[employeeId] = newStatus
-        }
-        showToast("Status de auditoria atualizado para $newStatus")
-    }
-    
-    fun adjustBonus(employeeId: String, bonus: Double) {
-        viewModelScope.launch {
-            val colaborador = repository.getColaboradorById(employeeId)
-            if (colaborador != null) {
-                val updated = colaborador.copy(
-                    pontosSemana = colaborador.pontosSemana + bonus.toInt(),
-                    updatedAt = System.currentTimeMillis()
-                )
-                repository.updateColaborador(updated)
-                showToast("Bônus ADM de +${bonus.toInt()} pts aplicado a ${colaborador.nome}")
-            }
-        }
-    }
-    
-    fun updateMetaSemanal(delta: Double) {
-        _admMetaSemanal.value = (_admMetaSemanal.value + delta).coerceAtLeast(800.0)
-        showToast("Meta semanal ajustada para ${_admMetaSemanal.value.toInt()} pts")
-    }
-    
-    fun exportReport(format: String) {
-        viewModelScope.launch {
-            _isLoading.value = true
-            try {
-                val result = if (format == "CSV") {
-                    com.aistudio.santrirank.mcdfbx.export.ReportExporter.exportCsv(
-                        context = context,
-                        repository = repository,
-                        userId = _userId.value,
-                        sectorFilter = _reportSector.value.key,
-                        dateRange = if (_reportWindow.value == ReportWindow.QUARTER) "quarter" else "semester"
-                    )
-                } else {
-                    com.aistudio.santrirank.mcdfbx.export.ReportExporter.exportPdf(
-                        context = context,
-                        repository = repository,
-                        userId = _userId.value,
-                        sectorFilter = _reportSector.value.key,
-                        dateRange = if (_reportWindow.value == ReportWindow.QUARTER) "quarter" else "semester"
-                    )
-                }
-                
-                if (result.success) {
-                    showToast("Relatório $format exportado: ${result.fileName}")
-                } else {
-                    _errorMessage.value = result.errorMessage
-                }
-            } catch (e: Exception) {
-                _errorMessage.value = "Erro ao exportar: ${e.message}"
-            } finally {
-                _isLoading.value = false
-            }
-        }
-    }
-    
-    // Equipe & Notes
-    fun setEquipeTab(tab: EquipeTab) {
-        _equipeTab.value = tab
-    }
-    
-    fun setNewNoteText(text: String) {
-        _newNoteText.value = text
-    }
-    
-    fun saveNote() {
-        if (_newNoteText.value.isNotBlank()) {
-            val nota = NotaSantri.create(
-                userId = _userId.value,
-                numeroNotaSantri = "OBS-${System.currentTimeMillis()}",
-                mesReferencia = android.text.format.DateFormat.format("MM/yyyy", System.currentTimeMillis()).toString(),
-                colaboradorId = _currentUser.value?.id ?: "system",
-                colaboradorNome = _currentUser.value?.nome ?: "Sistema",
-                dataEmissao = android.text.format.DateFormat.format("dd/MM/yyyy", System.currentTimeMillis()).toString(),
-                qtdItens = 0,
-                qtdUnidades = 0.0,
-                volumeM3 = 0.0,
-                areaM2 = 0.0,
-                metrosLineares = 0.0,
-                qtdSacos = 0.0,
-                tempoExecucaoMin = 0.0,
-                qtdErros = 0,
-                observacaoQualidade = _newNoteText.value,
-                origemRegistro = "MANUAL",
-                pontuacaoTotal = 0.0,
-                textoOcrBruto = "",
-                fotoUri = ""
+
+    // =========================================================================
+    // AÇÕES ADM / OPERADOR
+    // =========================================================================
+
+    fun inserirColaborador(c: Colaborador) = viewModelScope.launch {
+        _loading.value = true
+        try {
+            val id = repository.insertColaborador(c)
+            repository.insertAuditLog(
+                actor = _currentUser.value ?: "sistema",
+                action = TipoAcaoAuditoria.CADASTRO_COLABORADOR,
+                targetId = id,
+                previous = "",
+                novo = c.nome,
+                reason = "Cadastro de novo colaborador"
             )
-            
-            viewModelScope.launch {
-                repository.insertNota(nota)
-                _newNoteText.value = ""
-                showToast("Observação adicionada")
-            }
+            carregarDados()
+        } finally {
+            _loading.value = false
         }
     }
-    
-    // CSV Import
-    fun importCsv(csvContent: String) {
-        viewModelScope.launch {
-            _isLoading.value = true
-            val result = repository.importCsv(csvContent, _userId.value)
-            _isLoading.value = false
-            
-            if (result.imported > 0) {
-                showToast("${result.imported} notas importadas (${result.skipped} ignoradas)")
-            } else {
-                _errorMessage.value = "Nenhuma nota importada: ${result.message}"
-            }
+
+    fun atualizarColaborador(c: Colaborador) = viewModelScope.launch {
+        _loading.value = true
+        try {
+            repository.updateColaborador(c)
+            repository.insertAuditLog(
+                actor = _currentUser.value ?: "sistema",
+                action = TipoAcaoAuditoria.EDICAO_COLABORADOR,
+                targetId = c.id,
+                previous = "",
+                novo = c.nome,
+                reason = "Edição de dados do perfil"
+            )
+            carregarDados()
+        } finally {
+            _loading.value = false
         }
     }
-    
-    // Toast helper
-    private fun showToast(message: String) {
-        _toastMessage.value = message
-        viewModelScope.launch {
-            kotlinx.coroutines.delay(2800)
-            if (_toastMessage.value == message) {
-                _toastMessage.value = null
-            }
+
+    fun removerColaborador(id: Long) = viewModelScope.launch {
+        _loading.value = true
+        try {
+            val c = repository.getColaboradorById(id)
+            repository.deleteColaborador(id)
+            repository.insertAuditLog(
+                actor = _currentUser.value ?: "sistema",
+                action = TipoAcaoAuditoria.REMOCAO_COLABORADOR,
+                targetId = id,
+                previous = c?.nome ?: "",
+                novo = "",
+                reason = "Remoção de colaborador"
+            )
+            carregarDados()
+        } finally {
+            _loading.value = false
         }
     }
-    
-    fun dismissToast() {
-        _toastMessage.value = null
+
+    fun ajustarPontos(colaboradorId: Long, ajuste: Double, motivo: String) = viewModelScope.launch {
+        _loading.value = true
+        try {
+            val c = repository.getColaboradorById(colaboradorId) ?: return@launch
+            val anterior = c.pontosAjusteAdm
+            val atualizado = c.copy(
+                pontosAjusteAdm = c.pontosAjusteAdm + ajuste,
+                updatedAt = Date()
+            )
+            repository.updateColaborador(atualizado)
+            repository.insertAuditLog(
+                actor = _currentUser.value ?: "sistema",
+                action = TipoAcaoAuditoria.AJUSTE_PONTOS,
+                targetId = colaboradorId,
+                previous = anterior.toString(),
+                novo = atualizado.pontosAjusteAdm.toString(),
+                reason = motivo
+            )
+            carregarDados()
+        } finally {
+            _loading.value = false
+        }
     }
-    
-    fun dismissError() {
-        _errorMessage.value = null
+
+    fun aprovarOuRevisarNota(notaId: Long, status: String) = viewModelScope.launch {
+        _loading.value = true
+        try {
+            val n = repository.notaSantriDao.findById(notaId)
+            if (n == null) return@launch
+            val anterior = n.statusAuditoria
+            val atualizada = n.copy(statusAuditoria = status, updatedAt = Date())
+            repository.notaSantriDao.update(atualizada)
+            repository.insertAuditLog(
+                actor = _currentUser.value ?: "sistema",
+                action = if (status == StatusAuditoria.APROVADO.name) TipoAcaoAuditaria.APROVACAO_NOTA else TipoAcaoAuditaria.REVISAO_NOTA,
+                targetId = notaId,
+                previous = anterior,
+                novo = status,
+                reason = "Auditoria de nota"
+            )
+            carregarDados()
+        } finally {
+            _loading.value = false
+        }
     }
+
+    fun concederBonusRapido(colaboradorId: Long) = viewModelScope.launch {
+        _loading.value = true
+        try {
+            val c = repository.getColaboradorById(colaboradorId) ?: return@launch
+            val anterior = c.pontosAjusteAdm
+            val atualizado = c.copy(
+                pontosAjusteAdm = c.pontosAjusteAdm + 50.0,
+                updatedAt = Date()
+            )
+            repository.updateColaborador(atualizado)
+            repository.insertAuditLog(
+                actor = _currentUser.value ?: "sistema",
+                action = TipoAcaoAuditaria.BONUS_RAPIDO,
+                targetId = colaboradorId,
+                previous = anterior.toString(),
+                novo = atualizado.pontosAjusteAdm.toString(),
+                reason = "Bônus rápido +50 pts"
+            )
+            carregarDados()
+        } finally {
+            _loading.value = false
+        }
+    }
+
+    fun alterarMetaSemanal(novaMeta: Double) = viewModelScope.launch {
+        _loading.value = true
+        try {
+            val w = repository.getUserWorkspace()
+            val anterior = w.metaSemanalUnidade
+            val atualizada = w.copy(metaSemanalUnidade = novaMeta)
+            repository.saveUserWorkspace(atualizada)
+            repository.insertAuditLog(
+                actor = _currentUser.value ?: "sistema",
+                action = TipoAcaoAuditaria.ALTERACAO_META_SEMANAL,
+                targetId = w.id,
+                previous = anterior.toString(),
+                novo = novaMeta.toString(),
+                reason = "Alteração de meta semanal da unidade"
+            )
+            carregarDados()
+        } finally {
+            _loading.value = false
+        }
+    }
+
+    fun inserirObservacao(colaboradorId: Long, autor: String, titulo: String, detalhe: String) = viewModelScope.launch {
+        _loading.value = true
+        try {
+            repository.insertObservacao(
+                ObservacaoEquipe(
+                    colaboradorId = colaboradorId,
+                    autorNome = autor,
+                    titulo = titulo,
+                    detalhe = detalhe,
+                    createdAt = Date()
+                )
+            )
+            carregarDados()
+        } finally {
+            _loading.value = false
+        }
+    }
+
+    // =========================================================================
+    // PESOS DE PONTUAÇÃO EDITÁVEIS (ADM)
+    // =========================================================================
+
+    fun salvarPesosPontuacao(novosPesos: ScoringWeights) = viewModelScope.launch {
+        _loading.value = true
+        try {
+            repository.saveScoringWeights(novosPesos)
+            _weights.value = novosPesos
+            _ranking.value = calcularRanking()
+            repository.insertAuditLog(
+                actor = _currentUser.value ?: "sistema",
+                action = TipoAcaoAuditaria.ALTERACAO_META_SEMANAL,
+                targetId = 0,
+                previous = "",
+                novo = "pesos atualizados",
+                reason = "Edição dos pesos de pontuação (ScoringWeights)"
+            )
+        } finally {
+            _loading.value = false
+        }
+    }
+
+    // =========================================================================
+    // ESTORNO DE NOTA (ADM)
+    // =========================================================================
+
+    fun estornarNota(notaId: Long, motivo: String) = viewModelScope.launch {
+        _loading.value = true
+        try {
+            repository.estornarNota(notaId, motivo, _currentUser.value ?: "sistema")
+            carregarDados()
+        } finally {
+            _loading.value = false
+        }
+    }
+
+    // =========================================================================
+    // TROCA DE SENHA PRIMEIRO ACESSO
+    // =========================================================================
+
+    /** Verifica se o usuário logado está no primeiro acesso (deve criar senha própria). */
+    val estaNoPrimeiroAcesso: StateFlow<Boolean> = _primeiroAcesso
+
+    fun trocarSenhaPrimeiroAcesso(username: String, novaSenha: String) = viewModelScope.launch {
+        _loading.value = true
+        try {
+            repository.trocarSenhaPrimeiroAcesso(username, novaSenha)
+            _error.value = null
+        } catch (e: Exception) {
+            _error.value = e.message
+        } finally {
+            _loading.value = false
+        }
+    }
+
+    fun concluirPrimeiroAcesso(username: String) = viewModelScope.launch {
+        try {
+            repository.concluirPrimeiroAcesso(username)
+        } catch (e: Exception) {
+            _error.value = e.message
+        }
+    }
+
+    // =========================================================================
+    // BACKUP / RESTAURAÇÃO CRIPTOGRAFADO (ADM)
+    // =========================================================================
+
+    fun backupDatabase(): java.io.File? = runBlocking {
+        repository.backupDatabase(application.applicationContext)
+    }
+
+    fun restaurarDatabase(arquivo: java.io.File): Boolean = runBlocking {
+        repository.restaurarDatabase(application.applicationContext, arquivo)
+    }
+
+    // =========================================================================
+    // SESSÃO / TIMEOUT
+    // =========================================================================
+
+    fun touchSession() = authSession.touch()
+
+    fun getAuthSession(): AuthSession = authSession
 }
-
-data class RankingEntry(
-    val colaborador: Colaborador,
-    val totalPontos: Double,
-    val totalVolumeM3: Double,
-    val totalNotas: Int,
-    val totalItens: Int,
-    val tier: String,
-    val posicao: Int
-)
-
-enum class EquipeTab { EQUIPE, NOTAS }

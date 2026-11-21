@@ -2,20 +2,24 @@ buildscript {
     repositories {
         google()
         mavenCentral()
+        gradlePluginPortal()
     }
     dependencies {
+        classpath("com.android.tools.build:gradle:8.8.0")
+        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:2.2.10")
+        classpath("org.jetbrains.kotlin:plugin-compose:2.2.10")
+        classpath("com.google.devtools.ksp:com.google.devtools.ksp.gradle.plugin:2.2.10-2.0.2")
         classpath("com.google.dagger:hilt-android-gradle-plugin:2.60.1")
+        classpath("com.google.gms:google-services:4.4.3")
     }
 }
 
-plugins {
-    alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.compose)
-    alias(libs.plugins.ksp)
-    alias(libs.plugins.google.services)
-}
-
+apply(plugin = "com.android.application")
+apply(plugin = "org.jetbrains.kotlin.android")
+apply(plugin = "org.jetbrains.kotlin.plugin.compose")
+apply(plugin = "com.google.devtools.ksp")
 apply(plugin = "com.google.dagger.hilt.android")
+apply(plugin = "com.google.gms.google-services")
 
 android {
     namespace = "com.aistudio.santrirank.mcdfbx"
@@ -31,6 +35,7 @@ android {
         vectorDrawables {
             useSupportLibrary = true
         }
+        missingGoogleServicesStrategy = "WARN"
     }
 
     signingConfigs {
@@ -48,7 +53,8 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.getByName("debug")
         }
@@ -57,6 +63,11 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = "17"
+        freeCompilerArgs.addAll(listOf("-Xjvm-default=all-compatibility"))
     }
 
     packaging {
@@ -71,15 +82,7 @@ android {
     }
 }
 
-kotlin {
-    compilerOptions {
-        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
-        freeCompilerArgs.addAll(listOf("-Xjvm-default=all-compatibility"))
-    }
-}
-
 dependencies {
-    // Compose BOM
     val composeBom = platform(libs.compose.bom)
     implementation(composeBom)
     implementation(libs.compose.ui)
@@ -91,53 +94,42 @@ dependencies {
     implementation(libs.activity.compose)
     implementation(libs.lifecycle.runtime.compose)
     implementation(libs.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.core.ktx)
 
-    // Navigation
     implementation(libs.navigation.compose)
 
-    // Room
     implementation(libs.room.runtime)
     implementation(libs.room.ktx)
     ksp(libs.room.compiler)
 
-    // Coroutines
     implementation(libs.kotlinx.coroutines.android)
 
-    // Coil
     implementation(libs.coil.compose)
 
-    // CameraX
     implementation(libs.camerax.core)
     implementation(libs.camerax.camera2)
     implementation(libs.camerax.lifecycle)
     implementation(libs.camerax.view)
     implementation(libs.camerax.extensions)
 
-    // OkHttp & Moshi
     implementation(libs.okhttp)
     implementation(libs.moshi)
     implementation(libs.moshi.kotlin)
     implementation(libs.moshi.adapters)
-
-    // DataStore
-    implementation(libs.datastore.preferences)
-
-    // Firebase BOM & Vertex AI (Gemini)
-    implementation(platform(libs.firebase.bom))
-    implementation(libs.firebase.vertexai)
-
-    // Gson (JSON)
     implementation(libs.gson)
 
-    // Hilt
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.ai)
+    implementation(libs.firebase.appcheck)
+    implementation(libs.firebase.appcheck.playintegrity)
+
     implementation(libs.hilt.android)
     implementation(libs.hilt.navigation.compose)
     ksp(libs.hilt.compiler)
 
-    // Core
-    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.datastore.preferences)
+    implementation(libs.androidx.security.crypto)
 
-    // Testing
     testImplementation(libs.junit)
     testImplementation(libs.junit.jupiter)
     testImplementation(libs.kotlinx.coroutines.test)

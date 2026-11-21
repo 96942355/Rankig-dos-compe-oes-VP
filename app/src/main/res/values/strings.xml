@@ -1,124 +1,101 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Ranking dos Campeões</string>
-    <string name="company_subtitle">Madeireira Campeão da Construção • BSB</string>
-    
-    <!-- Tabs -->
-    <string name="tab_ranking">Ranking</string>
-    <string name="tab_escanear">Escanear</string>
-    <string name="tab_equipe">Equipe</string>
-    <string name="tab_relatorio">Relatórios</string>
+    <string name="login_title">Ranking dos Campeões</string>
+    <string name="login_subtitle">Madeireira Campeão da Construção • Brasília-DF</string>
+    <string name="login_role_operator">Operador</string>
+    <string name="login_role_admin">Administrador (ADM)</string>
+    <string name="login_field_matricula_hint">Matrícula / Código</string>
+    <string name="login_field_password_hint">Senha</string>
+    <string name="login_button_entrar">Entrar</string>
+    <string name="login_error_invalid">Matrícula ou senha inválida</string>
+    <string name="login_error_locked">Conta bloqueada por tentativas excedidas. Tente novamente em %d segundos.</string>
+    <string name="login_error_attempts">Tentativa %d de 5</string>
 
-    <!-- Login -->
-    <string name="login_title">SantriRank Pro</string>
-    <string name="login_subtitle">Madeireira Campeão da Construção</string>
-    <string name="login_location">Brasília - DF</string>
-    <string name="login_profile_label">Perfil de Acesso</string>
-    <string name="login_profile_operator">Operador</string>
-    <string name="login_profile_admin">Administrador (ADM)</string>
-    <string name="login_id_hint_operator">Matrícula ou e-mail</string>
-    <string name="login_id_hint_admin">Código ADM ou e-mail</string>
-    <string name="login_id_placeholder_operator">MAT-104</string>
-    <string name="login_id_placeholder_admin">ADM-001</string>
-    <string name="login_password_label">Senha</string>
-    <string name="login_password_placeholder">••••</string>
-    <string name="login_button_operator">Entrar</string>
-    <string name="login_button_admin">Entrar como Administrador</string>
-    <string name="login_footer_operator">Unidade Brasília • Uso interno</string>
-    <string name="login_footer_admin">Acesso completo • Inclui Relatórios Gerenciais</string>
+    <string name="nav_ranking">Ranking</string>
+    <string name="nav_scanner">Scanner</string>
+    <string name="nav_team">Equipe</string>
+    <string name="nav_report">Relatórios</string>
 
-    <!-- Ranking -->
-    <string name="ranking_title">Ranking</string>
-    <string name="ranking_subtitle">Campeão da Construção • Brasília</string>
+    <string name="ranking_title">Ranking de Desempenho</string>
+    <string name="ranking_subtitle">Unidade Brasília-DF</string>
     <string name="ranking_period_today">Hoje</string>
     <string name="ranking_period_week">Semana</string>
     <string name="ranking_period_month">Mês</string>
-    <string name="ranking_highlights">Destaques</string>
-    <string name="ranking_top3">Top 3</string>
-    <string name="ranking_profiles">Perfis</string>
-    <string name="ranking_score">Pontuação</string>
     <string name="ranking_leader">1º LÍDER</string>
-    <string name="ranking_position_2">2º</string>
-    <string name="ranking_position_3">3º</string>
+    <string name="ranking_position">Posição</string>
+    <string name="ranking_name">Nome</string>
+    <string name="ranking_role">Cargo</string>
+    <string name="ranking_score">Pontuação</string>
+    <string name="ranking_no_data">Sem dados para exibir</string>
+    <string name="ranking_detail_title">Detalhes do Colaborador</string>
+    <string name="ranking_detail_points">Pontos</string>
+    <string name="ranking_detail_volume">Volume (m³)</string>
+    <string name="ranking_detail_notes">Notas</string>
+    <string name="ranking_detail_meta_progress">Progresso da Meta</string>
 
-    <!-- Scanner -->
-    <string name="scanner_title">Scanner</string>
-    <string name="scanner_subtitle">Envie a foto da nota e adicione uma observação</string>
-    <string name="scanner_no_photo">Nenhuma foto selecionada</string>
-    <string name="scanner_take_photo">Tirar Foto</string>
-    <string name="scanner_attach_photo">Anexar Foto</string>
-    <string name="scanner_change_photo">Trocar</string>
-    <string name="scanner_observation_label">Observação</string>
-    <string name="scanner_observation_hint">Ex.: Carga conferida no pátio SIA, cliente aguardando…</string>
-    <string name="scanner_submit">Enviar Nota</string>
-    <string name="scanner_error_no_photo">Tire ou anexe uma foto antes de enviar</string>
-    <string name="scanner_success">Nota enviada com sucesso</string>
+    <string name="scan_title">Registrar Nota</string>
+    <string name="scan_subtitle">Tire uma foto da nota ou anexe do arquivo</string>
+    <string name="scan_button_take_photo">Tirar Foto</string>
+    <string name="scan_button_attach_photo">Anexar Foto</string>
+    <string name="scan_label_observation">Observação</string>
+    <string name="scan_observation_hint">Adicione observações sobre esta nota…</string>
+    <string name="scan_button_send">Enviar Nota</string>
+    <string name="scan_processing">Processando com IA…</string>
+    <string name="scan_success">Nota registrada com sucesso</string>
+    <string name="scan_error_duplicate">Esta nota já foi registrada anteriormente</string>
+    <string name="scan_error_processing">Erro ao processar a nota</string>
+    <string name="scan_no_image">Nenhuma imagem selecionada</string>
 
-    <!-- Equipe & Notas -->
-    <string name="equipe_title">Equipe &amp; Notas</string>
-    <string name="equipe_subtitle">Unidade Brasília-DF</string>
-    <string name="equipe_tab_team">Equipe</string>
-    <string name="equipe_tab_notes">Notas</string>
-    <string name="equipe_new_note_hint">Adicionar observação…</string>
-    <string name="equipe_save_note">Salvar</string>
-    <string name="equipe_note_saved">Observação adicionada</string>
+    <string name="team_title">Equipe e Notas</string>
+    <string name="team_tab_team">Equipe</string>
+    <string name="team_tab_notes">Notas</string>
+    <string name="team_search_hint">Buscar por nome, cargo ou matrícula</string>
+    <string name="team_filter_sector">Setor</string>
+    <string name="team_sector_all">Todos os setores</string>
+    <string name="team_sector_patio">Pátio &amp; Corte</string>
+    <string name="team_sector_expedicao">Expedição</string>
+    <string name="team_sector_balcao">Balcão Brasília</string>
+    <string name="team_add_button">+ Novo</string>
+    <string name="team_status_active">Ativo</string>
+    <string name="team_status_vacation">Férias</string>
+    <string name="team_status_leave">Folga</string>
+    <string name="team_status_away">Afastado</string>
+    <string name="team_role_master">Mestre</string>
+    <string name="team_role_gold">Ouro</string>
+    <string name="team_role_silver">Prata</string>
+    <string name="team_role_bronze">Bronze</string>
+    <string name="team_no_collaborators">Nenhum colaborador encontrado</string>
+    <string name="team_delete_confirm">Tem certeza que deseja remover este colaborador?</string>
+    <string name="team_delete_action">Remover</string>
+    <string name="team_cancel">Cancelar</string>
+    <string name="team_save">Salvar</string>
+    <string name="team_bonus_quick">+50 pts</string>
+    <string name="team_adjust_points">Ajustar Pontuação</string>
+    <string name="team_reason_required">Motivo é obrigatório</string>
+    <string name="team_pin_required">PIN do gerente é obrigatório</string>
 
-    <!-- Profile Modal -->
-    <string name="profile_tier">Nível %1$s</string>
-    <string name="profile_sector">%1$s</string>
-    <string name="profile_progress">%1$d%%</string>
-    <string name="profile_points">Pontos</string>
-    <string name="profile_volume">Volume</string>
-    <string name="profile_notes">Notas</string>
-
-    <!-- Relatórios -->
-    <string name="report_title">Relatórios</string>
-    <string name="report_subtitle">Auditoria • Campeão da Construção</string>
-    <string name="report_badge_adm">ADM</string>
-    <string name="report_window_semester">Jan–Jun</string>
-    <string name="report_window_quarter">Últ. 3M</string>
+    <string name="report_title">Relatórios Gerenciais</string>
+    <string name="report_subtitle">Auditoria e exportação de dados</string>
+    <string name="report_access_restricted">Acesso Restrito • ADM</string>
+    <string name="report_access_msg">Esta área é exclusiva para administradores.</string>
+    <string name="report_window_jan_jun">Jan–Jun</string>
+    <string name="report_window_last3m">Últ. 3M</string>
     <string name="report_sector_all">Geral Madeireira</string>
-    <string name="report_sector_yard">Pátio &amp; Corte</string>
-    <string name="report_sector_shipping">Expedição</string>
-    <string name="report_sector_counter">Balcão Brasília</string>
-    <string name="report_kpi_points">Pts Auditados</string>
-    <string name="report_kpi_volume">Volume Estoque</string>
-    <string name="report_kpi_ocr">Precisão OCR</string>
-    <string name="report_chart_title">Comparativo de desempenho (%1$s a %2$s)</string>
-    <string name="report_chart_subtitle">Movimentação de estoque • %1$s</string>
-    <string name="report_series_volume">Volume m³</string>
-    <string name="report_series_target">Meta Pts</string>
-    <string name="report_series_deliveries">Saídas</string>
-    <string name="report_audit_title">Auditoria &amp; Conferência</string>
-    <string name="report_audit_all">Todos (%1$d notas)</string>
-    <string name="report_audit_status_approved">Aprovado</string>
-    <string name="report_audit_status_pending">Pendente</string>
-    <string name="report_action_review">Revisar</string>
-    <string name="report_action_approve">Aprovar</string>
-    <string name="report_bonus_button">+50</string>
-    <string name="report_weekly_target">Meta Semanal do Estoque</string>
-    <string name="report_weekly_target_value">%1$s pts / operador</string>
+    <string name="report_kpi_points_audited">Pts Auditados</string>
+    <string name="report_kpi_volume_stock">Volume Estoque</string>
+    <string name="report_kpi_ocr_precision">Precisão OCR</string>
+    <string name="report_meta_weekly">Meta Semanal da Unidade</string>
+    <string name="report_status_approved">Aprovado</string>
+    <string name="report_status_review">Revisar</string>
     <string name="report_export_csv">Exportar CSV</string>
     <string name="report_export_pdf">Exportar PDF</string>
-    <string name="report_exported">Relatório %1$s gerado às %2$s</string>
-    <string name="report_access_restricted">Acesso Restrito</string>
-    <string name="report_access_restricted_desc">Esta área é exclusiva para administradores da Madeireira Campeão da Construção.</string>
-    <string name="report_switch_to_admin">Alternar para Administrador (ADM)</string>
+    <string name="report_export_success">Relatório exportado com sucesso</string>
+    <string name="report_export_error">Erro ao exportar relatório</string>
+    <string name="report_no_data">Sem dados para exportar</string>
 
-    <!-- Toast -->
-    <string name="toast_admin_activated">Modo Administrador (ADM) ativado</string>
-    <string name="toast_operator_activated">Modo Operador ativado</string>
-    <string name="toast_session_admin">Sessão ADM iniciada</string>
-    <string name="toast_session_operator">Sessão de Operador iniciada</string>
-
-    <!-- OCR Presets -->
-    <string name="ocr_preset_1">NF-e 48.912 - Vigas e Caibros Itaúba</string>
-    <string name="ocr_preset_2">Romaneio 9.304 - Compensado Naval 18mm</string>
-    <string name="ocr_preset_3">Pedido 7.185 - Eucalipto Tratado</string>
-
-    <!-- Errors -->
-    <string name="error_generic">Ocorreu um erro inesperado</string>
-    <string name="error_ocr_failed">Falha no OCR. Tente novamente.</string>
-    <string name="error_network">Sem conexão com a internet</string>
-    <string name="error_camera_permission">Permissão de câmera necessária</string>
-    <string name="error_storage_permission">Permissão de armazenamento necessária</string>
+    <string name="auth_session_expired">Sessão expirada por inatividade. Faça login novamente.</string>
+    <string name="pin_title">Confirmação de PIN ADM</string>
+    <string name="pin_hint">Digite o PIN gerencial</string>
+    <string name="pin_error">PIN inválido</string>
+    <string name="settings_title">Configurações</string>
 </resources>

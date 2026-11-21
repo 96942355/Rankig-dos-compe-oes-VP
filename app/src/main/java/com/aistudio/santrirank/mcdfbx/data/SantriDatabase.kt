@@ -1,13 +1,14 @@
 package com.aistudio.santrirank.mcdfbx.data
 
-import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import com.aistudio.santrirank.mcdfbx.model.AuditLog
 import com.aistudio.santrirank.mcdfbx.model.AppUser
 import com.aistudio.santrirank.mcdfbx.model.Colaborador
 import com.aistudio.santrirank.mcdfbx.model.NotaSantri
+import com.aistudio.santrirank.mcdfbx.model.ObservacaoEquipe
 import com.aistudio.santrirank.mcdfbx.model.ScoringWeights
 import com.aistudio.santrirank.mcdfbx.model.UserWorkspace
 
@@ -15,6 +16,8 @@ import com.aistudio.santrirank.mcdfbx.model.UserWorkspace
     entities = [
         Colaborador::class,
         NotaSantri::class,
+        ObservacaoEquipe::class,
+        AuditLog::class,
         ScoringWeights::class,
         UserWorkspace::class,
         AppUser::class
@@ -27,6 +30,8 @@ abstract class SantriDatabase : RoomDatabase() {
 
     abstract fun colaboradorDao(): ColaboradorDao
     abstract fun notaSantriDao(): NotaSantriDao
+    abstract fun observacaoEquipeDao(): ObservacaoEquipeDao
+    abstract fun auditLogDao(): AuditLogDao
     abstract fun scoringWeightsDao(): ScoringWeightsDao
     abstract fun userWorkspaceDao(): UserWorkspaceDao
     abstract fun appUserDao(): AppUserDao
@@ -34,17 +39,16 @@ abstract class SantriDatabase : RoomDatabase() {
     companion object {
         @Volatile private var INSTANCE: SantriDatabase? = null
 
-        fun getInstance(context: Context): SantriDatabase {
+        fun getDatabase(context: android.content.Context): SantriDatabase {
             return INSTANCE ?: synchronized(this) {
-                val instance = Room.databaseBuilder(
+                Room.databaseBuilder(
                     context.applicationContext,
                     SantriDatabase::class.java,
-                    "santri_rank_db"
+                    "santri_ranking.db"
                 )
                     .fallbackToDestructiveMigration()
                     .build()
-                INSTANCE = instance
-                instance
+                    .also { INSTANCE = it }
             }
         }
     }

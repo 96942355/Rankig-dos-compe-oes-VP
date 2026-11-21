@@ -1,381 +1,399 @@
 package com.aistudio.santrirank.mcdfbx.data
 
 import android.content.Context
-import android.net.Uri
-import androidx.room.withTransaction
-import com.aistudio.santrirank.mcdfbx.ai.OcrScanResult
-import com.aistudio.santrirank.mcdfbx.ai.SantriAiOcrService
-import com.aistudio.santrirank.mcdfbx.model.AppUser
-import com.aistudio.santrirank.mcdfbx.model.Colaborador
-import com.aistudio.santrirank.mcdfbx.model.NotaSantri
-import com.aistudio.santrirank.mcdfbx.model.ScoringWeights
-import com.aistudio.santrirank.mcdfbx.model.SantriScoreCalculator
-import com.aistudio.santrirank.mcdfbx.model.UserWorkspace
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.withContext
-import java.io.BufferedReader
-import java.io.InputStreamReader
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-import java.util.UUID
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.asLiveData
+import com.aistudio.santrirank.mcdfbx.model.*
+import com.aistudio.santrirank.mcdfbx.security.PasswordHasher
+import java.util.*
 
-class SantriRepository(
-    private val context: Context,
-    private val database: SantriDatabase
+/**
+ * Repositório único que expõe CRUD completo, seed inicial, autenticação segura,
+ * anti-duplicidade de notas, ajuste ADM e importação CSV.
+ * Todas as operações de escrita/leitura são suspend functions chamadas do ViewModel.
+ */
+class SantriRepository private constructor(
+    private val colaboradorDao: ColaboradorDao,
+    private val notaSantriDao: NotaSantriDao,
+    private val observacaoEquipeDao: ObservacaoEquipeDao,
+    private val auditLogDao: AuditLogDao,
+    private val scoringWeightsDao: ScoringWeightsDao,
+    private val userWorkspaceDao: UserWorkspaceDao,
+    private val appUserDao: AppUserDao
 ) {
 
-    private val colaboradorDao = database.colaboradorDao()
-    private val notaDao = database.notaSantriDao()
-    private val weightsDao = database.scoringWeightsDao()
-    private val workspaceDao = database.userWorkspaceDao()
-    private val userDao = database.appUserDao()
-    private val ocrService = SantriAiOcrService.getInstance(context)
+    companion object {
+        @Volatile private var INSTANCE: SantriRepository? = null
 
-    // Colaboradores
-    fun getColaboradoresFlow(userId: String) = colaboradorDao.getAllByUserId(userId)
-    fun getActiveColaboradoresFlow(userId: String) = colaboradorDao.getActiveByUserId(userId)
-
-    suspend fun getColaboradorById(id: String): Colaborador? = colaboradorDao.getById(id)
-    suspend fun findColaboradorByCredentials(codigo: String, senha: String, userId: String): Colaborador? =
-        colaboradorDao.findByCredentials(codigo, senha, userId)
-
-    suspend fun insertColaborador(colaborador: Colaborador) = colaboradorDao.insert(colaborador)
-    suspend fun insertColaboradores(colaboradores: List<Colaborador>) = colaboradorDao.insertAll(colaboradores)
-    suspend fun updateColaborador(colaborador: Colaborador) = colaboradorDao.update(colaborador)
-    suspend fun deleteColaborador(colaborador: Colaborador) = colaboradorDao.delete(colaborador)
-    suspend fun deleteColaboradoresByUserId(userId: String) = colaboradorDao.deleteByUserId(userId)
-
-    // Notas
-    fun getNotasFlow(userId: String) = notaDao.getAllByUserId(userId)
-    fun getApprovedNotasFlow(userId: String) = notaDao.getApprovedByUserId(userId)
-    fun getNotasByColaboradorFlow(colaboradorId: String) = notaDao.getByColaboradorId(colaboradorId)
-
-    suspend fun getNotaById(id: String): NotaSantri? = notaDao.getById(id)
-    suspend fun findNotaByNumero(numero: String, userId: String): NotaSantri? = notaDao.findByNumeroNota(numero, userId)
-
-    suspend fun insertNota(nota: NotaSantri) = notaDao.insert(nota)
-    suspend fun insertNotas(notas: List<NotaSantri>) = notaDao.insertAll(notas)
-    suspend fun updateNota(nota: NotaSantri) = notaDao.update(nota)
-    suspend fun deleteNota(nota: NotaSantri) = notaDao.delete(nota)
-    suspend fun deleteNotasByUserId(userId: String) = notaDao.deleteByUserId(userId)
-
-    suspend fun countApprovedNotas(userId: String) = notaDao.countApprovedByUserId(userId)
-    suspend fun sumApprovedVolume(userId: String) = notaDao.sumVolumeByUserId(userId) ?: 0.0
-    suspend fun sumApprovedPoints(userId: String) = notaDao.sumPointsByUserId(userId) ?: 0.0
-
-    // Scoring Weights
-    fun getWeightsFlow() = weightsDao.getDefault()
-    
-    suspend fun getWeights(): ScoringWeights {
-        return weightsDao.getDefaultSync() ?: ScoringWeights().also { weightsDao.insert(it) }
-    }
-
-    suspend fun updateWeights(weights: ScoringWeights) = weightsDao.update(weights)
-
-    // User Workspace
-    fun getWorkspaceFlow() = workspaceDao.getWorkspace()
-    
-    suspend fun getWorkspace(): UserWorkspace {
-        return workspaceDao.getWorkspaceSync() ?: UserWorkspace(
-            userId = "default",
-            companyName = "Madeireira Campeão da Construção",
-            managerPin = "1234"
-        ).also { workspaceDao.insert(it) }
-    }
-
-    suspend fun updateWorkspace(workspace: UserWorkspace) = workspaceDao.update(workspace)
-
-    // App Users
-    suspend fun findUserByUsername(username: String): AppUser? = userDao.findByUsername(username)
-    suspend fun findUserByCredentials(username: String, password: String): AppUser? = 
-        userDao.findByCredentials(username, password)
-    fun getAllUsersFlow() = userDao.getAll()
-    suspend fun insertUser(user: AppUser) = userDao.insert(user)
-    suspend fun updateUser(user: AppUser) = userDao.update(user)
-    suspend fun deleteUser(user: AppUser) = userDao.delete(user)
-
-    // Authentication
-    suspend fun authenticateColaborador(codigoSantri: String, senha: String, userId: String): Colaborador? {
-        return colaboradorDao.findByCredentials(codigoSantri, senha, userId)
-    }
-
-    suspend fun authenticateAdmin(username: String, password: String): AppUser? {
-        return userDao.findByCredentials(username, password).also { user ->
-            if (user != null && user.role != "ADMIN") {
-                throw SecurityException("Acesso negado: usuário não é administrador")
+        fun getInstance(context: Context): SantriRepository {
+            return INSTANCE ?: synchronized(this) {
+                val db = SantriDatabase.getDatabase(context)
+                SantriRepository(
+                    db.colaboradorDao(),
+                    db.notaSantriDao(),
+                    db.observacaoEquipeDao(),
+                    db.auditLogDao(),
+                    db.scoringWeightsDao(),
+                    db.userWorkspaceDao(),
+                    db.appUserDao()
+                ).also { INSTANCE = it }
             }
         }
     }
 
-    // OCR
-    suspend fun scanDocument(imageUri: Uri) = ocrService.scanDocument(imageUri)
+    // =========================================================================
+    // COLABORADORES
+    // =========================================================================
 
-    // CSV Import
-    suspend fun importCsv(csvContent: String, userId: String): ImportResult {
-        return withContext(Dispatchers.IO) {
-            val lines = csvContent.lines().toList()
-            if (lines.isEmpty()) return@withContext ImportResult(0, 0, "Arquivo vazio")
+    suspend fun getAllColaboradores(): List<Colaborador> = colaboradorDao.getAll()
 
-            val headers = parseCsvLine(lines[0]).map { it.trim().lowercase(Locale.getDefault()) }
-            val columnMap = buildColumnMap(headers)
-            
-            if (!columnMap.containsKey("nota") || !columnMap.containsKey("colaborador")) {
-                return@withContext ImportResult(0, 0, "Headers obrigatórios não encontrados: nota, colaborador")
-            }
+    suspend fun getActiveColaboradores(): List<Colaborador> = colaboradorDao.getActive()
 
-            val colaboradores = getColaboradoresSync(userId).associateBy { it.codigoSantri }
-            val weights = getWeights()
-            var imported = 0
-            var skipped = 0
-            val errors = mutableListOf<String>()
+    suspend fun searchColaboradores(query: String): List<Colaborador> =
+        colaboradorDao.search("%$query%")
 
-            database.withTransaction {
-                for (line in lines.drop(1)) {
-                    if (line.trim().isEmpty()) continue
+    suspend fun getColaboradorById(id: Long): Colaborador? = colaboradorDao.findById(id)
 
-                    val values = parseCsvLine(line)
-                    if (values.size < headers.size) {
-                        skipped++
-                        continue
-                    }
+    suspend fun insertColaborador(colaborador: Colaborador): Long =
+        colaboradorDao.insert(colaborador)
 
-                    fun valueAt(key: String): String? = columnMap[key]?.let { values.getOrNull(it) }
+    suspend fun updateColaborador(colaborador: Colaborador): Int =
+        colaboradorDao.update(colaborador)
 
-                    val numeroNota = values[columnMap["nota"]!!]?.trim() ?: ""
-                    val colaboradorCodigo = values[columnMap["colaborador"]!!]?.trim() ?: ""
+    suspend fun deleteColaborador(id: Long) = colaboradorDao.deleteById(id)
 
-                    if (numeroNota.isEmpty() || colaboradorCodigo.isEmpty()) {
-                        skipped++
-                        continue
-                    }
+    // =========================================================================
+    // NOTAS SANTRI
+    // =========================================================================
 
-                    val existingNota = notaDao.findByNumeroNota(numeroNota, userId)
-                    if (existingNota != null) {
-                        skipped++
-                        continue
-                    }
+    suspend fun getAllNotas(): List<NotaSantri> = notaSantriDao.getAll()
 
-                    val colaborador = colaboradores[colaboradorCodigo]
-                    if (colaborador == null) {
-                        errors.add("Colaborador não encontrado: $colaboradorCodigo")
-                        skipped++
-                        continue
-                    }
+    suspend fun getNotasByColaborador(colaboradorId: Long): List<NotaSantri> =
+        notaSantriDao.getByColaborador(colaboradorId)
 
-                    val qtdItens = valueAt("itens")?.toIntOrNull() ?: 0
-                    val qtdUnidades = valueAt("unidades")?.toDoubleOrNull() ?: 0.0
-                    val volumeM3 = valueAt("volume")?.toDoubleOrNull() ?: 0.0
-                    val areaM2 = valueAt("area")?.toDoubleOrNull() ?: 0.0
-                    val metrosLineares = valueAt("metros")?.toDoubleOrNull() ?: 0.0
-                    val qtdSacos = valueAt("sacos")?.toDoubleOrNull() ?: 0.0
-                    val qtdErros = valueAt("erros")?.toIntOrNull() ?: 0
-                    val observacao = valueAt("obs") ?: ""
-                    val dataEmissao = valueAt("data") ?: SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date())
-                    val mesReferencia = SimpleDateFormat("MM/yyyy", Locale.getDefault()).format(Date())
+    suspend fun getNotasByStatus(status: String): List<NotaSantri> =
+        notaSantriDao.getByStatus(status)
 
-                    val breakdown = SantriScoreCalculator.calculate(
-                        qtdItens, qtdUnidades, volumeM3, areaM2, metrosLineares, qtdSacos,
-                        weights, qtdErros
-                    )
+    suspend fun getNotasByDateRange(start: Long, end: Long): List<NotaSantri> =
+        notaSantriDao.getByDateRange(start, end)
 
-                    val nota = NotaSantri.create(
-                        userId = userId,
-                        numeroNotaSantri = numeroNota,
-                        mesReferencia = mesReferencia,
-                        colaboradorId = colaborador.id,
-                        colaboradorNome = colaborador.nome,
-                        dataEmissao = dataEmissao,
-                        qtdItens = qtdItens,
-                        qtdUnidades = qtdUnidades,
-                        volumeM3 = volumeM3,
-                        areaM2 = areaM2,
-                        metrosLineares = metrosLineares,
-                        qtdSacos = qtdSacos,
-                        tempoExecucaoMin = 0.0,
-                        qtdErros = qtdErros,
-                        observacaoQualidade = observacao,
-                        origemRegistro = "IMPORT_CSV",
-                        pontuacaoTotal = breakdown.total,
-                        textoOcrBruto = "",
-                        fotoUri = ""
-                    )
+    suspend fun insertNota(nota: NotaSantri): Long = notaSantriDao.insert(nota)
 
-                    notaDao.insert(nota)
-                    imported++
-                }
-            }
+    suspend fun updateNota(nota: NotaSantri): Int = notaSantriDao.update(nota)
 
-            ImportResult(imported, skipped, if (errors.isEmpty()) "Sucesso" else errors.joinToString("; "))
-        }
+    /** Verifica anti-duplicidade antes de salvar uma nova nota. */
+    suspend fun isNotaDuplicata(numeroNota: String, fotoHash: String): Boolean {
+        val existentes = notaSantriDao.getAll()
+        return existentes.any { it.numeroNotaSantri == numeroNota } ||
+            existentes.any { it.fotoHashSha256.isNotEmpty() && it.fotoHashSha256 == fotoHash }
     }
 
-    private suspend fun getColaboradoresSync(userId: String): List<Colaborador> {
-        return colaboradorDao.getAllByUserId(userId).first()
-    }
+    // =========================================================================
+    // OBSERVAÇÕES DA EQUIPE
+    // =========================================================================
 
-    private fun parseCsvLine(line: String): List<String> {
-        val delimiter = if (line.count { it == ';' } > line.count { it == ',' }) ';' else ','
-        return line.split(delimiter).map { it.trim().removeSurrounding("\"") }
-    }
+    suspend fun getObservacoesByColaborador(colaboradorId: Long): List<ObservacaoEquipe> =
+        observacaoEquipeDao.getByColaborador(colaboradorId)
 
-    private fun buildColumnMap(headers: List<String>): Map<String, Int> {
-        val map = mutableMapOf<String, Int>()
-        headers.forEachIndexed { index, header ->
-            when {
-                header.contains("nota") || header.contains("pedido") || header.contains("romaneio") -> map["nota"] = index
-                header.contains("colaborador") || header.contains("matricula") || header.contains("funcionario") -> map["colaborador"] = index
-                header.contains("item") || header.contains("sku") -> map["itens"] = index
-                header.contains("unid") || header.contains("qtd") || header.contains("quantidade") -> map["unidades"] = index
-                header.contains("volume") || header.contains("m3") || header.contains("m³") -> map["volume"] = index
-                header.contains("área") || header.contains("area") || header.contains("m2") || header.contains("m²") -> map["area"] = index
-                header.contains("metro") || header.contains("linear") -> map["metros"] = index
-                header.contains("saco") || header.contains("embal") || header.contains("pac") -> map["sacos"] = index
-                header.contains("erro") -> map["erros"] = index
-                header.contains("obs") || header.contains("observa") -> map["obs"] = index
-                header.contains("data") -> map["data"] = index
-            }
-        }
-        return map
-    }
+    suspend fun insertObservacao(obs: ObservacaoEquipe): Long =
+        observacaoEquipeDao.insert(obs)
 
-    // Export
-    data class ExportData(
-        val colaboradores: List<Colaborador>,
-        val notas: List<NotaSantri>,
-        val weights: ScoringWeights,
-        val workspace: UserWorkspace
-    )
+    // =========================================================================
+    // AUDIT LOG
+    // =========================================================================
 
-    suspend fun getExportData(userId: String): ExportData {
-        val colaboradores = getColaboradoresSync(userId)
-        val notas = notaDao.getAllByUserId(userId).first()
-        val weights = getWeights()
-        val workspace = getWorkspace()
-        return ExportData(colaboradores, notas, weights, workspace)
-    }
-
-    data class ImportResult(
-        val imported: Int,
-        val skipped: Int,
-        val message: String
-    )
-
-    // Seed data para demonstração inicial
-    suspend fun seedIfEmpty() {
-        val existentes = colaboradorDao.getAllByUserId("default").first()
-        if (existentes.isNotEmpty()) return
-
-        val colaboradores = listOf(
-            Colaborador(
-                userId = "default",
-                nome = "Carlos Silva",
-                codigoSantri = "MAT-101",
-                senhaAcesso = "1234",
-                cargo = "Líder de Pátio",
-                setor = "Pátio & Corte",
-                situacao = "ATIVO",
-                ativo = true,
-                pontosSemana = 4200,
-                volumeM3 = 185.5,
-                pesoKg = 78,
-                notas = 14,
-                tier = "Ouro",
-                diasTrabalhados = 22,
-                createdAt = System.currentTimeMillis(),
-                updatedAt = System.currentTimeMillis()
-            ),
-            Colaborador(
-                userId = "default",
-                nome = "Ana Pereira",
-                codigoSantri = "MAT-102",
-                senhaAcesso = "1234",
-                cargo = "Operadora de Empilhadeira",
-                setor = "Expedição",
-                situacao = "ATIVO",
-                ativo = true,
-                pontosSemana = 3800,
-                volumeM3 = 162.0,
-                pesoKg = 65,
-                notas = 12,
-                tier = "Ouro",
-                diasTrabalhados = 21,
-                createdAt = System.currentTimeMillis(),
-                updatedAt = System.currentTimeMillis()
-            ),
-            Colaborador(
-                userId = "default",
-                nome = "João Santos",
-                codigoSantri = "MAT-103",
-                senhaAcesso = "1234",
-                cargo = "Auxiliar de Estoque",
-                setor = "Balcão Brasília",
-                situacao = "ATIVO",
-                ativo = true,
-                pontosSemana = 2100,
-                volumeM3 = 89.0,
-                pesoKg = 82,
-                notas = 8,
-                tier = "Prata",
-                diasTrabalhados = 20,
-                createdAt = System.currentTimeMillis(),
-                updatedAt = System.currentTimeMillis()
-            ),
-            Colaborador(
-                userId = "default",
-                nome = "Mariana Costa",
-                codigoSantri = "MAT-104",
-                senhaAcesso = "1234",
-                cargo = "Conferente",
-                setor = "Pátio & Corte",
-                situacao = "ATIVO",
-                ativo = true,
-                pontosSemana = 1650,
-                volumeM3 = 67.5,
-                pesoKg = 60,
-                notas = 6,
-                tier = "Bronze",
-                diasTrabalhados = 18,
-                createdAt = System.currentTimeMillis(),
-                updatedAt = System.currentTimeMillis()
-            ),
-            Colaborador(
-                userId = "default",
-                nome = "Roberto Lima",
-                codigoSantri = "MAT-105",
-                senhaAcesso = "1234",
-                cargo = "Motorista",
-                setor = "Expedição",
-                situacao = "ATIVO",
-                ativo = true,
-                pontosSemana = 950,
-                volumeM3 = 45.0,
-                pesoKg = 90,
-                notas = 4,
-                tier = "Bronze",
-                diasTrabalhados = 15,
-                createdAt = System.currentTimeMillis(),
-                updatedAt = System.currentTimeMillis()
+    suspend fun insertAuditLog(
+        actor: String,
+        action: String,
+        targetId: Long,
+        previous: String,
+        novo: String,
+        reason: String
+    ): Long {
+        return auditLogDao.insert(
+            AuditLog(
+                actorUsername = actor,
+                actionType = action.name,
+                targetId = targetId,
+                previousValue = previous,
+                newValue = novo,
+                reason = reason,
+                createdAt = Date()
             )
         )
+    }
+
+    suspend fun getRecentAuditLogs(limit: Int = 50): List<AuditLog> =
+        auditLogDao.getRecent(limit)
+
+    // =========================================================================
+    // PESOS E WORKSPACE
+    // =========================================================================
+
+    suspend fun getScoringWeights(): ScoringWeights =
+        scoringWeightsDao.getLatest() ?: ScoringWeights()
+
+    suspend fun saveScoringWeights(weights: ScoringWeights): Long =
+        scoringWeightsDao.insert(weights)
+
+    suspend fun getUserWorkspace(): UserWorkspace =
+        userWorkspaceDao.getLatest() ?: UserWorkspace()
+
+    suspend fun saveUserWorkspace(workspace: UserWorkspace): Long =
+        userWorkspaceDao.insert(workspace)
+
+    // =========================================================================
+    // AUTENTICAÇÃO SEGURA
+    // =========================================================================
+
+    suspend fun authenticate(username: String, password: String): com.aistudio.santrirank.mcdfbx.model.AuthResult {
+        val user = appUserDao.findByUsername(username) ?: return com.aistudio.santrirank.mcdfbx.model.AuthResult.Error("Usuário não encontrado")
+
+        val lockSeconds = LoginGuard().isLocked(user)
+        if (lockSeconds != null) {
+            return com.aistudio.santrirank.mcdfbx.model.AuthResult.Locked(lockSeconds)
+        }
+
+        val senhaValida = PasswordHasher().verify(password, user.passwordHash)
+        if (!senhaValida) {
+            val atualizado = LoginGuard().registerFailure(user)
+            appUserDao.update(atualizado)
+            return com.aistudio.santrirank.mcdfbx.model.AuthResult.Error("Senha inválida")
+        }
+
+        val role = UsuarioRole.valueOf(user.role)
+        val resetado = LoginGuard().reset(user)
+        appUserDao.update(resetado)
+        return com.aistudio.santrirank.mcdfbx.model.AuthResult.Success(username, role, user.primeiroAcesso)
+    }
+
+    suspend fun getUserRole(username: String): UsuarioRole? {
+        val user = appUserDao.findByUsername(username)
+        return if (user != null) UsuarioRole.valueOf(user.role) else null
+    }
+
+    // =========================================================================
+    // SEED INICIAL (primeira execução)
+    // =========================================================================
+
+    suspend fun seedIfEmpty() {
+        if (colaboradorDao.getAll().isNotEmpty()) return
+
+        val pesos = ScoringWeights(
+            ptsNota = 10.0, ptsItemSku = 2.0, ptsUnidade = 1.0, ptsM3 = 50.0,
+            ptsM2 = 5.0, ptsMl = 3.0, ptsSaco = 4.0,
+            bonusMixItens = 20.0, bonusCargaM3 = 30.0, penalidadeErro = 5.0,
+            metaDiariaPontos = 100.0
+        )
+        scoringWeightsDao.insert(pesos)
+
+        val workspace = UserWorkspace(
+            userId = "workspace_001",
+            companyName = "Madeireira Campeão da Construção • Brasília-DF",
+            managerPinHash = PasswordHasher().hash("2026"),
+            metaSemanalUnidade = 500.0
+        )
+        userWorkspaceDao.insert(workspace)
+
+        // ADM-001 (ADMIN, senha Campeao@2026)
+        val admin = AppUser(
+            username = "ADM-001",
+            passwordHash = PasswordHasher().hash("Campeao@2026"),
+            role = UsuarioRole.ADMIN.name
+        )
+        appUserDao.insert(admin)
+
+        // MAT-104 (OPERADOR, senha 1042026)
+        val operador = AppUser(
+            username = "MAT-104",
+            passwordHash = PasswordHasher().hash("1042026"),
+            role = UsuarioRole.OPERADOR.name
+        )
+        appUserDao.insert(operador)
+
+        // Colaboradores reais da unidade Brasília-DF
+        val nomes = listOf(
+            "Rafael Souza", "Camila Ferreira", "Lucas Mendes", "Juliana Rocha",
+            "Bruno Almeida", "Patrícia Lima", "Diego Costa"
+        )
+        val codigos = listOf("MAT-001", "MAT-002", "MAT-003", "MAT-004", "MAT-005", "MAT-006", "MAT-007")
+        val cargos = listOf("Mestre", "Ouro", "Prata", "Ouro", "Prata", "Bronze", "Bronze")
+        val setores = listOf("Pátio & Corte", "Expedição", "Balcão Brasília", "Pátio & Corte", "Expedição", "Balcão Brasília", "Pátio & Corte")
+        val situacoes = listOf("ATIVO", "ATIVO", "ATIVO", "ATIVO", "ATIVO", "FERIAS", "ATIVO")
+
+        val colaboradores = nomes.indices.map { i ->
+            Colaborador(
+                userId = codigos[i],
+                nome = nomes[i],
+                codigoSantri = codigos[i],
+                senhaHash = PasswordHasher().hash("123456"),
+                cargo = cargos[i],
+                setor = setores[i],
+                situacao = situacoes[i],
+                diasTrabalhados = (20 + i * 3),
+                pontosAjusteAdm = (i * 50.0),
+                ativo = true,
+                createdAt = Date(),
+                updatedAt = Date()
+            )
+        }
         colaboradorDao.insertAll(colaboradores)
 
-        // Nota administrativa (ADM)
-        val appUser = AppUser(
-            username = "ADM-001",
-            password = "admin123",
-            role = "ADMIN"
-        )
-        userDao.insert(appUser)
+        // Notas de exemplo para popular o ranking
+        val agora = System.currentTimeMillis()
+        val notas = mutableListOf<NotaSantri>()
+        for (i in colaboradores.indices) {
+            for (j in 0 until 3) {
+                notas.add(NotaSantri(
+                    userId = codigos[i],
+                    numeroNotaSantri = "NF-${codigos[i]}-${j + 1}00",
+                    mesReferencia = "11/2026",
+                    colaboradorId = colaboradores[i].id,
+                    colaboradorNome = nomes[i],
+                    dataEmissao = Date(agora - (j * 86400000)),
+                    qtdItens = 8 + (i * 2) + j,
+                    qtdUnidades = (15.0 + i * 3.0 + j),
+                    volumeM3 = (1.5 + i * 0.5 + j * 0.3),
+                    areaM2 = (20.0 + i * 5.0),
+                    metrosLineares = (10.0 + i * 2.0),
+                    qtdSacos = (5.0 + i * 1.0),
+                    tempoExecucaoMin = (120 + i * 10),
+                    qtdErros = if (i == 6) 2 else 0,
+                    observacaoQualidade = "Nota de exemplo $j",
+                    origemRegistro = "OCR_FOTO",
+                    pontuacaoTotal = 0.0, // será recalculado
+                    textoOcrBruto = "Texto OCR bruto da nota $j",
+                    fotoUri = "",
+                    fotoHashSha256 = "",
+                    statusAuditoria = "APROVADO",
+                    createdAt = Date(agora - (j * 86400000)),
+                    updatedAt = Date(agora - (j * 86400000))
+                ))
+            }
+        }
+        notaSantriDao.insertAll(notas)
+    }
 
-        val userOp = AppUser(
-            username = "MAT-101",
-            password = "1234",
-            role = "OPERADOR"
+    suspend fun clearAllData() {
+        colaboradorDao.deleteAll()
+        notaSantriDao.deleteAll()
+        observacaoEquipeDao.deleteAll()
+        auditLogDao.deleteAll()
+        scoringWeightsDao.deleteAll()
+        userWorkspaceDao.deleteAll()
+        appUserDao.deleteAll()
+    }
+
+    // =========================================================================
+    // ESTORNO DE NOTA (ADM)
+    // =========================================================================
+
+    /** Estorna uma nota: remove seus pontos do colaborador, registra motivo e auditoria. */
+    suspend fun estornarNota(notaId: Long, motivo: String, actor: String) {
+        val nota = notaSantriDao.findById(notaId) ?: return
+        val anteriorStatus = nota.statusAuditoria
+        val anteriorPontos = nota.pontuacaoTotal
+
+        // Marca nota como estornada e zera pontuação
+        val estornada = nota.copy(
+            statusAuditoria = com.aistudio.santrirank.mcdfbx.model.StatusAuditoria.REVISAR.name,
+            pontuacaoTotal = 0.0,
+            updatedAt = Date()
         )
-        userDao.insert(userOp)
+        notaSantriDao.update(estornada)
+
+        // Desconta os pontos do colaborador (ajuste ADM negativo)
+        val c = colaboradorDao.findById(nota.colaboradorId)
+        if (c != null) {
+            val pontosAntes = c.pontosAjusteAdm
+            val atualizado = c.copy(
+                pontosAjusteAdm = (c.pontosAjusteAdm - anteriorPontos).coerceAtLeast(0.0),
+                updatedAt = Date()
+            )
+            colaboradorDao.update(atualizado)
+        }
+
+        // Auditoria
+        auditLogDao.insert(
+            com.aistudio.santrirank.mcdfbx.model.AuditLog(
+                actorUsername = actor,
+                actionType = com.aistudio.santrirank.mcdfbx.model.TipoAcaoAuditaria.REVISAO_NOTA.name,
+                targetId = notaId,
+                previousValue = "status=$anteriorStatus pontos=$anteriorPontos",
+                newValue = "status=REVISAR pontos=0 motivo=$motivo",
+                reason = "Estorno de nota: $motivo",
+                createdAt = Date()
+            )
+        )
+    }
+
+    // =========================================================================
+    // TROCA DE SENHA PRIMEIRO ACESSO
+    // =========================================================================
+
+    /** Altera a senha de um usuário no primeiro acesso e marca o flag como concluído. */
+    suspend fun trocarSenhaPrimeiroAcesso(username: String, novaSenha: String) {
+        val user = appUserDao.findByUsername(username) ?: return
+        val atualizado = user.copy(
+            passwordHash = PasswordHasher().hash(novaSenha),
+            primeiroAcesso = false
+        )
+        appUserDao.update(atualizado)
+    }
+
+    /** Marca o primeiro acesso como concluído (sem alterar senha). */
+    suspend fun concluirPrimeiroAcesso(username: String) {
+        val user = appUserDao.findByUsername(username) ?: return
+        val atualizado = user.copy(primeiroAcesso = false)
+        appUserDao.update(atualizado)
+    }
+
+    // =========================================================================
+    // BACKUP / RESTAURAÇÃO CRIPTOGRAFADO DO BANCO (ADM)
+    // =========================================================================
+
+    /** Exporta o arquivo do banco Room criptografado para o diretório de Downloads. */
+    suspend fun backupDatabase(context: android.content.Context): java.io.File? {
+        val dbFile = context.databasePath("santri_ranking.db")
+        if (!dbFile.exists()) return null
+        val pastaDownloads = context.getExternalFilesDir(android.os.Environment.DIRECTORY_DOWNLOADS)
+        val arquivoSaida = java.io.File(pastaDownloads, "backup_santri_${java.text.SimpleDateFormat("yyyyMMdd_HHmmss", java.util.Locale.getDefault()).format(java.util.Date())}.enc")
+        try {
+            criptografarArquivo(dbFile, arquivoSaida, "SantriBackup2026!")
+            return arquivoSaida
+        } catch (e: Exception) {
+            return null
+        }
+    }
+
+    /** Restaura o banco a partir de um arquivo de backup criptografado. */
+    suspend fun restaurarDatabase(context: android.content.Context, arquivo: java.io.File): Boolean {
+        val dbFile = context.databasePath("santri_ranking.db")
+        try {
+            descriptografarArquivo(arquivo, dbFile, "SantriBackup2026!")
+            return true
+        } catch (e: Exception) {
+            return false
+        }
+    }
+
+    private fun criptografarArquivo(origem: java.io.File, destino: java.io.File, senha: String) {
+        val chave = javax.crypto.spec.SecretKeySpec(senha.toByteArray(Charsets.UTF_8), "AES")
+        val cifrador = javax.crypto.Cipher.getInstance("AES/ECB/PKCS5Padding")
+        cifrador.init(javax.crypto.Cipher.ENCRYPT_MODE, chave)
+        java.io.FileInputStream(origem).use { entrada ->
+            destino.outputStream().use { saida ->
+                saida.write(cifrador.doFinal(entrada.readBytes()))
+            }
+        }
+    }
+
+    private fun descriptografarArquivo(origem: java.io.File, destino: java.io.File, senha: String) {
+        val chave = javax.crypto.spec.SecretKeySpec(senha.toByteArray(Charsets.UTF_8), "AES")
+        val cifrador = javax.crypto.Cipher.getInstance("AES/ECB/PKCS5Padding")
+        cifrador.init(javax.crypto.Cipher.DECRYPT_MODE, chave)
+        origem.inputStream().use { entrada ->
+            destino.outputStream().use { saida -> saida.write(cifrador.doFinal(entrada.readBytes())) }
+        }
     }
 }

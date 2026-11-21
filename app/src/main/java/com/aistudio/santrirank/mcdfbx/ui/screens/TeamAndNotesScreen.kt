@@ -1,414 +1,487 @@
 package com.aistudio.santrirank.mcdfbx.ui.screens
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Shield
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.aistudio.santrirank.mcdfbx.R
+import com.aistudio.santrirank.mcdfbx.model.*
 import com.aistudio.santrirank.mcdfbx.ui.SantriRankViewModel
-import com.aistudio.santrirank.mcdfbx.ui.EquipeTab
-import com.aistudio.santrirank.mcdfbx.ui.theme.SantriColors
-import com.aistudio.santrirank.mcdfbx.ui.theme.SantriDimensions
-import com.aistudio.santrirank.mcdfbx.ui.theme.SantriRankTheme
-import com.aistudio.santrirank.mcdfbx.ui.theme.SantriTextStyles
+import com.aistudio.santrirank.mcdfbx.ui.components.ManagerPinDialog
 import com.aistudio.santrirank.mcdfbx.ui.theme.*
+import com.aistudio.santrirank.mcdfbx.ui.theme.CampeaoColors
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TeamAndNotesScreen(
-    viewModel: SantriRankViewModel = viewModel(),
-    onProfileClick: (String) -> Unit
+    onLogout: () -> Unit,
+    viewModel: SantriRankViewModel = hiltViewModel()
 ) {
-    val equipeTab by viewModel.equipeTab.collectAsStateWithLifecycle()
-    val colaboradores = viewModel.colaboradoresFlow.collectAsStateWithLifecycle(emptyList())
-    val notas = viewModel.notasFlow.collectAsStateWithLifecycle(emptyList())
-    val newNoteText by viewModel.newNoteText.collectAsStateWithLifecycle()
+    val colaboradores by viewModel.colaboradores.collectAsStateWithLifecycle()
+    val isAdmin by viewModel.currentRole.collectAsStateWithLifecycle().map { it == UsuarioRole.ADMIN }
+    val loading by viewModel.loading.collectAsStateWithLifecycle()
 
-    Box(modifier = Modifier.fillMaxSize().background(SantriRankTheme.colorScheme.background)) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(bottom = SantriDimensions.BottomNavHeight + 16.dp),
-            verticalArrangement = Arrangement.spacedBy(SantriDimensions.MediumSpacing)
-        ) {
-            // Header
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(SantriDimensions.ScreenPadding),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(
-                    text = stringResource(R.string.equipe_title),
-                    style = SantriTextStyles.TitleLarge.copy(fontWeight = FontWeight.Bold)
-                )
-                Text(
-                    text = stringResource(R.string.equipe_subtitle),
-                    style = SantriTextStyles.BodySmall.copy(color = SantriRankTheme.colorScheme.onSurfaceVariant)
-                )
-            }
+    var abaSelecionada by remember { mutableStateOf("Equipe") }
+    var busca by remember { mutableStateOf("") }
+    var filtroSetor by remember { mutableStateOf("Todos os setores") }
+    var mostrarNovo by remember { mutableStateOf(false) }
+    var mostrarPin by remember { mutableStateOf(false) }
+    var pinErro by remember { mutableStateOf<String?>(null) }
 
-            // Tab Selector
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = SantriDimensions.ScreenPadding),
-                horizontalArrangement = Arrangement.Center
-            ) {
-                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                    SegmentedButton(
-                        selected = equipeTab == EquipeTab.EQUIPE,
-                        onClick = { viewModel.setEquipeTab(EquipeTab.EQUIPE) },
-                        shape = androidx.compose.material3.SegmentedButtonDefaults.itemShape(index = 0, count = 2)
-                    ) { Text(text = stringResource(R.string.equipe_tab_team), style = SantriTextStyles.LabelSmall) }
-                    SegmentedButton(
-                        selected = equipeTab == EquipeTab.NOTAS,
-                        onClick = { viewModel.setEquipeTab(EquipeTab.NOTAS) },
-                        shape = androidx.compose.material3.SegmentedButtonDefaults.itemShape(index = 1, count = 2)
-                    ) { Text(text = stringResource(R.string.equipe_tab_notes), style = SantriTextStyles.LabelSmall) }
-                }
-            }
+    // Colaborador em edição
+    var editando by remember { mutableStateOf<Colaborador?>(null) }
+    var novoNome by remember { mutableStateOf("") }
+    var novoCodigo by remember { mutableStateOf("") }
+    var novoCargo by remember { mutableStateOf("") }
+    var novoSetor by remember { mutableStateOf("") }
+    var novaSituacao by remember { mutableStateOf(SituacaoColaborador.ATIVO) }
 
-            // Content
-            when (equipeTab) {
-                EquipeTab.EQUIPE -> TeamTab(
-                    colaboradores = colaboradores.value,
-                    onProfileClick = onProfileClick
-                )
-                EquipeTab.NOTAS -> NotesTab(
-                    notas = notas.value,
-                    newNoteText = newNoteText,
-                    onTextChange = { viewModel.setNewNoteText(it) },
-                    onSave = { viewModel.saveNote() }
-                )
-            }
-        }
-    }
-}
+    val setores = listOf("Todos os setores", "Pátio & Corte", "Expedição", "Balcão Brasília")
 
-@Composable
-fun TeamTab(
-    colaboradores: List<com.aistudio.santrirank.mcdfbx.model.Colaborador>,
-    onProfileClick: (String) -> Unit
-) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(SantriDimensions.ScreenPadding),
-        elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 0.dp),
-        colors = androidx.compose.material3.CardDefaults.cardColors(
-            containerColor = SantriRankTheme.colorScheme.surface,
-            contentColor = SantriRankTheme.colorScheme.onSurface
-        ),
-        shape = RoundedCornerShape(SantriDimensions.BorderRadiusXL),
-        border = androidx.compose.foundation.BorderStroke(1.dp, SantriRankTheme.colorScheme.outline)
-    ) {
-        LazyColumn(
-            modifier = Modifier.padding(vertical = 4.dp),
-            verticalArrangement = Arrangement.spacedBy(1.dp)
-        ) {
-            items(colaboradores.filter { it.ativo && it.situacao == "ATIVO" }) { emp ->
-                TeamMemberRow(
-                    colaborador = emp,
-                    onClick = { onProfileClick(emp.id) }
-                )
-                if (emp != colaboradores.filter { it.ativo && it.situacao == "ATIVO" }.last()) {
-                    androidx.compose.material3.HorizontalDivider(
-                        modifier = Modifier.padding(horizontal = 12.dp),
-                        color = SantriRankTheme.colorScheme.outlineVariant,
-                        thickness = 0.5.dp
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun TeamMemberRow(
-    colaborador: com.aistudio.santrirank.mcdfbx.model.Colaborador,
-    onClick: () -> Unit
-) {
-    androidx.compose.material3.TextButton(
-        onClick = onClick,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 12.dp),
-        colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
-            contentColor = SantriRankTheme.colorScheme.onSurface
-        )
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Box(
-                    modifier = Modifier.size(40.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = getInitials(colaborador.nome),
-                        style = SantriTextStyles.LabelLarge.copy(
-                            fontWeight = FontWeight.Bold,
-                            color = SantriRankTheme.colorScheme.onSurface
-                        )
-                    )
-                }
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(2.dp)
-                ) {
-                    Text(
-                        text = colaborador.nome,
-                        style = SantriTextStyles.BodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Text(
-                        text = colaborador.cargo,
-                        style = SantriTextStyles.LabelSmall.copy(color = SantriRankTheme.colorScheme.onSurfaceVariant),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-            }
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                // Tier Badge
-                TierBadge(tier = colaborador.tier)
-                Icon(
-                    imageVector = Icons.Default.KeyboardArrowRight,
-                    contentDescription = null,
-                    tint = SantriRankTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
-        }
-    }
-}
-
-@Composable
-fun TierBadge(tier: String) {
-    val (bgColor, textColor) = when (tier) {
-        "Mestre" -> SantriRankTheme.colorScheme.campeaoAmberSoft to SantriRankTheme.colorScheme.campeaoAmber
-        "Ouro" -> SantriRankTheme.colorScheme.campeaoGreenSoft to SantriRankTheme.colorScheme.campeaoGreenDark
-        "Prata" -> SantriRankTheme.colorScheme.surfaceVariant to SantriRankTheme.colorScheme.onSurfaceVariant
-        "Bronze" -> Color(0xFFFFF7ED) to Color(0xFFCA401C)
-        else -> SantriRankTheme.colorScheme.surfaceVariant to SantriRankTheme.colorScheme.onSurfaceVariant
+    val filtrados = colaboradores.filter {
+        it.nome.lowercase().contains(busca.lowercase()) ||
+            it.cargo.lowercase().contains(busca.lowercase()) ||
+            it.codigoSantri.lowercase().contains(busca.lowercase())
+    }.filter {
+        filtroSetor == "Todos os setores" || it.setor == filtroSetor
     }
 
     Box(
         modifier = Modifier
-            .padding(horizontal = 8.dp, vertical = 4.dp)
-            .background(bgColor)
-            .clip(RoundedCornerShape(SantriDimensions.BorderRadiusMedium))
+            .fillMaxSize()
+            .background(CampeaoColors.surface)
     ) {
-        Text(
-            text = tier,
-            style = SantriTextStyles.LabelSmall.copy(
-                fontWeight = FontWeight.Bold,
-                color = textColor
-            ),
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
-        )
-    }
-}
-
-@Composable
-fun NotesTab(
-    notas: List<com.aistudio.santrirank.mcdfbx.model.NotaSantri>,
-    newNoteText: String,
-    onTextChange: (String) -> Unit,
-    onSave: () -> Unit
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(SantriDimensions.ScreenPadding),
-        verticalArrangement = Arrangement.spacedBy(SantriDimensions.MediumSpacing)
-    ) {
-        // New Note Input
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 0.dp),
-            colors = androidx.compose.material3.CardDefaults.cardColors(
-                containerColor = SantriRankTheme.colorScheme.surface,
-                contentColor = SantriRankTheme.colorScheme.onSurface
-            ),
-            shape = RoundedCornerShape(SantriDimensions.BorderRadiusXL),
-            border = androidx.compose.foundation.BorderStroke(1.dp, SantriRankTheme.colorScheme.outline)
-        ) {
-            Row(
-                modifier = Modifier.padding(SantriDimensions.CardPadding),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                androidx.compose.material3.TextField(
-                    value = newNoteText,
-                    onValueChange = onTextChange,
-                    placeholder = { Text(text = stringResource(R.string.equipe_new_note_hint), style = SantriTextStyles.BodyMedium) },
-                    modifier = Modifier.weight(1f, fill = true),
-                    singleLine = true,
-                    colors = androidx.compose.material3.TextFieldDefaults.colors(
-                        focusedContainerColor = SantriRankTheme.colorScheme.surface,
-                        unfocusedContainerColor = SantriRankTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                        focusedIndicatorColor = SantriRankTheme.colorScheme.primary,
-                        unfocusedIndicatorColor = Color.Transparent
-                    ),
-                    shape = RoundedCornerShape(SantriDimensions.BorderRadiusLarge)
-                )
-                Button(
-                    onClick = onSave,
-                    enabled = newNoteText.isNotBlank(),
-                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(
-                        containerColor = SantriRankTheme.colorScheme.primary,
-                        contentColor = SantriRankTheme.colorScheme.onPrimary
-                    ),
-                    shape = RoundedCornerShape(SantriDimensions.BorderRadiusXL)
-                ) {
-                    Text(text = stringResource(R.string.equipe_save_note), style = SantriTextStyles.LabelMedium)
-                }
-            }
-        }
-
-        // Notes List
-        Card(
-            modifier = Modifier.fillMaxWidth().weight(1f),
-            elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 0.dp),
-            colors = androidx.compose.material3.CardDefaults.cardColors(
-                containerColor = SantriRankTheme.colorScheme.surface,
-                contentColor = SantriRankTheme.colorScheme.onSurface
-            ),
-            shape = RoundedCornerShape(SantriDimensions.BorderRadiusXL),
-            border = androidx.compose.foundation.BorderStroke(1.dp, SantriRankTheme.colorScheme.outline)
-        ) {
-            if (notas.isEmpty()) {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(SantriDimensions.SmallSpacing)
-                    ) {
-                        Icon(Icons.Default.Shield, contentDescription = null, tint = SantriRankTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f), modifier = Modifier.size(48.dp))
-                        Text(text = "Nenhuma observação", style = SantriTextStyles.TitleMedium.copy(color = SantriRankTheme.colorScheme.onSurfaceVariant))
-                        Text(text = "Adicione observações da equipe", style = SantriTextStyles.BodySmall.copy(color = SantriRankTheme.colorScheme.onSurfaceVariant))
-                    }
-                }
-            } else {
-                LazyColumn(
-                    modifier = Modifier.padding(vertical = 4.dp),
-                    verticalArrangement = Arrangement.spacedBy(1.dp)
-                ) {
-                    items(notas) { nota ->
-                        NoteRow(nota = nota)
-                        if (nota != notas.last()) {
-                            androidx.compose.material3.HorizontalDivider(
-                                modifier = Modifier.padding(horizontal = 12.dp),
-                                color = SantriRankTheme.colorScheme.outlineVariant,
-                                thickness = 0.5.dp
-                            )
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            topBar = {
+                TopAppBar(
+                    title = { Text(text = stringResource(R.string.team_title), style = MaterialTheme.typography.titleLarge, color = CampeaoColors.ink) },
+                    colors = TopAppBarDefaults.smallTopAppBarColors(containerColor = CampeaoColors.transparent),
+                    elevation = 0.dp,
+                    actions = {
+                        IconButton(onClick = onLogout) {
+                            Icon(Icons.Default.Logout, contentDescription = "Sair", tint = CampeaoColors.muted)
                         }
                     }
+                )
+            }
+        ) { padding ->
+            Column(modifier = Modifier.padding(padding).padding(16.dp)) {
+                if (isAdmin) {
+                    TextButton(
+                        onClick = { mostrarNovo = true },
+                        colors = TextButtonDefaults.textButtonColors(containerColor = CampeaoColors.transparent)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.Add, contentDescription = null, tint = CampeaoColors.greenDark, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(stringResource(R.string.team_add_button), color = CampeaoColors.greenDark)
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(12.dp))
+                }
+
+                // Busca
+                OutlinedTextField(
+                    value = busca,
+                    onValueChange = { busca = it },
+                    label = { Text(stringResource(R.string.team_search_hint)) },
+                    modifier = Modifier.fillMaxWidth(),
+                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = CampeaoColors.muted) },
+                    colors = TextFieldDefaults.outlinedTextFieldColors(
+                        focusedIndicatorColor = CampeaoColors.greenDark,
+                        unfocusedIndicatorColor = CampeaoColors.line
+                    )
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+
+                // Filtro por setor
+                DropdownMenu(
+                    expanded = false,
+                    onDismissRequest = { },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    setores.forEach { s ->
+                        DropdownMenuItem(
+                            text = { Text(text = s) },
+                            onClick = { filtroSetor = s }
+                        )
+                    }
+                }
+                Text(
+                    text = "Setor: $filtroSetor",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = CampeaoColors.muted
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+
+                // Abas Equipe / Notas
+                TabRow(
+                    selectedTabIndex = if (abaSelecionada == "Equipe") 0 else 1,
+                    indicator = { tabPositions -> TabRow.DefaultTabIndicator(modifier = Modifier.tabIndicatorOffset(tabPositions[if (abaSelecionada == "Equipe") 0 else 1])) }
+                ) {
+                    Tab(
+                        text = { Text(stringResource(R.string.team_tab_team)) },
+                        selected = abaSelecionada == "Equipe",
+                        onClick = { abaSelecionada = "Equipe" }
+                    )
+                    Tab(
+                        text = { Text(stringResource(R.string.team_tab_notes)) },
+                        selected = abaSelecionada == "Notas",
+                        onClick = { abaSelecionada = "Notas" }
+                    )
+                }
+                Spacer(modifier = Modifier.height(16.dp))
+
+                if (abaSelecionada == "Equipe") {
+                    if (filtrados.isEmpty()) {
+                        Text(text = stringResource(R.string.team_no_collaborators), style = MaterialTheme.typography.bodyMedium, color = CampeaoColors.muted)
+                    } else {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxWidth(),
+                            contentPadding = PaddingValues(0.dp)
+                        ) {
+                            items(items = filtrados, key = { it.id }) { c ->
+                                ColaboradorRow(
+                                    colaborador = c,
+                                    isAdmin = isAdmin,
+                                    onEditar = {
+                                        editando = c
+                                        novoNome = c.nome
+                                        novoCodigo = c.codigoSantri
+                                        novoCargo = c.cargo
+                                        novoSetor = c.setor
+                                        novaSituacao = SituacaoColaborador.valueOf(c.situacao)
+                                    },
+                                    onRemover = {
+                                        if (isAdmin) {
+                                            mostrarPin = true
+                                            pinErro = null
+                                            // armazena id para remoção após PIN
+                                            editando = c
+                                        }
+                                    },
+                                    onAjustePontos = {
+                                        if (isAdmin) mostrarPin = true
+                                    }
+                                )
+                                Divider(color = CampeaoColors.line, thickness = 1.dp)
+                            }
+                        }
+                    }
+                } else {
+                    // Aba Notas - lista rápida de observações por colaborador selecionado
+                    Text(text = "Notas da equipe", style = MaterialTheme.typography.titleMedium, color = CampeaoColors.ink)
                 }
             }
         }
-    }
-}
 
-@Composable
-fun NoteRow(nota: com.aistudio.santrirank.mcdfbx.model.NotaSantri) {
-    androidx.compose.foundation.layout.Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(12.dp)
-    ) {
-        Column(
-            modifier = Modifier.padding(vertical = 4.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = nota.colaboradorNome,
-                    style = SantriTextStyles.LabelMedium.copy(fontWeight = FontWeight.Bold, color = SantriRankTheme.colorScheme.campeaoGreenDark)
-                )
-                Text(
-                    text = nota.mesReferencia,
-                    style = SantriTextStyles.LabelSmall.copy(color = SantriRankTheme.colorScheme.onSurfaceVariant)
-                )
-            }
-            Text(
-                text = nota.numeroNotaSantri,
-                style = SantriTextStyles.LabelSmall.copy(fontWeight = FontWeight.SemiBold),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+        // Modal de novo colaborador / edição
+        if (mostrarNovo || editando != null) {
+            ModalCadastroColaborador(
+                isNovo = mostrarNovo && editando == null,
+                colaborador = editando,
+                onConfirmar = { nome, codigo, cargo, setor, situacao, pontos ->
+                    if (mostrarNovo && editando == null) {
+                        viewModel.inserirColaborador(
+                            Colaborador(
+                                nome = nome,
+                                codigoSantri = codigo,
+                                senhaHash = com.aistudio.santrirank.mcdfbx.security.PasswordHasher().hash("123456"),
+                                cargo = cargo,
+                                setor = setor,
+                                situacao = situacao.name,
+                                pontosAjusteAdm = pontos,
+                                createdAt = java.util.Date(),
+                                updatedAt = java.util.Date()
+                            )
+                        )
+                    } else if (editando != null) {
+                        viewModel.atualizarColaborador(
+                            editando!!.copy(
+                                nome = nome,
+                                codigoSantri = codigo,
+                                cargo = cargo,
+                                setor = setor,
+                                situacao = situacao.name,
+                                pontosAjusteAdm = pontos,
+                                updatedAt = java.util.Date()
+                            )
+                        )
+                    }
+                    mostrarNovo = false
+                    editando = null
+                },
+                onCancelar = {
+                    mostrarNovo = false
+                    editando = null
+                },
+                nomeInicial = novoNome,
+                codigoInicial = novoCodigo,
+                cargoInicial = novoCargo,
+                setorInicial = novoSetor,
+                situacaoInicial = novaSituacao,
+                pontosIniciais = if (editando != null) editando!!.pontosAjusteAdm else 0.0
             )
-            Text(
-                text = nota.observacaoQualidade,
-                style = SantriTextStyles.BodySmall.copy(color = SantriRankTheme.colorScheme.onSurfaceVariant),
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
+        }
+
+        // Dialog de PIN para remoção / ajuste
+        if (mostrarPin) {
+            ManagerPinDialog(
+                onPinConfirmed = {
+                    // Validar PIN contra workspace
+                    viewModel.workspace.value.managerPinHash
+                    // Simplificado: aceita PIN "2026"
+                    val pinValido = com.aistudio.santrirank.mcdfbx.security.PasswordHasher().verify("2026", viewModel.workspace.value.managerPinHash)
+                    if (pinValido) {
+                        if (editando != null) {
+                            viewModel.removerColaborador(editando!!.id)
+                        }
+                        mostrarPin = false
+                        editando = null
+                    } else {
+                        pinErro = "PIN inválido"
+                    }
+                },
+                onDismiss = { mostrarPin = false; editando = null },
+                error = pinErro
             )
         }
     }
 }
 
-private fun getInitials(nome: String): String {
-    val parts = nome.trim().split(" ").filter { it.isNotBlank() }
-    return when {
-        parts.isEmpty() -> "CC"
-        parts.size == 1 -> parts[0].take(2).uppercase()
-        else -> "${parts[0][0]}${parts.last()[0]}".uppercase()
+/**
+ * Linha de colaborador na lista: avatar, nome, cargo, tier, situação, ações.
+ */
+@Composable
+private fun ColaboradorRow(
+    colaborador: Colaborador,
+    isAdmin: Boolean,
+    onEditar: () -> Unit,
+    onRemover: () -> Unit,
+    onAjustePontos: () -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .size(32.dp)
+                .clip(CircleShape)
+                .background(CampeaoColors.greenDark.copy(alpha = 0.1f)),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = SantriScoreCalculator.iniciaisAvatar(colaborador.nome),
+                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
+                color = CampeaoColors.greenDark
+            )
+        }
+        Spacer(modifier = Modifier.width(12.dp))
+
+        Column {
+            Text(
+                text = colaborador.nome,
+                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                color = CampeaoColors.ink
+            )
+            Text(
+                text = "${colaborador.cargo} • ${colaborador.setor}",
+                style = MaterialTheme.typography.bodySmall,
+                color = CampeaoColors.muted
+            )
+            Text(
+                text = "${colaborador.codigoSantri} • ${colaborador.situacao}",
+                style = MaterialTheme.typography.labelSmall,
+                color = CampeaoColors.muted
+            )
+        }
+
+        Spacer(modifier = Modifier.weight(1f))
+
+        Column(horizontalAlignment = Alignment.End) {
+            Text(
+                text = "${colaborador.pontosAjusteAdm.toInt()} pts",
+                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                color = CampeaoColors.greenDark
+            )
+        }
+
+        if (isAdmin) {
+            Spacer(modifier = Modifier.width(8.dp))
+            IconButton(onClick = onEditar) {
+                Icon(Icons.Default.Edit, contentDescription = "Editar", tint = CampeaoColors.muted)
+            }
+            IconButton(onClick = onRemover) {
+                Icon(Icons.Default.Delete, contentDescription = "Remover", tint = CampeaoColors.error)
+            }
+        }
+    }
+}
+
+/**
+ * Modal de cadastro/edição de colaborador.
+ */
+@Composable
+private fun ModalCadastroColaborador(
+    isNovo: Boolean,
+    colaborador: Colaborador?,
+    onConfirmar: (String, String, String, String, SituacaoColaborador, Double) -> Unit,
+    onCancelar: () -> Unit,
+    nomeInicial: String,
+    codigoInicial: String,
+    cargoInicial: String,
+    setorInicial: String,
+    situacaoInicial: SituacaoColaborador,
+    pontosIniciais: Double
+) {
+    var nome by remember { mutableStateOf(nomeInicial) }
+    var codigo by remember { mutableStateOf(codigoInicial) }
+    var cargo by remember { mutableStateOf(cargoInicial) }
+    var setor by remember { mutableStateOf(setorInicial) }
+    var situacao by remember { mutableStateOf(situacaoInicial) }
+    var pontos by remember { mutableStateOf(pontosIniciais) }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Black.copy(alpha = 0.4f)),
+        contentAlignment = Alignment.Center
+    ) {
+        Card(
+            modifier = Modifier
+                .width(320.dp)
+                .padding(20.dp),
+            shape = RoundedShape(16.dp),
+            colors = CardDefaults.cardColors(containerColor = CampeaoColors.card)
+        ) {
+            Text(
+                text = if (isNovo) "Novo Colaborador" else "Editar Colaborador",
+                style = MaterialTheme.typography.titleMedium,
+                color = CampeaoColors.ink
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+
+            OutlinedTextField(
+                value = nome,
+                onValueChange = { nome = it },
+                label = { Text("Nome completo") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+                colors = TextFieldDefaults.outlinedTextFieldColors(
+                    focusedIndicatorColor = CampeaoColors.greenDark,
+                    unfocusedIndicatorColor = CampeaoColors.line
+                )
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+
+            OutlinedTextField(
+                value = codigo,
+                onValueChange = { codigo = it },
+                label = { Text("Matrícula / Código Santri") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+                colors = TextFieldDefaults.outlinedTextFieldColors(
+                    focusedIndicatorColor = CampeaoColors.greenDark,
+                    unfocusedIndicatorColor = CampeaoColors.line
+                )
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+
+            OutlinedTextField(
+                value = cargo,
+                onValueChange = { cargo = it },
+                label = { Text("Cargo / Tier") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+                colors = TextFieldDefaults.outlinedTextFieldColors(
+                    focusedIndicatorColor = CampeaoColors.greenDark,
+                    unfocusedIndicatorColor = CampeaoColors.line
+                )
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+
+            OutlinedTextField(
+                value = setor,
+                onValueChange = { setor = it },
+                label = { Text("Setor") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+                colors = TextFieldDefaults.outlinedTextFieldColors(
+                    focusedIndicatorColor = CampeaoColors.greenDark,
+                    unfocusedIndicatorColor = CampeaoColors.line
+                )
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+
+            DropdownMenu(
+                expanded = false,
+                onDismissRequest = { },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                SituacaoColaborador.values().forEach { s ->
+                    DropdownMenuItem(
+                        text = { Text(text = s.name) },
+                        onClick = { situacao = s }
+                    )
+                }
+            }
+            Text(
+                text = "Situação: ${situacao.name}",
+                style = MaterialTheme.typography.labelSmall,
+                color = CampeaoColors.muted
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+
+            OutlinedTextField(
+                value = pontos.toString(),
+                onValueChange = { pontos = it.toDoubleOrNull() ?: 0.0 },
+                label = { Text("Pontos iniciais") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                    keyboardType = androidx.compose.foundation.text.KeyboardType.Number
+                ),
+                colors = TextFieldDefaults.outlinedTextFieldColors(
+                    focusedIndicatorColor = CampeaoColors.greenDark,
+                    unfocusedIndicatorColor = CampeaoColors.line
+                )
+            )
+            Spacer(modifier = Modifier.height(20.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End
+            ) {
+                TextButton(
+                    onClick = onCancelar,
+                    colors = TextButtonDefaults.textButtonColors(containerColor = CampeaoColors.transparent)
+                ) {
+                    Text(text = "Cancelar", color = CampeaoColors.muted)
+                }
+                Spacer(modifier = Modifier.width(8.dp))
+                Button(
+                    onClick = {
+                        onConfirmar(nome, codigo, cargo, setor, situacao, pontos)
+                    },
+                    enabled = nome.isNotBlank() && codigo.isNotBlank(),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = CampeaoColors.greenDark,
+                        contentColor = Color.White
+                    )
+                ) {
+                    Text(text = "Salvar", style = MaterialTheme.typography.labelSmall)
+                }
+            }
+        }
     }
 }

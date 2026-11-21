@@ -1,48 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Campeão da Construção Color Palette -->
-    <color name="campeao_green">#15803D</color>
-    <color name="campeao_green_dark">#166534</color>
-    <color name="campeao_green_soft">#F0FDF4</color>
-    <color name="campeao_amber">#B45309</color>
-    <color name="campeao_amber_light">#D97706</color>
-    <color name="campeao_amber_soft">#FFFBEB</color>
-    <color name="campeao_gold">#CA8A04</color>
+    <!-- Cores da marca Campeão da Construção -->
     <color name="campeao_surface">#F7F8FA</color>
     <color name="campeao_card">#FFFFFF</color>
     <color name="campeao_line">#E6E8EC</color>
+    <color name="campeao_green_dark">#166534</color>
+    <color name="campeao_green">#15803D</color>
+    <color name="campeao_amber">#B45309</color>
+    <color name="campeao_gold">#CA8A04</color>
     <color name="campeao_ink">#111827</color>
     <color name="campeao_muted">#6B7280</color>
-    <color name="campeao_subtle">#9CA3AF</color>
+    <color name="campeao_green_soft">#DCFCE7</color>
+    <color name="campeao_amber_soft">#FEF3C7</color>
+    <color name="campeao_gold_soft">#FEF3C7</color>
+    <color name="campeao_bronze_soft">#FDE9D8</color>
+    <color name="campeao_active_capsule">#F0FDF4</color>
+    <color name="campeao_error">#B91C1C</color>
+    <color name="campeao_error_soft">#FEE2E2</color>
+    <color name="campeao_bronze">#9C4221</color>
+    <color name="campeao_white">#FFFFFF</color>
+    <color name="campeao_black">#000000</color>
+    <color name="campeao_transparent">#00000000</color>
 
-    <!-- Podium Colors -->
-    <color name="podium_gold_start">#FFFDF7</color>
-    <color name="podium_gold_end">#FFFBEB</color>
-    <color name="podium_gold_border">#FDE68A</color>
-    <color name="podium_crown_start">#F9FEFB</color>
-    <color name="podium_crown_end">#F0FDF4</color>
-    <color name="podium_crown_border">#BBF7D0</color>
-    <color name="podium_bronze_start">#FFFDFB</color>
-    <color name="podium_bronze_end">#FFF7ED</color>
-    <color name="podium_bronze_border">#FED7AA</color>
-
-    <!-- Status Colors -->
-    <color name="status_approved_bg">#F0FDF4</color>
-    <color name="status_approved_text">#166534</color>
-    <color name="status_pending_bg">#FFFBEB</color>
-    <color name="status_pending_text">#B45309</color>
-    <color name="status_reversed_bg">#FEF2F2</color>
-    <color name="status_reversed_text">#DC2626</color>
-
-    <!-- Chart Colors -->
-    <color name="chart_blue">#60A5FA</color>
-    <color name="chart_red">#DC2626</color>
-    <color name="chart_yellow">#FACC15</color>
-    <color name="chart_yellow_dark">#854D0E</color>
-    <color name="chart_blue_dark">#1E40AF</color>
-
-    <!-- System -->
-    <color name="black_overlay">#59000000</color>
-    <color name="white">#FFFFFF</color>
-    <color name="transparent">#00000000</color>
+    <!-- Cores de tema Material 3 (herdadas da paleta editorial) -->
+    <color name="color_surface">#F7F8FA</color>
+    <color name="color_on_surface">#111827</color>
+    <color name="color_surface_variant">#E5E7EB</color>
+    <color name="color_on_surface_variant">#6B7280</color>
+    <color name="color_primary">#166534</color>
+    <color name="color_on_primary">#FFFFFF</color>
+    <color name="color_primary_container">#DCFCE7</color>
+    <color name="color_on_primary_container">#14532D</color>
+    <color name="color_secondary">#15803D</color>
+    <color name="color_on_secondary">#FFFFFF</color>
+    <color name="color_background">#F7F8FA</color>
+    <color name="color_on_background">#111827</color>
+    <color name="color_error">#B91C1C</color>
+    <color name="color_on_error">#FFFFFF</color>
+    <color name="color_outline">#E6E8EC</color>
+    <color name="color_outline_variant">#D1D5DB</color>
 </resources>

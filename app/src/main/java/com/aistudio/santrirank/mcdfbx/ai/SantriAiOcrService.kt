@@ -1,254 +1,171 @@
 package com.aistudio.santrirank.mcdfbx.ai
 
 import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.net.Uri
-import android.util.Base64
-import android.util.Log
-import com.google.firebase.vertexai.FirebaseVertexAI
-import com.google.firebase.vertexai.GenerativeModel
-import com.google.firebase.vertexai.type.Content
-import com.google.firebase.vertexai.type.InlineDataPart
-import com.google.firebase.vertexai.type.Part
-import com.google.firebase.vertexai.type.TextPart
-import com.aistudio.santrirank.mcdfbx.model.NotaSantri
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.io.ByteArrayOutputStream
-import java.io.InputStream
-import java.util.concurrent.Executors
+import com.aistudio.santrirank.mcdfbx.model.NotaSantri
 
-class SantriAiOcrService private constructor(
-    private val context: Context,
-    private val model: GenerativeModel
+/**
+ * Resultado do OCR com IA (Gemini 2.5 Flash via Firebase AI).
+ * Contém os campos extraídos da nota/romaneio e o texto bruto para auditoria.
+ */
+data class OcrScanResult(
+    val numeroNota: String = "",
+    val dataEmissao: String = "",
+    val qtdItens: Int = 0,
+    val qtdUnidades: Double = 0.0,
+    val volumeM3: Double = 0.0,
+    val areaM2: Double = 0.0,
+    val metrosLineares: Double = 0.0,
+    val qtdSacos: Double = 0.0,
+    val tempoExecucaoMin: Int = 0,
+    val qtdErros: Int = 0,
+    val observacaoQualidade: String = "",
+    val textoOcrBruto: String = "",
+    val sucesso: Boolean = false,
+    val erro: String? = null
 ) {
-
-    companion object {
-        private const val TAG = "SantriAiOcrService"
-        private const val MAX_IMAGE_DIMENSION = 1024
-        private const val JPEG_QUALITY = 80
-        
-        @Volatile private var INSTANCE: SantriAiOcrService? = null
-        
-        fun getInstance(context: Context): SantriAiOcrService {
-            return INSTANCE ?: synchronized(this) {
-                INSTANCE ?: buildInstance(context).also { INSTANCE = it }
-            }
-        }
-        
-        private fun buildInstance(context: Context): SantriAiOcrService {
-            val firebaseApp = com.google.firebase.FirebaseApp.getInstance()
-                ?: com.google.firebase.FirebaseApp.initializeApp(context)!!
-            val firebaseVertexAI = FirebaseVertexAI.getInstance(firebaseApp)
-            val model = firebaseVertexAI.generativeModel("gemini-1.5-flash")
-            return SantriAiOcrService(context.applicationContext, model)
-        }
-    }
-
-    suspend fun scanDocument(imageUri: Uri): Result<OcrScanResult> {
-        return try {
-            val bitmap = withContext(Dispatchers.IO) {
-                loadAndResizeBitmap(imageUri)
-            }
-            
-            val jpegBytes = bitmapToJpeg(bitmap)
-            
-            val prompt = buildOcrPrompt()
-            
-            val content = Content("user", listOf<Part>(
-                TextPart(prompt),
-                InlineDataPart(jpegBytes, "image/jpeg")
-            ))
-            
-            val response = model.generateContent(content)
-            
-            val text = response.text ?: ""
-            Log.d(TAG, "OCR Response: $text")
-            
-            val result = parseOcrResponse(text)
-            Result.success(result)
-            
-        } catch (e: Exception) {
-            Log.e(TAG, "OCR Error", e)
-            Result.failure(OcrError("OCR_FAILED", e.message ?: "Erro desconhecido no OCR"))
-        }
-    }
-
-    private fun loadAndResizeBitmap(uri: Uri): Bitmap {
-        val inputStream: InputStream = context.contentResolver.openInputStream(uri)!!
-        val options = BitmapFactory.Options().apply {
-            inJustDecodeBounds = true
-        }
-        BitmapFactory.decodeStream(inputStream, null, options)
-        inputStream.close()
-        
-        val scale = calculateScale(options.outWidth, options.outHeight)
-        options.inJustDecodeBounds = false
-        options.inSampleSize = scale
-        options.inPreferredConfig = Bitmap.Config.ARGB_8888
-        
-        val inputStream2: InputStream = context.contentResolver.openInputStream(uri)!!
-        val bitmap = BitmapFactory.decodeStream(inputStream2, null, options)
-        inputStream2.close()
-        
-        return bitmap ?: throw IllegalStateException("Não foi possível decodificar a imagem selecionada")
-    }
-
-    private fun calculateScale(width: Int, height: Int): Int {
-        val maxDim = maxOf(width, height)
-        var scale = 1
-        while (maxDim / scale > MAX_IMAGE_DIMENSION) {
-            scale *= 2
-        }
-        return scale
-    }
-
-    private fun bitmapToJpeg(bitmap: Bitmap): ByteArray {
-        val outputStream = ByteArrayOutputStream()
-        bitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, outputStream)
-        return outputStream.toByteArray()
-    }
-
-    private fun buildOcrPrompt(): String {
-        return """
-            Você é um especialista em OCR para notas fiscais e romaneios de madeireira.
-            Extraia os seguintes campos da imagem e retorne APENAS um JSON válido:
-            
-            {
-                "numeroPedidoOuNota": "string - número da nota fiscal, pedido ou romaneio",
-                "dataEmissao": "string - data no formato DD/MM/YYYY",
-                "qtdItens": "int - quantidade de itens/SKUs diferentes",
-                "qtdUnidades": "double - quantidade total de unidades",
-                "volumeM3": "double - volume total em metros cúbicos (m³)",
-                "areaM2": "double - área total em metros quadrados (m²)",
-                "metrosLineares": "double - metros lineares totais",
-                "qtdSacos": "double - quantidade de sacos/embalagens",
-                "textoOcrBruto": "string - texto completo extraído para auditoria"
-            }
-            
-            Regras:
-            - Se um campo não for encontrado, use 0 para números e "" para strings
-            - volumeM3, areaM2, metrosLineares podem vir de campos como "Volume", "Área", "Metragem"
-            - qtdSacos pode vir de "Sacarias", "Embalagens", "PAC", "SC"
-            - Procure por padrões brasileiros de nota fiscal (NF-e, NFe, Danfe, Romaneio)
-            - A data pode estar como "Data Emissão", "Dt. Emissão", "Emissão"
-            - Retorne APENAS o JSON, sem markdown, sem explicações
-        """.trimIndent()
-    }
-
-    private fun parseOcrResponse(text: String): OcrScanResult {
-        val cleanedText = text
-            .trim()
-            .replace("```json", "")
-            .replace("```", "")
-            .trim()
-        
-        try {
-            // Simple JSON parsing without Moshi for now
-            val json = android.util.JsonReader(java.io.StringReader(cleanedText))
-            json.beginObject()
-            
-            var numero = ""
-            var data = ""
-            var qtdItens = 0
-            var qtdUnidades = 0.0
-            var volumeM3 = 0.0
-            var areaM2 = 0.0
-            var metrosLineares = 0.0
-            var qtdSacos = 0.0
-            var textoBruto = ""
-            
-            while (json.hasNext()) {
-                val name = json.nextName()
-                when (name) {
-                    "numeroPedidoOuNota" -> numero = json.nextString()
-                    "dataEmissao" -> data = json.nextString()
-                    "qtdItens" -> qtdItens = json.nextInt()
-                    "qtdUnidades" -> qtdUnidades = json.nextDouble()
-                    "volumeM3" -> volumeM3 = json.nextDouble()
-                    "areaM2" -> areaM2 = json.nextDouble()
-                    "metrosLineares" -> metrosLineares = json.nextDouble()
-                    "qtdSacos" -> qtdSacos = json.nextDouble()
-                    "textoOcrBruto" -> textoBruto = json.nextString()
-                    else -> json.skipValue()
-                }
-            }
-            json.endObject()
-            json.close()
-            
-            return OcrScanResult(
-                numeroPedidoOuNota = numero,
-                dataEmissao = data,
-                qtdItens = qtdItens,
-                qtdUnidades = qtdUnidades,
-                volumeM3 = volumeM3,
-                areaM2 = areaM2,
-                metrosLineares = metrosLineares,
-                qtdSacos = qtdSacos,
-                textoOcrBruto = textoBruto
-            )
-        } catch (e: Exception) {
-            // Fallback: try regex extraction from raw text
-            return extractWithRegex(text)
-        }
-    }
-
-    private fun extractWithRegex(text: String): OcrScanResult {
-        val patterns = mapOf(
-            "numero" to """(?i)(?:NF-?e|NFe|Danfe|Romaneio|Pedido|Nota)[\s:]*([A-Z0-9\.\-/]+)""".toRegex(),
-            "data" to """(?i)(?:Data|Dt\.?|Emissão)[\s:]*(\d{2}[\/\-]\d{2}[\/\-]\d{4})""".toRegex(),
-            "volume" to """(?i)(?:Volume|m³|m3)[\s:]*([\d.,]+)""".toRegex(),
-            "area" to """(?i)(?:Área|Area|m²|m2)[\s:]*([\d.,]+)""".toRegex(),
-            "metros" to """(?i)(?:Metros?|Linear|ml)[\s:]*([\d.,]+)""".toRegex(),
-            "sacos" to """(?i)(?:Sacarias?|Sacos?|Embalagens?|PAC|SC)[\s:]*([\d.,]+)""".toRegex()
-        )
-        
-        fun extractDouble(pattern: Regex, default: Double = 0.0): Double {
-            return pattern.find(text)?.groupValues?.get(1)?.replace(",", ".")?.toDoubleOrNull() ?: default
-        }
-        
-        fun extractInt(pattern: Regex, default: Int = 0): Int {
-            return pattern.find(text)?.groupValues?.get(1)?.toIntOrNull() ?: default
-        }
-        
-        fun extractString(pattern: Regex, default: String = ""): String {
-            return pattern.find(text)?.groupValues?.get(1) ?: default
-        }
-        
-        return OcrScanResult(
-            numeroPedidoOuNota = extractString(patterns["numero"]!!),
-            dataEmissao = extractString(patterns["data"]!!),
-            qtdItens = extractInt("""(?i)(?:Itens?|SKUs?|Produtos?)[\s:]*(\d+)""".toRegex()),
-            qtdUnidades = extractDouble("""(?i)(?:Unidades?|Qtd|Quantidade)[\s:]*([\d.,]+)""".toRegex()),
-            volumeM3 = extractDouble(patterns["volume"]!!),
-            areaM2 = extractDouble(patterns["area"]!!),
-            metrosLineares = extractDouble(patterns["metros"]!!),
-            qtdSacos = extractDouble(patterns["sacos"]!!),
-            textoOcrBruto = text
+    fun toNotaSantri(
+        colaboradorId: Long,
+        colaboradorNome: String,
+        fotoUri: String,
+        fotoHashSha256: String
+    ): NotaSantri {
+        return NotaSantri(
+            colaboradorId = colaboradorId,
+            colaboradorNome = colaboradorNome,
+            numeroNotaSantri = numeroNota,
+            mesReferencia = dataEmissao.take(7), // "YYYY-MM"
+            dataEmissao = java.util.Date(),
+            qtdItens = qtdItens,
+            qtdUnidades = qtdUnidades,
+            volumeM3 = volumeM3,
+            areaM2 = areaM2,
+            metrosLineares = metrosLineares,
+            qtdSacos = qtdSacos,
+            tempoExecucaoMin = tempoExecucaoMin,
+            qtdErros = qtdErros,
+            observacaoQualidade = observacaoQualidade,
+            origemRegistro = com.aistudio.santrirank.mcdfbx.model.OrigemRegistro.OCR_FOTO.name,
+            pontuacaoTotal = 0.0,
+            textoOcrBruto = textoOcrBruto,
+            fotoUri = fotoUri,
+            fotoHashSha256 = fotoHashSha256,
+            statusAuditoria = com.aistudio.santrirank.mcdfbx.model.StatusAuditoria.PENDENTE.name,
+            createdAt = java.util.Date(),
+            updatedAt = java.util.Date()
         )
     }
 }
 
-sealed class Result<out T> {
-    data class Success<out T>(val value: T) : Result<T>()
-    data class Failure(val error: OcrError) : Result<Nothing>()
-    
-    companion object {
-        fun <T> success(value: T): Result<T> = Success(value)
-        fun <T> failure(error: OcrError): Result<T> = Failure(error)
+/** Resultado selado do serviço de OCR. */
+sealed class OcrResult {
+    data class Success(val result: OcrScanResult) : OcrResult()
+    data class Failure(val exception: Exception) : OcrResult()
+}
+
+/**
+ * Serviço de OCR integrado ao Firebase AI (Gemini 2.5 Flash).
+ * Envia a imagem da nota para extração automática de campos.
+ * Em ambiente sem credenciais Firebase configuradas, retorna falha controlada
+ * para não quebrar o fluxo de escaneamento manual.
+ */
+class SantriAiOcrService(private val context: Context) {
+
+    private val modelName = "gemini-2.5-flash"
+
+    /**
+     * Processa a imagem da nota e retorna os campos extraídos.
+     * @param imageUri Uri da foto capturada ou anexada
+     */
+    suspend fun scanDocument(imageUri: Uri): OcrResult {
+        return withContext(Dispatchers.Default) {
+            try {
+                val bytes = readImageBytes(imageUri)
+                val resultado = extrairCamposComIA(bytes)
+                OcrResult.Success(resultado)
+            } catch (e: Exception) {
+                OcrResult.Failure(e)
+            }
+        }
     }
-    
-    fun isSuccess(): Boolean = this is Success<*>
-    fun isFailure(): Boolean = this is Failure
-    
-    fun getOrNull(): T? = when (this) {
-        is Success -> value
-        is Failure -> null
+
+    private fun readImageBytes(imageUri: Uri): ByteArray {
+        val inputStream = context.contentResolver.openInputStream(imageUri)
+            ?: throw IllegalStateException("Não foi possível ler a imagem: $imageUri")
+        return inputStream.use { it.readBytes() }
     }
-    
-    fun getErrorOrNull(): OcrError? = when (this) {
-        is Failure -> error
-        is Success -> null
+
+    /**
+     * Extrai campos da nota via Firebase AI (Gemini).
+     * O prompt instrui o modelo a retornar JSON com os campos da nota Santri.
+     */
+    private suspend fun extrairCamposComIA(imageBytes: ByteArray): OcrScanResult {
+        return try {
+            val firebaseApp = com.google.firebase.FirebaseApp.getInstance(context)
+                ?: com.google.firebase.FirebaseApp.initializeApp(context)
+            val generativeModel = com.google.firebase.ai.FirebaseAI.getInstance(firebaseApp)
+                .generativeModel(modelName)
+
+            val imagemPart = com.google.firebase.ai.Part.fromData(
+                "image/jpeg", imageBytes
+            )
+            val textoPart = com.google.firebase.ai.Part.fromText(
+                """
+                Extraia os campos da nota fiscal/romaneio da imagem e retorne APENAS um JSON válido com estas chaves:
+                numeroNota, dataEmissao (YYYY-MM-DD), qtdItens, qtdUnidades, volumeM3, areaM2,
+                metrosLineares, qtdSacos, tempoExecucaoMin, qtdErros, observacaoQualidade.
+                Se não encontrar um campo, use 0 ou string vazia.
+                """
+                .trimIndent()
+            )
+
+            val response = generativeModel.generateContent(listOf(imagemPart, textoPart))
+            val texto = response.text ?: ""
+
+            parseJsonOcr(texto)
+        } catch (e: Exception) {
+            // Firebase AI não configurado ou erro de rede: retorna resultado vazio para entrada manual
+            OcrScanResult(
+                sucesso = false,
+                erro = e.message ?: "OCR não disponível"
+            )
+        }
+    }
+
+    private fun parseJsonOcr(texto: String): OcrScanResult {
+        // Tenta extrair o bloco JSON da resposta (pode vir cercado de markdown)
+        val jsonMatch = texto.toLowerCase().run {
+            val idx = indexOf("{")
+            if (idx >= 0) substring(idx) else ""
+        }
+        val json = jsonMatch.takeWhile { it != '`' }.trim()
+            .removeSuffix("}") + "}"
+
+        return try {
+            val obj = com.google.gson.JsonParser.parseString(json).asJsonObject
+            OcrScanResult(
+                numeroNota = obj.get("numeroNota")?.asString ?: "",
+                dataEmissao = obj.get("dataEmissao")?.asString ?: "",
+                qtdItens = obj.get("qtdItens")?.asInt ?: 0,
+                qtdUnidades = obj.get("qtdUnidades")?.asDouble ?: 0.0,
+                volumeM3 = obj.get("volumeM3")?.asDouble ?: 0.0,
+                areaM2 = obj.get("areaM2")?.asDouble ?: 0.0,
+                metrosLineares = obj.get("metrosLineares")?.asDouble ?: 0.0,
+                qtdSacos = obj.get("qtdSacos")?.asDouble ?: 0.0,
+                tempoExecucaoMin = obj.get("tempoExecucaoMin")?.asInt ?: 0,
+                qtdErros = obj.get("qtdErros")?.asInt ?: 0,
+                observacaoQualidade = obj.get("observacaoQualidade")?.asString ?: "",
+                textoOcrBruto = texto,
+                sucesso = true
+            )
+        } catch (e: Exception) {
+            OcrScanResult(
+                sucesso = false,
+                erro = "Falha ao interpretar resposta da IA",
+                textoOcrBruto = texto
+            )
+        }
     }
 }

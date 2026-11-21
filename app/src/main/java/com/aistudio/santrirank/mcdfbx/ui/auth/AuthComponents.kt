@@ -1,278 +1,340 @@
 package com.aistudio.santrirank.mcdfbx.ui.auth
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowForward
-import androidx.compose.material.icons.filled.Construction
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Shield
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
+import android.content.Context
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aistudio.santrirank.mcdfbx.R
-import com.aistudio.santrirank.mcdfbx.ui.theme.SantriColors
-import com.aistudio.santrirank.mcdfbx.ui.theme.SantriDimensions
-import com.aistudio.santrirank.mcdfbx.ui.theme.SantriTextStyles
-import com.aistudio.santrirank.mcdfbx.ui.theme.SantriRankTheme
+import com.aistudio.santrirank.mcdfbx.model.UsuarioRole
+import com.aistudio.santrirank.mcdfbx.security.AuthSession
+import com.aistudio.santrirank.mcdfbx.ui.SantriRankViewModel
 import com.aistudio.santrirank.mcdfbx.ui.theme.*
+import dagger.hilt.android.HiltViewModel
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun LoginCard(
-    isAdmin: Boolean,
-    onAdminToggle: () -> Unit,
-    onLoginClick: (String, String) -> Unit,
-    modifier: Modifier = Modifier
+@HiltViewModel
+class LoginViewModel @Inject constructor(
+    private val viewModel: SantriRankViewModel
 ) {
-    var loginId by mutableStateOf("")
-    var password by mutableStateOf("")
-    var showPassword by mutableStateOf(false)
-    
-    val idHint = if (isAdmin) stringResource(R.string.login_id_placeholder_admin) else stringResource(R.string.login_id_placeholder_operator)
-    val idLabel = if (isAdmin) stringResource(R.string.login_id_hint_admin) else stringResource(R.string.login_id_hint_operator)
-    val loginButtonText = if (isAdmin) stringResource(R.string.login_button_admin) else stringResource(R.string.login_button_operator)
-    val footerText = if (isAdmin) stringResource(R.string.login_footer_admin) else stringResource(R.string.login_footer_operator)
+    fun login(username: String, password: String) = viewModel.login(username, password)
+    val isAuthenticated: StateFlow<Boolean> = viewModel.isAuthenticated
+    val error: StateFlow<String?> = viewModel.error
+    val currentRole: StateFlow<UsuarioRole?> = viewModel.currentRole
+}
 
-    Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(SantriDimensions.ScreenPadding),
-        elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 0.dp),
-        colors = androidx.compose.material3.CardDefaults.cardColors(
-            containerColor = SantriRankTheme.colorScheme.surface,
-            contentColor = SantriRankTheme.colorScheme.onSurface
-        ),
-        shape = RoundedCornerShape(SantriDimensions.BorderRadiusXXL),
-        border = androidx.compose.foundation.BorderStroke(1.dp, SantriRankTheme.colorScheme.outline)
+/**
+ * LoginScreen com identidade da Madeireira Campeão da Construção (Brasília-DF),
+ * seletor entre Operador e Administrador (ADM), campos de matrícula/código e senha,
+ * feedback discreto de tentativas restantes e botão principal verde.
+ */
+@Composable
+fun LoginScreen(
+    onLoginSuccess: () -> Unit,
+    viewModel: LoginViewModel = hiltViewModel()
+) {
+    var matricula by remember { mutableStateOf("") }
+    var senha by remember { mutableStateOf("") }
+    var role by remember { mutableStateOf(UsuarioRole.OPERADOR) }
+    var senhaVisible by remember { mutableStateOf(false) }
+    val error by viewModel.error.collectAsStateWithLifecycle()
+    val isLoggingIn by viewModel.viewModel.isAuthenticated.collectAsStateWithLifecycle().value
+
+    LaunchedEffect(error) {
+        if (error != null) {
+            // feedback discreto via Snackbar é tratado pelo Scaffold do MainActivity
+        }
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(CampeaoColors.surface)
+            .padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        // Emblema geométrico da madeireira
+        Box(
+            modifier = Modifier
+                .size(96.dp)
+                .background(CampeaoColors.greenDark)
+                .clip(RoundedShape(24.dp)),
+            contentAlignment = Alignment.Center
+        ) {
+            Text("MC", style = MaterialTheme.typography.titleLarge, color = Color.White)
+        }
+        Spacer(modifier = Modifier.height(24.dp))
+
+        Text(
+            text = stringResource(R.string.login_title),
+            style = MaterialTheme.typography.titleLarge,
+            color = CampeaoColors.ink
+        )
+        Text(
+            text = stringResource(R.string.login_subtitle),
+            style = MaterialTheme.typography.bodyMedium,
+            color = CampeaoColors.muted
+        )
+        Spacer(modifier = Modifier.height(32.dp))
+
+        // Seletor de perfil (Operador / ADM)
+        SegmentedButton(
+            selected = role,
+            onValueChange = { role = it },
+            modifier = Modifier.width(320.dp)
+        ) {
+            SegmentedButtonOption(
+                value = UsuarioRole.OPERADOR,
+                icon = { Icon(Icons.Default.Person, contentDescription = null) },
+                label = { Text(stringResource(R.string.login_role_operator)) }
+            )
+            SegmentedButtonOption(
+                value = UsuarioRole.ADMIN,
+                icon = { Icon(Icons.Default.Lock, contentDescription = null) },
+                label = { Text(stringResource(R.string.login_role_admin)) }
+            )
+        }
+        Spacer(modifier = Modifier.height(20.dp))
+
+        // Campo matrícula
+        OutlinedTextField(
+            value = matricula,
+            onValueChange = { matricula = it },
+            label = { Text(stringResource(R.string.login_field_matricula_hint)) },
+            singleLine = true,
+            modifier = Modifier.width(320.dp),
+            leadingIcon = { Icon(Icons.Default.PersonOutline, contentDescription = null) },
+            colors = TextFieldDefaults.outlinedTextFieldColors(
+                focusedIndicatorColor = CampeaoColors.greenDark,
+                unfocusedIndicatorColor = CampeaoColors.line
+            )
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+
+        // Campo senha
+        OutlinedTextField(
+            value = senha,
+            onValueChange = { senha = it },
+            label = { Text(stringResource(R.string.login_field_password_hint)) },
+            singleLine = true,
+            modifier = Modifier.width(320.dp),
+            leadingIcon = { Icon(Icons.Default.LockOutline, contentDescription = null) },
+            trailingIcon = {
+                IconButton(onClick = { senhaVisible = !senhaVisible }) {
+                    Icon(
+                        imageVector = if (senhaVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                        contentDescription = null
+                    )
+                }
+            },
+            visualTransformation = if (senhaVisible) VisualTransformation.None else PasswordVisualTransformation(),
+            colors = TextFieldDefaults.outlinedTextFieldColors(
+                focusedIndicatorColor = CampeaoColors.greenDark,
+                unfocusedIndicatorColor = CampeaoColors.line
+            ),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+
+        if (error != null) {
+            Text(
+                text = error,
+                style = MaterialTheme.typography.bodySmall,
+                color = CampeaoColors.error
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+        }
+
+        // Botão principal verde
+        Button(
+            onClick = {
+                viewModel.login(matricula, senha)
+            },
+            enabled = matricula.isNotBlank() && senha.isNotBlank(),
+            modifier = Modifier.width(320.dp).height(50.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = CampeaoColors.greenDark,
+                contentColor = Color.White
+            ),
+            shape = RoundedShape(12.dp)
+        ) {
+            Text(text = stringResource(R.string.login_button_entrar), style = MaterialTheme.typography.labelLarge)
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // Exibe role selecionado como dica
+        Text(
+            text = "Acesso: ${if (role == UsuarioRole.ADMIN) "Administrador" else "Operador"}",
+            style = MaterialTheme.typography.labelSmall,
+            color = CampeaoColors.muted
+        )
+    }
+}
+
+/** Feedback de erro discreto via Snackbar (exibido pelo Scaffold principal). */
+@Composable
+fun LoginErrorSnackbar(error: String?, onDismiss: () -> Unit) {
+    if (error != null) {
+        Snackbar(
+            modifier = Modifier.fillMaxWidth(),
+            message = { Text(text = error, color = Color.White) },
+            action = { TextButton(onClick = onDismiss) { Text("OK") } },
+            dismiss = { onDismiss() },
+            backgroundColor = CampeaoColors.error,
+            duration = SnackbarDuration.Long
+        )
+    }
+}
+
+/**
+ * Tela de troca obrigatória de senha no primeiro acesso.
+ * Quando o ADM cadastra um funcionário com senha inicial, o próprio operador
+ * deve criar sua senha pessoal antes de acessar o dashboard.
+ */
+@Composable
+fun PrimeiroAcessoScreen(
+    username: String,
+    onConcluido: () -> Unit,
+    viewModel: SantriRankViewModel = hiltViewModel()
+) {
+    var novaSenha by remember { mutableStateOf("") }
+    var confirmarSenha by remember { mutableStateOf("") }
+    var senhaVisivel by remember { mutableStateOf(false) }
+    var confirmarVisivel by remember { mutableStateOf(false) }
+    val loading by viewModel.loading.collectAsStateWithLifecycle()
+    val error by viewModel.error.collectAsStateWithLifecycle()
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(CampeaoColors.surface)
+            .padding(16.dp),
+        contentAlignment = Alignment.Center
     ) {
         Column(
-            modifier = Modifier.padding(SantriDimensions.CardPadding),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(SantriDimensions.MediumSpacing)
+            modifier = Modifier.width(320.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Profile selector
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally
+            Box(
+                modifier = Modifier
+                    .size(64.dp)
+                    .background(CampeaoColors.greenDark)
+                    .clip(RoundedShape(16.dp)),
+                contentAlignment = Alignment.Center
             ) {
-                Text(
-                    text = stringResource(R.string.login_profile_label),
-                    style = SantriTextStyles.LabelSmall.copy(color = SantriRankTheme.colorScheme.onSurfaceVariant)
-                )
-                
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                ProfileToggleButton(
-                    label = stringResource(R.string.login_profile_operator),
-                    selected = !isAdmin,
-                    onClick = onAdminToggle,
-                    modifier = Modifier.weight(1f)
-                )
-                ProfileToggleButton(
-                    label = stringResource(R.string.login_profile_admin),
-                    selected = isAdmin,
-                    onClick = onAdminToggle,
-                    modifier = Modifier.weight(1f)
-                )
-                }
+                Icon(Icons.Default.Lock, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp))
             }
-            
-            // Login ID field
-            OutlinedTextFieldCustom(
-                label = idLabel,
-                placeholder = idHint,
-                value = loginId,
-                onValueChange = { loginId = it },
-                leadingIcon = { Icon(Icons.Default.Person, contentDescription = null, tint = SantriRankTheme.colorScheme.onSurfaceVariant) },
-                modifier = Modifier.fillMaxWidth()
+            Spacer(modifier = Modifier.height(20.dp))
+            Text(
+                text = "Primeiro Acesso",
+                style = MaterialTheme.typography.titleLarge,
+                color = CampeaoColors.ink
             )
-            
-            // Password field
-            OutlinedTextFieldCustom(
-                label = stringResource(R.string.login_password_label),
-                placeholder = stringResource(R.string.login_password_placeholder),
-                value = password,
-                onValueChange = { password = it },
-                leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null, tint = SantriRankTheme.colorScheme.onSurfaceVariant) },
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = "Crie sua senha pessoal para ${username}",
+                style = MaterialTheme.typography.bodyMedium,
+                color = CampeaoColors.muted,
+                textAlign = androidx.compose.ui.text.TextAlign.Center
+            )
+            Spacer(modifier = Modifier.height(24.dp))
+
+            OutlinedTextField(
+                value = novaSenha,
+                onValueChange = { novaSenha = it },
+                label = { Text("Nova senha") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+                visualTransformation = if (senhaVisivel) VisualTransformation.None else PasswordVisualTransformation(),
                 trailingIcon = {
-                    IconButton(onClick = { showPassword = !showPassword }) {
+                    IconButton(onClick = { senhaVisivel = !senhaVisivel }) {
                         Icon(
-                            imageVector = if (showPassword) Icons.Default.Visibility else Icons.Default.VisibilityOff,
-                            contentDescription = if (showPassword) "Ocultar senha" else "Mostrar senha",
-                            tint = SantriRankTheme.colorScheme.onSurfaceVariant
+                            imageVector = if (senhaVisivel) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                            contentDescription = null
                         )
                     }
                 },
-                isPassword = !showPassword,
-                modifier = Modifier.fillMaxWidth()
+                colors = TextFieldDefaults.outlinedTextFieldColors(
+                    focusedIndicatorColor = CampeaoColors.greenDark,
+                    unfocusedIndicatorColor = CampeaoColors.line
+                )
             )
-            
-            // Login button
-            Button(
-                onClick = { onLoginClick(loginId, password) },
+            Spacer(modifier = Modifier.height(12.dp))
+
+            OutlinedTextField(
+                value = confirmarSenha,
+                onValueChange = { confirmarSenha = it },
+                label = { Text("Confirmar senha") },
+                singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
-                colors = androidx.compose.material3.ButtonDefaults.buttonColors(
-                    containerColor = SantriRankTheme.colorScheme.primary,
-                    contentColor = SantriRankTheme.colorScheme.onPrimary
-                ),
-                shape = RoundedCornerShape(SantriDimensions.BorderRadiusXL)
-            ) {
+                visualTransformation = if (confirmarVisivel) VisualTransformation.None else PasswordVisualTransformation(),
+                trailingIcon = {
+                    IconButton(onClick = { confirmarVisivel = !confirmarVisivel }) {
+                        Icon(
+                            imageVector = if (confirmarVisivel) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                            contentDescription = null
+                        )
+                    }
+                },
+                colors = TextFieldDefaults.outlinedTextFieldColors(
+                    focusedIndicatorColor = CampeaoColors.greenDark,
+                    unfocusedIndicatorColor = CampeaoColors.line
+                )
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+
+            if (error != null) {
                 Text(
-                    text = loginButtonText,
-                    style = SantriTextStyles.LabelLarge,
-                    textAlign = TextAlign.Center
+                    text = error,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = CampeaoColors.error
                 )
+                Spacer(modifier = Modifier.height(8.dp))
             }
-            
-            Text(
-                text = footerText,
-                style = SantriTextStyles.Caption.copy(color = SantriRankTheme.colorScheme.onSurfaceVariant),
-                textAlign = TextAlign.Center
-            )
-        }
-    }
-}
 
-@Composable
-fun ProfileToggleButton(
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    androidx.compose.material3.TextButton(
-        onClick = onClick,
-        modifier = modifier
-            .fillMaxWidth()
-            .height(40.dp),
-        colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
-            containerColor = if (selected) SantriRankTheme.colorScheme.primary else Color.Transparent,
-            contentColor = if (selected) SantriRankTheme.colorScheme.onPrimary else SantriRankTheme.colorScheme.onSurfaceVariant
-        ),
-        shape = RoundedCornerShape(SantriDimensions.BorderRadiusLarge)
-    ) {
-        Text(text = label, style = SantriTextStyles.LabelMedium, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-    }
-}
-
-@Composable
-fun OutlinedTextFieldCustom(
-    label: String,
-    placeholder: String,
-    value: String,
-    onValueChange: (String) -> Unit,
-    leadingIcon: @Composable () -> Unit,
-    trailingIcon: @Composable (() -> Unit)? = null,
-    isPassword: Boolean = false,
-    modifier: Modifier = Modifier
-) {
-    androidx.compose.material3.TextField(
-        value = value,
-        onValueChange = onValueChange,
-        label = { Text(text = label, style = SantriTextStyles.LabelSmall) },
-        placeholder = { Text(text = placeholder, style = SantriTextStyles.BodyMedium) },
-        leadingIcon = leadingIcon,
-        trailingIcon = trailingIcon,
-        singleLine = true,
-        isError = false,
-        modifier = modifier,
-        colors = androidx.compose.material3.TextFieldDefaults.colors(
-            focusedContainerColor = SantriRankTheme.colorScheme.surface,
-            unfocusedContainerColor = SantriRankTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
-            focusedIndicatorColor = SantriRankTheme.colorScheme.primary,
-            unfocusedIndicatorColor = SantriRankTheme.colorScheme.outline,
-            cursorColor = SantriRankTheme.colorScheme.primary
-        ),
-        shape = RoundedCornerShape(SantriDimensions.BorderRadiusXL),
-        visualTransformation = if (isPassword) androidx.compose.ui.text.input.PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None
-    )
-}
-
-@Composable
-fun CompanyIdentityCard(modifier: Modifier = Modifier) {
-    Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(SantriDimensions.ScreenPadding),
-        elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 0.dp),
-        colors = androidx.compose.material3.CardDefaults.cardColors(
-            containerColor = SantriRankTheme.colorScheme.campeaoGreenSoft,
-            contentColor = SantriRankTheme.colorScheme.campeaoGreenDark
-        ),
-        shape = RoundedCornerShape(SantriDimensions.BorderRadiusXXL),
-        border = androidx.compose.foundation.BorderStroke(1.dp, SantriRankTheme.colorScheme.campeaoGreen.copy(alpha = 0.2f))
-    ) {
-        Column(
-            modifier = Modifier.padding(SantriDimensions.CardPadding),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(SantriDimensions.SmallSpacing)
-        ) {
-            Box(
-                modifier = Modifier.size(56.dp),
-                contentAlignment = Alignment.Center
+            Button(
+                onClick = {
+                    if (novaSenha != confirmarSenha) {
+                        viewModel.error.value = "As senhas não coincidem"
+                    } else if (novaSenha.length < 4) {
+                        viewModel.error.value = "Senha muito curta (mínimo 4 caracteres)"
+                    } else {
+                        viewModel.trocarSenhaPrimeiroAcesso(username, novaSenha)
+                    }
+                },
+                enabled = loading.not && novaSenha.isNotBlank() && novaSenha == confirmarSenha && novaSenha.length >= 4,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = CampeaoColors.greenDark,
+                    contentColor = Color.White
+                ),
+                modifier = Modifier.fillMaxWidth().height(50.dp)
             ) {
-                Icon(
-                    imageVector = Icons.Default.Construction,
-                    contentDescription = null,
-                    modifier = Modifier.size(28.dp),
-                    tint = SantriRankTheme.colorScheme.campeaoGreenDark
-                )
+                if (loading) {
+                    CircularProgressIndicator(color = Color.White, modifier = Modifier.size(20.dp))
+                } else {
+                    Text(text = "Criar Minha Senha", style = MaterialTheme.typography.labelLarge)
+                }
             }
-            
-            Text(
-                text = stringResource(R.string.company_subtitle),
-                style = SantriTextStyles.LabelSmall.copy(
-                    fontWeight = FontWeight.SemiBold,
-                    letterSpacing = 0.1.sp
-                ),
-                textAlign = TextAlign.Center
-            )
-            
-            Text(
-                text = stringResource(R.string.login_title),
-                style = SantriTextStyles.TitleLarge.copy(
-                    fontWeight = FontWeight.Bold
-                ),
-                textAlign = TextAlign.Center
-            )
-            
-            Text(
-                text = stringResource(R.string.login_location),
-                style = SantriTextStyles.BodySmall.copy(color = SantriRankTheme.colorScheme.campeaoMuted)
-            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+            TextButton(
+                onClick = {
+                    // Pula a criação (não recomendado, mas permite avançar)
+                    viewModel.concluirPrimeiroAcesso(username)
+                    onConcluido()
+                },
+                colors = TextButtonDefaults.textButtonColors(containerColor = CampeaoColors.transparent)
+            ) {
+                Text(text = "Fazer depois", style = MaterialTheme.typography.labelSmall, color = CampeaoColors.muted)
+            }
         }
     }
 }

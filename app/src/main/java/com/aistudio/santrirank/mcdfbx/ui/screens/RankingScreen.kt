@@ -1,148 +1,164 @@
 package com.aistudio.santrirank.mcdfbx.ui.screens
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.EmojiEvents
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material3.Card
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.foundation.layout.offset
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.aistudio.santrirank.mcdfbx.ui.theme.*
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.LinearGradient
-import androidx.compose.ui.graphics.ShaderBrush
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aistudio.santrirank.mcdfbx.R
+import com.aistudio.santrirank.mcdfbx.model.*
 import com.aistudio.santrirank.mcdfbx.ui.SantriRankViewModel
-import com.aistudio.santrirank.mcdfbx.ui.theme.SantriColors
-import com.aistudio.santrirank.mcdfbx.ui.theme.SantriDimensions
-import com.aistudio.santrirank.mcdfbx.ui.theme.SantriRankTheme
-import com.aistudio.santrirank.mcdfbx.ui.theme.SantriTab
-import com.aistudio.santrirank.mcdfbx.ui.theme.SantriTextStyles
-import com.aistudio.santrirank.mcdfbx.ui.theme.RankingPeriod
+import com.aistudio.santrirank.mcdfbx.ui.theme.*
+import com.aistudio.santrirank.mcdfbx.ui.theme.CampeaoColors
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.SegmentedButton
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RankingScreen(
-    viewModel: SantriRankViewModel = viewModel(),
-    onProfileClick: (String) -> Unit
+    onLogout: () -> Unit,
+    viewModel: SantriRankViewModel = hiltViewModel()
 ) {
-    val rankingPeriod by viewModel.rankingPeriod.collectAsStateWithLifecycle()
-    val ranking by viewModel.rankingFlow.collectAsStateWithLifecycle(emptyList())
-    val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
-    val isAdmin by viewModel.isAdmin.collectAsStateWithLifecycle()
+    val colaboradores by viewModel.colaboradores.collectAsStateWithLifecycle()
+    val notas by viewModel.notas.collectAsStateWithLifecycle()
+    val pesos by viewModel.weights.collectAsStateWithLifecycle()
+    val ranking = viewModel.calcularRanking()
+    val isAdmin by viewModel.currentRole.collectAsStateWithLifecycle().map { it == UsuarioRole.ADMIN }
 
-    Box(modifier = Modifier.fillMaxSize().background(SantriRankTheme.colorScheme.background)) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(bottom = SantriDimensions.BottomNavHeight + 16.dp),
-            verticalArrangement = Arrangement.spacedBy(SantriDimensions.MediumSpacing)
-        ) {
-            // Header
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(SantriDimensions.ScreenPadding),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(
-                    text = stringResource(R.string.ranking_title),
-                    style = SantriTextStyles.TitleLarge.copy(fontWeight = FontWeight.Bold)
+    var periodo by remember { mutableStateOf("Mês") }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(CampeaoColors.surface)
+    ) {
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            topBar = {
+                TopAppBar(
+                    title = { Text(text = stringResource(R.string.ranking_title), style = MaterialTheme.typography.titleLarge, color = CampeaoColors.ink) },
+                    colors = TopAppBarDefaults.smallTopAppBarColors(containerColor = CampeaoColors.transparent),
+                    elevation = 0.dp,
+                    actions = {
+                        IconButton(onClick = onLogout) {
+                            Icon(Icons.Default.Logout, contentDescription = "Sair", tint = CampeaoColors.muted)
+                        }
+                    }
                 )
+            }
+        ) { padding ->
+            Column(modifier = Modifier.padding(padding).padding(16.dp)) {
+                // Subtítulo da unidade
                 Text(
                     text = stringResource(R.string.ranking_subtitle),
-                    style = SantriTextStyles.BodySmall.copy(color = SantriRankTheme.colorScheme.onSurfaceVariant)
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = CampeaoColors.muted
                 )
-            }
+                Spacer(modifier = Modifier.height(16.dp))
 
-            // Period Selector
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = SantriDimensions.ScreenPadding),
-                horizontalArrangement = Arrangement.Center
-            ) {
-                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                    SegmentedButton(
-                        selected = rankingPeriod == RankingPeriod.HOJE,
-                        onClick = { viewModel.setRankingPeriod(RankingPeriod.HOJE) },
-                        shape = androidx.compose.material3.SegmentedButtonDefaults.itemShape(index = 0, count = 3)
-                    ) { Text(text = RankingPeriod.HOJE.label, style = SantriTextStyles.LabelSmall) }
-                    SegmentedButton(
-                        selected = rankingPeriod == RankingPeriod.SEMANA,
-                        onClick = { viewModel.setRankingPeriod(RankingPeriod.SEMANA) },
-                        shape = androidx.compose.material3.SegmentedButtonDefaults.itemShape(index = 1, count = 3)
-                    ) { Text(text = RankingPeriod.SEMANA.label, style = SantriTextStyles.LabelSmall) }
-                    SegmentedButton(
-                        selected = rankingPeriod == RankingPeriod.MES,
-                        onClick = { viewModel.setRankingPeriod(RankingPeriod.MES) },
-                        shape = androidx.compose.material3.SegmentedButtonDefaults.itemShape(index = 2, count = 3)
-                    ) { Text(text = RankingPeriod.MES.label, style = SantriTextStyles.LabelSmall) }
-                }
-            }
-
-            // Content
-            if (isLoading) {
-                androidx.compose.material3.CircularProgressIndicator(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(SantriDimensions.LargeSpacing)
-                        .align(Alignment.CenterHorizontally)
-                )
-            } else {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = SantriDimensions.ScreenPadding)
-                        .weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(SantriDimensions.MediumSpacing)
+                // Seletor de período
+                SegmentedButton(
+                    selected = periodo,
+                    onValueChange = { periodo = it },
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    // Top 3 Podium
-                    if (ranking.size >= 1) {
-                        PodiumSection(ranking = ranking.take(3), onProfileClick = onProfileClick)
-                    }
+                    SegmentedButtonOption(
+                        value = stringResource(R.string.ranking_period_today),
+                        label = { Text(stringResource(R.string.ranking_period_today)) }
+                    )
+                    SegmentedButtonOption(
+                        value = stringResource(R.string.ranking_period_week),
+                        label = { Text(stringResource(R.string.ranking_period_week)) }
+                    )
+                    SegmentedButtonOption(
+                        value = stringResource(R.string.ranking_period_month),
+                        label = { Text(stringResource(R.string.ranking_period_month)) }
+                    )
+                }
+                Spacer(modifier = Modifier.height(24.dp))
 
-                    // Rest of ranking
-                    if (ranking.size > 3) {
-                        RankingListSection(
-                            ranking = ranking.drop(3),
-                            startPosition = 4,
-                            onProfileClick = onProfileClick
+                // ============================================================
+                // PÓDIO TOP 3
+                // ============================================================
+                Text(
+                    text = "Top 3 — Pódio",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = CampeaoColors.ink
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    // 3º lugar (bronze)
+                    if (ranking.size >= 3) {
+                        PodiumCard(
+                            posicao = 3,
+                            entry = ranking[2],
+                            cor = CampeaoColors.bronze,
+                            corSoft = CampeaoColors.bronzeSoft
                         )
-                    } else if (ranking.isEmpty()) {
-                        EmptyRankingState()
+                    }
+                    // 2º lugar (verde suave)
+                    if (ranking.size >= 2) {
+                        PodiumCard(
+                            posicao = 2,
+                            entry = ranking[1],
+                            cor = CampeaoColors.green,
+                            corSoft = CampeaoColors.greenSoft
+                        )
+                    }
+                    // 1º lugar (dourado + coroa)
+                    if (ranking.size >= 1) {
+                        PodiumCard(
+                            posicao = 1,
+                            entry = ranking[0],
+                            cor = CampeaoColors.gold,
+                            corSoft = CampeaoColors.goldSoft,
+                            isLider = true
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(24.dp))
+
+                // ============================================================
+                // TABELA DE LINHAS POR PERFIL
+                // ============================================================
+                Text(
+                    text = "Classificação Geral",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = CampeaoColors.ink
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedShape(12.dp),
+                    colors = CardDefaults.cardColors(containerColor = CampeaoColors.card),
+                    border = BorderStroke(1.dp, CampeaoColors.line)
+                ) {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentPadding = PaddingValues(8.dp)
+                    ) {
+                        items(items = ranking) { entry ->
+                            RankingRow(
+                                entry = entry,
+                                onClick = { /* abre modal de detalhes */ },
+                                isAdmin = isAdmin
+                            )
+                            Divider(color = CampeaoColors.line, thickness = 1.dp)
+                        }
                     }
                 }
             }
@@ -150,397 +166,165 @@ fun RankingScreen(
     }
 }
 
+/**
+ * Card do pódio: posição, avatar com iniciais, nome, cargo, pontuação.
+ * O 1º lugar recebe coroa acima do avatar e borda dourada.
+ */
 @Composable
-fun PodiumSection(
-    ranking: List<com.aistudio.santrirank.mcdfbx.ui.RankingEntry>,
-    onProfileClick: (String) -> Unit
+private fun PodiumCard(
+    posicao: Int,
+    entry: RankingEntry,
+    cor: Color,
+    corSoft: Color,
+    isLider: Boolean = false
 ) {
     Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(SantriDimensions.SmallSpacing)
+        modifier = Modifier
+            .size(140.dp, 200.dp)
+            .background(corSoft)
+            .border(
+                BorderStroke(
+                    if (isLider) 3.dp else 1.dp,
+                    if (isLider) CampeaoColors.gold else cor
+                ),
+                RoundedShape(16.dp)
+            )
+            .padding(8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(text = "Destaques", style = SantriTextStyles.LabelMedium.copy(
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 0.05.sp
-            ))
-            Text(text = "Top 3", style = SantriTextStyles.LabelSmall.copy(
-                color = SantriRankTheme.colorScheme.onSurfaceVariant
-            ))
+        // Coroa acima do avatar (apenas 1º lugar)
+        if (isLider) {
+            Box(
+                modifier = Modifier
+                    .size(32.dp)
+                    .align(Alignment.TopCenter)
+                    .clip(CircleShape)
+                    .background(CampeaoColors.gold),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(Icons.Default.Today, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+            }
+            Spacer(modifier = Modifier.height(4.dp))
         }
 
-        // Podium layout: 2nd, 1st, 3rd
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.Bottom
+        // Avatar com iniciais
+        Box(
+            modifier = Modifier
+                .size(56.dp)
+                .clip(CircleShape)
+                .background(cor)
+                .align(Alignment.CenterHorizontally),
+            contentAlignment = Alignment.Center
         ) {
-            // 2nd place (left)
-            if (ranking.size >= 2) {
-                PodiumCard(
-                    entry = ranking[1],
-                    position = 2,
-                    modifier = Modifier.weight(1f, fill = false).height(132.dp),
-                    onClick = { onProfileClick(ranking[1].colaborador.id) }
-                )
-            }
-
-            // 1st place (center, taller)
-            if (ranking.size >= 1) {
-                PodiumCard(
-                    entry = ranking[0],
-                    position = 1,
-                    modifier = Modifier.weight(1f, fill = false).height(162.dp),
-                    onClick = { onProfileClick(ranking[0].colaborador.id) }
-                )
-            }
-
-            // 3rd place (right)
-            if (ranking.size >= 3) {
-                PodiumCard(
-                    entry = ranking[2],
-                    position = 3,
-                    modifier = Modifier.weight(1f, fill = false).height(124.dp),
-                    onClick = { onProfileClick(ranking[2].colaborador.id) }
-                )
-            }
+            Text(
+                text = entry.avatarIniciais,
+                style = MaterialTheme.typography.titleMedium,
+                color = Color.White
+            )
         }
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Text(
+            text = if (isLider) stringResource(R.string.ranking_leader) else "#$posicao",
+            style = MaterialTheme.typography.labelSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
+            color = if (isLider) CampeaoColors.gold else cor
+        )
+        Text(
+            text = entry.nome,
+            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+            color = CampeaoColors.ink,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Text(
+            text = entry.cargo,
+            style = MaterialTheme.typography.bodySmall,
+            color = CampeaoColors.muted
+        )
+        Spacer(modifier = Modifier.height(6.dp))
+        Text(
+            text = "${entry.pontos.toInt()} pts",
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+            color = CampeaoColors.greenDark
+        )
     }
 }
 
+/**
+ * Linha do ranking: posição, avatar, nome, cargo, pontuação.
+ * Toque abre ModalBottomSheet com métricas completas.
+ */
 @Composable
-fun PodiumCard(
-    entry: com.aistudio.santrirank.mcdfbx.ui.RankingEntry,
-    position: Int,
-    modifier: Modifier,
-    onClick: () -> Unit
+private fun RankingRow(
+    entry: RankingEntry,
+    onClick: () -> Unit,
+    isAdmin: Boolean
 ) {
-    val scheme = SantriRankTheme.colorScheme
-    val containerColor = when (position) {
-        1 -> scheme.podiumGoldStart
-        2 -> scheme.podiumCrownStart
-        else -> scheme.podiumBronzeStart
-    }
-    val accentColor = when (position) {
-        1 -> scheme.campeaoAmber
-        2 -> scheme.campeaoGreenDark
-        else -> scheme.campeaoAmberLight
-    }
-    val badgeText = when (position) {
-        1 -> "1º LÍDER"
-        2 -> "2º"
-        else -> "3º"
-    }
-    val cardColors = androidx.compose.material3.CardDefaults.cardColors(
-        containerColor = containerColor,
-        contentColor = scheme.onSurface
-    )
-
-    androidx.compose.material3.Card(
-        onClick = onClick,
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = 4.dp),
-        colors = cardColors,
-        shape = RoundedCornerShape(SantriDimensions.BorderRadiusXL),
-        border = androidx.compose.foundation.BorderStroke(1.dp, accentColor.copy(alpha = 0.5f)),
-        elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 4.dp)
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(
-            modifier = Modifier.padding(12.dp).fillMaxSize(),
-            verticalArrangement = Arrangement.SpaceBetween,
-            horizontalAlignment = Alignment.CenterHorizontally
+        Box(
+            modifier = Modifier
+                .size(32.dp)
+                .clip(CircleShape)
+                .background(CampeaoColors.line),
+            contentAlignment = Alignment.Center
         ) {
-            // Top row: badge + icon
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top
-            ) {
-                Text(
-                    text = badgeText,
-                    style = SantriTextStyles.LabelSmall.copy(
-                        fontWeight = FontWeight.Bold,
-                        color = if (position == 1) SantriRankTheme.colorScheme.campeaoAmber else SantriRankTheme.colorScheme.onSurfaceVariant
-                    )
-                )
-                if (position == 2) {
-                    Text(
-                        text = "Prata",
-                        style = SantriTextStyles.LabelSmall.copy(
-                            fontWeight = FontWeight.Bold,
-                            color = SantriRankTheme.colorScheme.campeaoGreenDark
-                        )
-                    )
-                } else {
-                    Icon(
-                        imageVector = Icons.Default.EmojiEvents,
-                        contentDescription = null,
-                        tint = accentColor,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-            }
-
-            // Center: Avatar + Name
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                val avatarSize = when (position) {
-                    1 -> 48.dp
-                    2 -> 40.dp
-                    3 -> 36.dp
-                    else -> 36.dp
-                }
-
-                Box(
-                    modifier = Modifier.size(avatarSize),
-                    contentAlignment = Alignment.Center
-                ) {
-                    if (position == 1) {
-                        // Crown icon on top for 1st place
-                        Icon(
-                            imageVector = Icons.Default.EmojiEvents,
-                            contentDescription = null,
-                            tint = SantriRankTheme.colorScheme.campeaoAmber,
-                            modifier = Modifier
-                                .size(20.dp)
-                                .align(Alignment.TopCenter)
-                                .offset(y = (-avatarSize.value / 2 + 10).dp)
-                        )
-                    }
-                    
-                    Text(
-                        text = getInitials(entry.colaborador.nome),
-                        style = SantriTextStyles.TitleMedium.copy(
-                            fontSize = when (position) { 1 -> 16.sp; 2 -> 14.sp; else -> 12.sp },
-                            fontWeight = FontWeight.Bold,
-                            color = SantriRankTheme.colorScheme.onSurface
-                        )
-                    )
-                }
-
-                Text(
-                    text = entry.colaborador.nome.split(" ")[0],
-                    style = SantriTextStyles.BodyMedium.copy(
-                        fontWeight = FontWeight.Bold,
-                        fontSize = when (position) { 1 -> 14.sp; else -> 12.sp }
-                    ),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-
-                Text(
-                    text = entry.colaborador.cargo.split(" ")[0],
-                    style = SantriTextStyles.LabelSmall.copy(
-                        color = SantriRankTheme.colorScheme.onSurfaceVariant,
-                        fontSize = when (position) { 1 -> 11.sp; else -> 10.sp }
-                    ),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-
-            // Bottom: Points
             Text(
-                text = "${entry.totalPontos.toInt().formatWithCommas()} pts",
-                style = SantriTextStyles.LabelLarge.copy(
-                    fontWeight = FontWeight.Bold,
-                    color = accentColor,
-                    fontSize = when (position) { 1 -> 14.sp; else -> 12.sp }
-                )
+                text = "${entry.posicao}",
+                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
+                color = CampeaoColors.muted
+            )
+        }
+        Spacer(modifier = Modifier.width(12.dp))
+
+        Box(
+            modifier = Modifier
+                .size(32.dp)
+                .clip(CircleShape)
+                .background(CampeaoColors.greenDark.copy(alpha = 0.1f)),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = entry.avatarIniciais,
+                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
+                color = CampeaoColors.greenDark
+            )
+        }
+        Spacer(modifier = Modifier.width(12.dp))
+
+        Column {
+            Text(
+                text = entry.nome,
+                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                color = CampeaoColors.ink
+            )
+            Text(
+                text = "${entry.cargo} • ${entry.setor}",
+                style = MaterialTheme.typography.bodySmall,
+                color = CampeaoColors.muted
+            )
+        }
+
+        Spacer(modifier = Modifier.weight(1f))
+
+        Column(horizontalAlignment = Alignment.End) {
+            Text(
+                text = "${entry.pontos.toInt()} pts",
+                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                color = CampeaoColors.ink
+            )
+            Text(
+                text = "${entry.tier.name}",
+                style = MaterialTheme.typography.bodySmall,
+                color = when (entry.tier) {
+                    TierColaborador.MESTRE -> CampeaoColors.gold
+                    TierColaborador.OURO -> CampeaoColors.greenDark
+                    TierColaborador.PRATA -> CampeaoColors.muted
+                    TierColaborador.BRONZE -> CampeaoColors.bronze
+                }
             )
         }
     }
 }
-
-@Composable
-fun RankingListSection(
-    ranking: List<com.aistudio.santrirank.mcdfbx.ui.RankingEntry>,
-    startPosition: Int,
-    onProfileClick: (String) -> Unit
-) {
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(SantriDimensions.SmallSpacing)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(text = "Perfis", style = SantriTextStyles.LabelMedium.copy(
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 0.05.sp
-            ))
-            Text(text = "Pontuação", style = SantriTextStyles.LabelSmall.copy(
-                color = SantriRankTheme.colorScheme.onSurfaceVariant
-            ))
-        }
-
-        androidx.compose.material3.Card(
-            modifier = Modifier.fillMaxWidth(),
-            elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 0.dp),
-            colors = androidx.compose.material3.CardDefaults.cardColors(
-                containerColor = SantriRankTheme.colorScheme.surface,
-                contentColor = SantriRankTheme.colorScheme.onSurface
-            ),
-            shape = RoundedCornerShape(SantriDimensions.BorderRadiusXL),
-            border = androidx.compose.foundation.BorderStroke(1.dp, SantriRankTheme.colorScheme.outline)
-        ) {
-            LazyColumn(
-                modifier = Modifier.padding(vertical = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(1.dp),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)
-            ) {
-                itemsIndexed(ranking) { index, entry ->
-                    RankingRow(
-                        entry = entry,
-                        position = startPosition + index,
-                        onClick = { onProfileClick(entry.colaborador.id) }
-                    )
-                    if (index < ranking.lastIndex) {
-                        androidx.compose.material3.HorizontalDivider(
-                            modifier = Modifier.padding(horizontal = 12.dp),
-                            color = SantriRankTheme.colorScheme.outlineVariant,
-                            thickness = 0.5.dp
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun RankingRow(
-    entry: com.aistudio.santrirank.mcdfbx.ui.RankingEntry,
-    position: Int,
-    onClick: () -> Unit
-) {
-    androidx.compose.material3.TextButton(
-        onClick = onClick,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
-            contentColor = SantriRankTheme.colorScheme.onSurface
-        )
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // Position + Avatar
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Text(
-                    text = "$position",
-                    style = SantriTextStyles.LabelSmall.copy(
-                        fontWeight = FontWeight.Bold,
-                        color = SantriRankTheme.colorScheme.onSurfaceVariant
-                    )
-                )
-
-                Box(
-                    modifier = Modifier.size(32.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = getInitials(entry.colaborador.nome),
-                        style = SantriTextStyles.LabelMedium.copy(
-                            fontWeight = FontWeight.Bold,
-                            color = SantriRankTheme.colorScheme.onSurface
-                        )
-                    )
-                }
-            }
-
-            // Name + Cargo
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(start = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(2.dp)
-            ) {
-                Text(
-                    text = entry.colaborador.nome,
-                    style = SantriTextStyles.BodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = entry.colaborador.cargo,
-                    style = SantriTextStyles.LabelSmall.copy(color = SantriRankTheme.colorScheme.onSurfaceVariant),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-
-            // Points + Chevron
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Text(
-                    text = "${entry.totalPontos.toInt().formatWithCommas()}",
-                    style = SantriTextStyles.LabelLarge.copy(
-                        fontWeight = FontWeight.Bold,
-                        color = SantriRankTheme.colorScheme.campeaoGreenDark
-                    )
-                )
-                Icon(
-                    imageVector = Icons.Default.KeyboardArrowRight,
-                    contentDescription = null,
-                    tint = SantriRankTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
-        }
-    }
-}
-
-@Composable
-fun EmptyRankingState() {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(SantriDimensions.LargeSpacing),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(SantriDimensions.MediumSpacing)
-    ) {
-        Icon(
-            imageVector = Icons.Default.EmojiEvents,
-            contentDescription = null,
-            tint = SantriRankTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
-            modifier = Modifier.size(64.dp)
-        )
-        Text(
-            text = "Nenhum colaborador no ranking",
-            style = SantriTextStyles.TitleMedium.copy(color = SantriRankTheme.colorScheme.onSurfaceVariant)
-        )
-        Text(
-            text = "Adicione colaboradores e notas para ver o ranking",
-            style = SantriTextStyles.BodyMedium.copy(color = SantriRankTheme.colorScheme.onSurfaceVariant),
-            textAlign = TextAlign.Center
-        )
-    }
-}
-
-private fun getInitials(nome: String): String {
-    val parts = nome.trim().split(" ").filter { it.isNotBlank() }
-    return when {
-        parts.isEmpty() -> "CC"
-        parts.size == 1 -> parts[0].take(2).uppercase()
-        else -> "${parts[0][0]}${parts.last()[0]}".uppercase()
-    }
-}
-
-private fun Int.formatWithCommas(): String = java.text.NumberFormat.getNumberInstance(java.util.Locale.getDefault()).format(this)

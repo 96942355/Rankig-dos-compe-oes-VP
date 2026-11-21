@@ -16,7 +16,7 @@ O **Ranking dos Campeões** é um aplicativo profissional desenvolvido em **Kotl
 ## 🏗️ Arquitetura
 
 ```
-com.aistudio.santrirank.mcdfbx/
+com.aistudio.rankingdoscampeoes.mcdfbx/
 ├── data/           # Room Database, DAOs, Repository
 ├── model/          # Entidades, Enums, Calculadora de Pontuação
 ├── ai/             # Serviço OCR com Firebase Vertex AI (Gemini)
@@ -166,14 +166,14 @@ app/build/outputs/apk/debug/app-debug.apk
 ranking-dos-campeoes/
 ├── app/
 │   ├── src/main/
-│   │   ├── java/com/aistudio/santrirank/mcdfbx/
+│   │   ├── java/com/aistudio/rankingdoscampeoes/mcdfbx/
 │   │   │   ├── data/
 │   │   │   ├── model/
 │   │   │   ├── ai/
 │   │   │   ├── ui/
 │   │   │   ├── security/
 │   │   │   ├── export/
-│   │   │   ├── SantriRankApplication.kt
+│   │   │   ├── RankingDosCampeoesApplication.kt
 │   │   │   └── MainActivity.kt
 │   │   ├── res/
 │   │   │   ├── values/ (strings, colors, themes)
