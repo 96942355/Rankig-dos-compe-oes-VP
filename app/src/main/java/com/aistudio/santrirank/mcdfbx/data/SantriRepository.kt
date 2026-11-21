@@ -2,8 +2,7 @@ package com.aistudio.santrirank.mcdfbx.data
 
 import android.content.Context
 import android.net.Uri
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.asLiveData
+import androidx.room.withTransaction
 import com.aistudio.santrirank.mcdfbx.ai.OcrScanResult
 import com.aistudio.santrirank.mcdfbx.ai.SantriAiOcrService
 import com.aistudio.santrirank.mcdfbx.model.AppUser
@@ -14,7 +13,7 @@ import com.aistudio.santrirank.mcdfbx.model.UserWorkspace
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import java.io.BufferedReader
 import java.io.InputStreamReader
@@ -130,19 +129,21 @@ class SantriRepository(private val database: SantriDatabase) {
             var skipped = 0
             val errors = mutableListOf<String>()
 
-            database.runInTransaction {
+            database.withTransaction {
                 for (line in lines.drop(1)) {
                     if (line.trim().isEmpty()) continue
-                    
+
                     val values = parseCsvLine(line)
                     if (values.size < headers.size) {
                         skipped++
                         continue
                     }
 
+                    fun valueAt(key: String): String? = columnMap[key]?.let { values.getOrNull(it) }
+
                     val numeroNota = values[columnMap["nota"]!!]?.trim() ?: ""
                     val colaboradorCodigo = values[columnMap["colaborador"]!!]?.trim() ?: ""
-                    
+
                     if (numeroNota.isEmpty() || colaboradorCodigo.isEmpty()) {
                         skipped++
                         continue
@@ -161,15 +162,15 @@ class SantriRepository(private val database: SantriDatabase) {
                         continue
                     }
 
-                    val qtdItens = values[columnMap["itens"]]?.toIntOrNull() ?: 0
-                    val qtdUnidades = values[columnMap["unidades"]]?.toDoubleOrNull() ?: 0.0
-                    val volumeM3 = values[columnMap["volume"]]?.toDoubleOrNull() ?: 0.0
-                    val areaM2 = values[columnMap["area"]]?.toDoubleOrNull() ?: 0.0
-                    val metrosLineares = values[columnMap["metros"]]?.toDoubleOrNull() ?: 0.0
-                    val qtdSacos = values[columnMap["sacos"]]?.toDoubleOrNull() ?: 0.0
-                    val qtdErros = values[columnMap["erros"]]?.toIntOrNull() ?: 0
-                    val observacao = values[columnMap["obs"]] ?: ""
-                    val dataEmissao = values[columnMap["data"]] ?: SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date())
+                    val qtdItens = valueAt("itens")?.toIntOrNull() ?: 0
+                    val qtdUnidades = valueAt("unidades")?.toDoubleOrNull() ?: 0.0
+                    val volumeM3 = valueAt("volume")?.toDoubleOrNull() ?: 0.0
+                    val areaM2 = valueAt("area")?.toDoubleOrNull() ?: 0.0
+                    val metrosLineares = valueAt("metros")?.toDoubleOrNull() ?: 0.0
+                    val qtdSacos = valueAt("sacos")?.toDoubleOrNull() ?: 0.0
+                    val qtdErros = valueAt("erros")?.toIntOrNull() ?: 0
+                    val observacao = valueAt("obs") ?: ""
+                    val dataEmissao = valueAt("data") ?: SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date())
                     val mesReferencia = SimpleDateFormat("MM/yyyy", Locale.getDefault()).format(Date())
 
                     val breakdown = SantriScoreCalculator.calculate(

@@ -119,7 +119,7 @@ object SantriTextStyles {
 
 enum class SantriTab(
     val labelRes: Int,
-    val icon: androidx.compose.material.icons.Icons.Filled,
+    val icon: androidx.compose.ui.graphics.vector.ImageVector,
     val route: String
 ) {
     RANKING(0, androidx.compose.material.icons.Icons.Filled.EmojiEvents, "ranking"),

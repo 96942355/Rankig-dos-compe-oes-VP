@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -35,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -50,12 +52,12 @@ import com.aistudio.santrirank.mcdfbx.ui.theme.SantriDimensions
 import com.aistudio.santrirank.mcdfbx.ui.theme.SantriRankTheme
 import com.aistudio.santrirank.mcdfbx.ui.theme.SantriTextStyles
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.rememberLauncherForActivityResult
 import android.content.Intent
 import android.net.Uri
 import android.provider.MediaStore
-import androidx.compose.foundation.layout.weight
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -284,8 +286,7 @@ fun PhotoSection(
                     onClick = onAttachPhoto,
                     modifier = Modifier.weight(1f, fill = true).height(48.dp),
                     colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(
-                        contentColor = SantriRankTheme.colorScheme.onSurface,
-                        borderColor = SantriRankTheme.colorScheme.outline
+                        contentColor = SantriRankTheme.colorScheme.onSurface
                     ),
                     shape = RoundedCornerShape(SantriDimensions.BorderRadiusXL)
                 ) {
@@ -412,17 +413,17 @@ fun OcrResultCard(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    OcrFieldBox("Itens", "${result.qtdItens}")
-                    OcrFieldBox("Unidades", result.qtdUnidades.formatDecimal())
-                    OcrFieldBox("Volume (m³)", result.volumeM3.formatDecimal())
+                    OcrFieldBox("Itens", "${result.qtdItens}", modifier = Modifier.weight(1f))
+                    OcrFieldBox("Unidades", result.qtdUnidades.formatDecimal(), modifier = Modifier.weight(1f))
+                    OcrFieldBox("Volume (m³)", result.volumeM3.formatDecimal(), modifier = Modifier.weight(1f))
                 }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    OcrFieldBox("Área (m²)", result.areaM2.formatDecimal())
-                    OcrFieldBox("Metros Lin.", result.metrosLineares.formatDecimal())
-                    OcrFieldBox("Sacos", result.qtdSacos.formatDecimal())
+                    OcrFieldBox("Área (m²)", result.areaM2.formatDecimal(), modifier = Modifier.weight(1f))
+                    OcrFieldBox("Metros Lin.", result.metrosLineares.formatDecimal(), modifier = Modifier.weight(1f))
+                    OcrFieldBox("Sacos", result.qtdSacos.formatDecimal(), modifier = Modifier.weight(1f))
                 }
             }
 
@@ -462,10 +463,9 @@ fun OcrFieldRow(label: String, value: String) {
 }
 
 @Composable
-fun OcrFieldBox(label: String, value: String) {
+fun OcrFieldBox(label: String, value: String, modifier: Modifier = Modifier) {
     Box(
-        modifier = Modifier
-            .weight(1f, fill = true)
+        modifier = modifier
             .padding(12.dp)
             .background(SantriRankTheme.colorScheme.surface.copy(alpha = 0.5f))
             .clip(RoundedCornerShape(SantriDimensions.BorderRadiusMedium))
@@ -509,13 +509,13 @@ fun ObservationField(
                 placeholder = { Text(text = stringResource(R.string.scanner_observation_hint), style = SantriTextStyles.BodyMedium) },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .minLines(3)
                     .height(100.dp),
-                colors = androidx.compose.material3.TextFieldDefaults.textFieldColors(
+                minLines = 3,
+                colors = androidx.compose.material3.TextFieldDefaults.colors(
                     focusedContainerColor = SantriRankTheme.colorScheme.surface,
                     unfocusedContainerColor = SantriRankTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                    focusedBorderColor = SantriRankTheme.colorScheme.primary,
-                    unfocusedBorderColor = SantriRankTheme.colorScheme.outline
+                    focusedIndicatorColor = SantriRankTheme.colorScheme.primary,
+                    unfocusedIndicatorColor = SantriRankTheme.colorScheme.outline
                 ),
                 shape = RoundedCornerShape(SantriDimensions.BorderRadiusLarge)
             )

@@ -12,7 +12,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.tasks.await
 
 class SantriRankViewModel(private val repository: SantriRepository) : ViewModel() {
 
@@ -283,9 +282,9 @@ class SantriRankViewModel(private val repository: SantriRepository) : ViewModel(
                 viewModelScope.launch {
                     _isLoading.value = true
                     
-                    val colaborador = repository.getColaboradorById(empId).await()
+                    val colaborador = repository.getColaboradorById(empId)
                     if (colaborador != null) {
-                        val weights = repository.getWeights().await()
+                        val weights = repository.getWeights()
                         val breakdown = com.aistudio.santrirank.mcdfbx.model.SantriScoreCalculator.calculate(
                             ocr.qtdItens,
                             ocr.qtdUnidades,
@@ -319,7 +318,7 @@ class SantriRankViewModel(private val repository: SantriRepository) : ViewModel(
                             fotoUri = _scanPhotoUri.value.toString()
                         )
                         
-                        repository.insertNota(nota).await()
+                        repository.insertNota(nota)
                         
                         // Update colaborador stats
                         val updatedColab = colaborador.copy(
@@ -329,7 +328,7 @@ class SantriRankViewModel(private val repository: SantriRepository) : ViewModel(
                             notas = colaborador.notas + 1,
                             updatedAt = System.currentTimeMillis()
                         )
-                        repository.updateColaborador(updatedColab).await()
+                        repository.updateColaborador(updatedColab)
                         
                         clearScanner()
                         setSelectedTab(SantriTab.RANKING)
@@ -385,13 +384,13 @@ class SantriRankViewModel(private val repository: SantriRepository) : ViewModel(
     
     fun adjustBonus(employeeId: String, bonus: Double) {
         viewModelScope.launch {
-            val colaborador = repository.getColaboradorById(employeeId).await()
+            val colaborador = repository.getColaboradorById(employeeId)
             if (colaborador != null) {
                 val updated = colaborador.copy(
                     pontosSemana = colaborador.pontosSemana + bonus.toInt(),
                     updatedAt = System.currentTimeMillis()
                 )
-                repository.updateColaborador(updated).await()
+                repository.updateColaborador(updated)
                 showToast("Bônus ADM de +${bonus.toInt()} pts aplicado a ${colaborador.nome}")
             }
         }
@@ -413,7 +412,7 @@ class SantriRankViewModel(private val repository: SantriRepository) : ViewModel(
                         userId = _userId.value,
                         sectorFilter = _reportSector.value.key,
                         dateRange = if (_reportWindow.value == ReportWindow.QUARTER) "quarter" else "semester"
-                    ).await()
+                    )
                 } else {
                     com.aistudio.santrirank.mcdfbx.export.ReportExporter.exportPdf(
                         context = android.app.Application().applicationContext,
@@ -421,7 +420,7 @@ class SantriRankViewModel(private val repository: SantriRepository) : ViewModel(
                         userId = _userId.value,
                         sectorFilter = _reportSector.value.key,
                         dateRange = if (_reportWindow.value == ReportWindow.QUARTER) "quarter" else "semester"
-                    ).await()
+                    )
                 }
                 
                 if (result.success) {
@@ -471,7 +470,7 @@ class SantriRankViewModel(private val repository: SantriRepository) : ViewModel(
             )
             
             viewModelScope.launch {
-                repository.insertNota(nota).await()
+                repository.insertNota(nota)
                 _newNoteText.value = ""
                 showToast("Observação adicionada")
             }
@@ -482,7 +481,7 @@ class SantriRankViewModel(private val repository: SantriRepository) : ViewModel(
     fun importCsv(csvContent: String) {
         viewModelScope.launch {
             _isLoading.value = true
-            val result = repository.importCsv(csvContent, _userId.value).await()
+            val result = repository.importCsv(csvContent, _userId.value)
             _isLoading.value = false
             
             if (result.imported > 0) {

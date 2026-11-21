@@ -1,8 +1,5 @@
 package com.aistudio.santrirank.mcdfbx.ai
 
-import kotlinx.serialization.Serializable
-
-@Serializable
 data class OcrScanResult(
     val numeroPedidoOuNota: String = "",
     val dataEmissao: String = "",
@@ -15,7 +12,6 @@ data class OcrScanResult(
     val textoOcrBruto: String = ""
 )
 
-@Serializable
 data class OcrError(
     val code: String,
     val message: String,

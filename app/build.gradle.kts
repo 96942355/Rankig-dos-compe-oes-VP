@@ -1,11 +1,21 @@
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath("com.google.dagger:hilt-android-gradle-plugin:2.60.1")
+    }
+}
+
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
     alias(libs.plugins.google.services)
-    alias(libs.plugins.hilt)
 }
+
+apply(plugin = "com.google.dagger.hilt.android")
 
 android {
     namespace = "com.aistudio.santrirank.mcdfbx"
@@ -24,7 +34,7 @@ android {
     }
 
     signingConfigs {
-        create("debug") {
+        getByName("debug") {
             keyAlias = "androiddebugkey"
             storePassword = "android"
             keyPassword = "android"
@@ -36,7 +46,6 @@ android {
         debug {
             isDebuggable = true
             signingConfig = signingConfigs.getByName("debug")
-            matchingFallbacks = ["release"]
         }
         release {
             isMinifyEnabled = false
@@ -50,16 +59,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = "17"
-        freeCompilerArgs += listOf("-Xjvm-default=all-compatibility")
-    }
-
-    composeOptions {
-        kotlinCompilerExtensionVersion = "1.6.10"
-    }
-
-    packagingOptions {
+    packaging {
         resources {
             excludes += listOf("META-INF/*")
         }
@@ -69,9 +69,12 @@ android {
         compose = true
         viewBinding = false
     }
+}
 
-    defaultConfig {
-        missingGoogleServicesStrategy = "WARN"
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+        freeCompilerArgs.addAll(listOf("-Xjvm-default=all-compatibility"))
     }
 }
 
@@ -82,7 +85,7 @@ dependencies {
     implementation(libs.compose.ui)
     implementation(libs.compose.ui.graphics)
     implementation(libs.compose.material3)
-    implementation(libs.compose.material3.adaptive)
+    implementation(libs.compose.material.icons.extended)
     implementation(libs.compose.foundation)
     implementation(libs.compose.runtime)
     implementation(libs.activity.compose)
@@ -110,10 +113,6 @@ dependencies {
     implementation(libs.camerax.view)
     implementation(libs.camerax.extensions)
 
-    // Accompanist
-    implementation(libs.accompanist.permissions)
-    implementation(libs.accompanist.systemuicontroller)
-
     // OkHttp & Moshi
     implementation(libs.okhttp)
     implementation(libs.moshi)
@@ -127,8 +126,8 @@ dependencies {
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.vertexai)
 
-    // Material 3
-    implementation(libs.material3)
+    // Gson (JSON)
+    implementation(libs.gson)
 
     // Hilt
     implementation(libs.hilt.android)
@@ -162,10 +161,4 @@ ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
     arg("room.incremental", "true")
     arg("room.expandProjection", "true")
-}
-
-tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
-    kotlinOptions {
-        freeCompilerArgs += listOf("-Xjvm-default=all-compatibility")
-    }
 }

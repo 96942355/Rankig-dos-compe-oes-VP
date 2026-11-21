@@ -1,8 +1,5 @@
 package com.aistudio.santrirank.mcdfbx.model
 
-import kotlinx.serialization.Serializable
-
-@Serializable
 data class ScoreBreakdown(
     val base: Double,
     val itensPts: Double,
@@ -17,7 +14,6 @@ data class ScoreBreakdown(
     val total: Double
 )
 
-@Serializable
 data class RankingEntry(
     val colaborador: Colaborador,
     val totalPontos: Double,

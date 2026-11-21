@@ -15,10 +15,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Assessment
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -34,6 +36,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
@@ -53,8 +56,8 @@ import com.aistudio.santrirank.mcdfbx.ui.theme.SantriDimensions
 import com.aistudio.santrirank.mcdfbx.ui.theme.SantriRankTheme
 import com.aistudio.santrirank.mcdfbx.ui.theme.SantriTextStyles
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
@@ -184,23 +187,11 @@ fun RestrictedAccessScreen(onSwitchToAdmin: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(SantriDimensions.SmallSpacing)
         ) {
-            androidx.compose.material3.Badge(
-                badgeContent = {
-                    Text(text = "ADM", style = SantriTextStyles.LabelSmall.copy(
-                        fontWeight = FontWeight.Bold,
-                        color = SantriRankTheme.colorScheme.onPrimary
-                    ))
-                },
-                colors = androidx.compose.material3.BadgeDefaults.badgeColors(
-                    containerColor = SantriRankTheme.colorScheme.primary
-                )
-            ) {
-                Text(
-                    text = stringResource(R.string.report_access_restricted),
-                    style = SantriTextStyles.TitleLarge.copy(fontWeight = FontWeight.Bold),
-                    textAlign = TextAlign.Center
-                )
-            }
+            Text(
+                text = stringResource(R.string.report_access_restricted),
+                style = SantriTextStyles.TitleLarge.copy(fontWeight = FontWeight.Bold),
+                textAlign = TextAlign.Center
+            )
             
             Text(
                 text = stringResource(R.string.report_access_restricted_desc),
@@ -318,8 +309,7 @@ fun SectorChips(
                         selectedContainerColor = SantriRankTheme.colorScheme.onSurface,
                         selectedContentColor = SantriRankTheme.colorScheme.surface,
                         unselectedContainerColor = SantriRankTheme.colorScheme.surface,
-                        unselectedContentColor = SantriRankTheme.colorScheme.onSurfaceVariant,
-                        borderColor = if (selected) SantriRankTheme.colorScheme.onSurface else SantriRankTheme.colorScheme.outline
+                        unselectedContentColor = SantriRankTheme.colorScheme.onSurfaceVariant
                     ),
                     shape = RoundedCornerShape(SantriDimensions.BorderRadiusXL)
                 )
@@ -340,19 +330,22 @@ fun KpiCards(totalPoints: Double, totalVolume: Double, ocrEfficiency: String) {
             label = stringResource(R.string.report_kpi_points),
             value = totalPoints.toInt().formatWithCommas(),
             iconColor = SantriRankTheme.colorScheme.campeaoGreenDark,
-            backgroundColor = SantriRankTheme.colorScheme.campeaoGreenSoft
+            backgroundColor = SantriRankTheme.colorScheme.campeaoGreenSoft,
+            modifier = Modifier.weight(1f)
         )
         KpiCard(
             label = stringResource(R.string.report_kpi_volume),
             value = "${totalVolume.formatDecimal()} m³",
             iconColor = SantriRankTheme.colorScheme.campeaoAmber,
-            backgroundColor = SantriRankTheme.colorScheme.campeaoAmberSoft
+            backgroundColor = SantriRankTheme.colorScheme.campeaoAmberSoft,
+            modifier = Modifier.weight(1f)
         )
         KpiCard(
             label = stringResource(R.string.report_kpi_ocr),
             value = "$ocrEfficiency%",
             iconColor = SantriRankTheme.colorScheme.primary,
-            backgroundColor = SantriRankTheme.colorScheme.primaryContainer
+            backgroundColor = SantriRankTheme.colorScheme.primaryContainer,
+            modifier = Modifier.weight(1f)
         )
     }
 }
@@ -362,11 +355,11 @@ fun KpiCard(
     label: String,
     value: String,
     iconColor: Color,
-    backgroundColor: Color
+    backgroundColor: Color,
+    modifier: Modifier = Modifier
 ) {
     Card(
-        modifier = Modifier
-            .weight(1f, fill = true)
+        modifier = modifier
             .height(80.dp),
         elevation = 0.dp,
         colors = androidx.compose.material3.CardDefaults.cardColors(
@@ -437,20 +430,23 @@ fun ChartCard(
                     label = "Volume m³",
                     color = SantriRankTheme.colorScheme.campeaoGreen,
                     visible = visibleSeries["volume"] ?: true,
-                    onToggle = { onSeriesToggle("volume") }
+                    onToggle = { onSeriesToggle("volume") },
+                    modifier = Modifier.weight(1f)
                 )
                 LegendToggle(
                     label = "Meta Pts",
                     color = SantriRankTheme.colorScheme.campeaoAmber,
                     visible = visibleSeries["meta"] ?: true,
                     onToggle = { onSeriesToggle("meta") },
-                    hollow = true
+                    hollow = true,
+                    modifier = Modifier.weight(1f)
                 )
                 LegendToggle(
                     label = "Saídas",
                     color = SantriRankTheme.colorScheme.campeaoGold,
                     visible = visibleSeries["entregas"] ?: true,
-                    onToggle = { onSeriesToggle("entregas") }
+                    onToggle = { onSeriesToggle("entregas") },
+                    modifier = Modifier.weight(1f)
                 )
             }
 
@@ -471,12 +467,12 @@ fun LegendToggle(
     color: Color,
     visible: Boolean,
     onToggle: () -> Unit,
-    hollow: Boolean = false
+    hollow: Boolean = false,
+    modifier: Modifier = Modifier
 ) {
     androidx.compose.material3.TextButton(
         onClick = onToggle,
-        modifier = Modifier
-            .weight(1f, fill = true)
+        modifier = modifier
             .height(36.dp),
         colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
             containerColor = if (visible) color.copy(alpha = 0.1f) else Color.Transparent,
@@ -549,13 +545,6 @@ fun ChartCanvas(
                 strokeWidth = 0.5.dp.toPx(),
                 pathEffect = PathEffect.dashPathEffect(floatArrayOf(4f, 4f), 0f)
             )
-            drawText(
-                text = String.format("%.0f", tick),
-                color = SantriRankTheme.colorScheme.onSurfaceVariant,
-                fontSize = 10.sp,
-                offset = Offset(paddingLeft - 35.dp.toPx(), y + 4.dp.toPx()),
-                textAlign = androidx.compose.ui.text.style.TextAlign.Right
-            )
         }
 
         // Draw X axis labels
@@ -571,13 +560,6 @@ fun ChartCanvas(
                 end = Offset(x, height - paddingBottom),
                 strokeWidth = 0.5.dp.toPx(),
                 pathEffect = PathEffect.dashPathEffect(floatArrayOf(4f, 4f), 0f)
-            )
-            drawText(
-                text = month,
-                color = SantriRankTheme.colorScheme.onSurfaceVariant,
-                fontSize = 10.sp,
-                offset = Offset(x - 12.dp.toPx(), height - paddingBottom + 8.dp.toPx()),
-                textAlign = TextAlign.Center
             )
         }
 
@@ -698,13 +680,17 @@ fun AuditSection(
                     color = SantriRankTheme.colorScheme.onSurfaceVariant
                 ))
                 
-                androidx.compose.material3.DropdownMenuButton(
-                    text = if (auditFilterEmployeeId == "all") "Todos" else filtered.firstOrNull()?.nome ?: "Todos",
+                androidx.compose.material3.OutlinedButton(
                     onClick = { /* dropdown would go here */ },
-                    modifier = Modifier.fillMaxWidth(),
-                    leadingIcon = { Icon(Icons.Default.ArrowDropDown, contentDescription = null) },
-                    trailingIcon = { /* expand icon */ }
-                )
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(Icons.Default.ArrowDropDown, contentDescription = null)
+                    androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = if (auditFilterEmployeeId == "all") "Todos" else filtered.firstOrNull()?.nome ?: "Todos",
+                        style = SantriTextStyles.LabelMedium
+                    )
+                }
             }
 
             // Audit rows
@@ -785,8 +771,7 @@ fun AuditRow(
                 onClick = onToggleStatus,
                 colors = androidx.compose.material3.ButtonDefaults.buttonColors(
                     containerColor = if (isApproved) SantriRankTheme.colorScheme.surface else SantriRankTheme.colorScheme.campeaoGreenDark,
-                    contentColor = if (isApproved) SantriRankTheme.colorScheme.onSurfaceVariant else SantriRankTheme.colorScheme.onPrimary,
-                    borderColor = if (isApproved) SantriRankTheme.colorScheme.outline else SantriRankTheme.colorScheme.campeaoGreenDark
+                    contentColor = if (isApproved) SantriRankTheme.colorScheme.onSurfaceVariant else SantriRankTheme.colorScheme.onPrimary
                 ),
                 shape = RoundedCornerShape(SantriDimensions.BorderRadiusMedium)
             ) {
@@ -866,8 +851,7 @@ fun ExportButtons(
             onClick = onCsvExport,
             modifier = Modifier.weight(1f, fill = true).height(52.dp),
             colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(
-                contentColor = SantriRankTheme.colorScheme.onSurface,
-                borderColor = SantriRankTheme.colorScheme.outline
+                contentColor = SantriRankTheme.colorScheme.onSurface
             ),
             shape = RoundedCornerShape(SantriDimensions.BorderRadiusXL)
         ) {

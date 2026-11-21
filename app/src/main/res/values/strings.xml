@@ -54,7 +54,7 @@
     <string name="scanner_success">Nota enviada com sucesso</string>
 
     <!-- Equipe & Notas -->
-    <string name="equipe_title">Equipe & Notas</string>
+    <string name="equipe_title">Equipe &amp; Notas</string>
     <string name="equipe_subtitle">Unidade Brasília-DF</string>
     <string name="equipe_tab_team">Equipe</string>
     <string name="equipe_tab_notes">Notas</string>
@@ -77,7 +77,7 @@
     <string name="report_window_semester">Jan–Jun</string>
     <string name="report_window_quarter">Últ. 3M</string>
     <string name="report_sector_all">Geral Madeireira</string>
-    <string name="report_sector_yard">Pátio & Corte</string>
+    <string name="report_sector_yard">Pátio &amp; Corte</string>
     <string name="report_sector_shipping">Expedição</string>
     <string name="report_sector_counter">Balcão Brasília</string>
     <string name="report_kpi_points">Pts Auditados</string>
@@ -88,7 +88,7 @@
     <string name="report_series_volume">Volume m³</string>
     <string name="report_series_target">Meta Pts</string>
     <string name="report_series_deliveries">Saídas</string>
-    <string name="report_audit_title">Auditoria & Conferência</string>
+    <string name="report_audit_title">Auditoria &amp; Conferência</string>
     <string name="report_audit_all">Todos (%1$d notas)</string>
     <string name="report_audit_status_approved">Aprovado</string>
     <string name="report_audit_status_pending">Pendente</string>
@@ -98,7 +98,7 @@
     <string name="report_weekly_target">Meta Semanal do Estoque</string>
     <string name="report_weekly_target_value">%1$s pts / operador</string>
     <string name="report_export_csv">Exportar CSV</string>
-    <string name "report_export_pdf">Exportar PDF</string>
+    <string name="report_export_pdf">Exportar PDF</string>
     <string name="report_exported">Relatório %1$s gerado às %2$s</string>
     <string name="report_access_restricted">Acesso Restrito</string>
     <string name="report_access_restricted_desc">Esta área é exclusiva para administradores da Madeireira Campeão da Construção.</string>

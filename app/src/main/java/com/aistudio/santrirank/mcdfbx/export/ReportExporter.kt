@@ -174,48 +174,54 @@ object ReportExporter {
         }
     }
 
+    data class RankingRow(
+        val posicao: Int,
+        val colaborador: Colaborador,
+        val tier: String,
+        val totalPontos: Double,
+        val totalVolumeM3: Double,
+        val totalNotas: Int,
+        val totalItens: Int
+    )
+
+    @Suppress("UNUSED_PARAMETER")
     private fun buildRanking(
         colaboradores: List<Colaborador>,
         notas: List<NotaSantri>,
         weights: ScoringWeights
-    ): List<SantriRepository.ExportData> {
+    ): List<RankingRow> {
         val notasAprovadas = notas.filter { it.statusAuditoria == "APROVADA" }
         val notasPorColaborador = notasAprovadas.groupBy { it.colaboradorId }
-        
+
         return colaboradores
             .filter { it.ativo && it.situacao == "ATIVO" }
             .mapNotNull { colaborador ->
                 val notasColab = notasPorColaborador[colaborador.id] ?: emptyList()
                 if (notasColab.isEmpty()) return@mapNotNull null
-                
+
                 val totalPontos = notasColab.sumOf { it.pontuacaoTotal }
                 val totalVolumeM3 = notasColab.sumOf { it.volumeM3 }
                 val totalNotas = notasColab.size
                 val totalItens = notasColab.sumOf { it.qtdItens }
                 val tier = calculateTier(totalPontos)
-                
-                SantriRepository.ExportData(
-                    colaboradores = listOf(colaborador),
-                    notas = notasColab,
-                    weights = weights,
-                    workspace = UserWorkspace()
+
+                RankingRow(
+                    posicao = 0,
+                    colaborador = colaborador,
+                    tier = tier,
+                    totalPontos = totalPontos,
+                    totalVolumeM3 = totalVolumeM3,
+                    totalNotas = totalNotas,
+                    totalItens = totalItens
                 )
             }
             .sortedWith(
-                compareByDescending<SantriRepository.ExportData> { 
-                    it.notas.sumOf { it.pontuacaoTotal } 
-                }
-                    .thenByDescending { it.notas.sumOf { it.volumeM3 } }
-                    .thenByDescending { it.notas.size }
-                    .thenByDescending { it.notas.sumOf { it.qtdItens } }
+                compareByDescending<RankingRow> { it.totalPontos }
+                    .thenByDescending { it.totalVolumeM3 }
+                    .thenByDescending { it.totalNotas }
+                    .thenByDescending { it.totalItens }
             )
-            .mapIndexed { index, data ->
-                data.copy(
-                    colaboradores = data.colaboradores.map { it.copy() }
-                ).also { 
-                    // We'll add position in the CSV writing
-                }
-            }
+            .mapIndexed { index, row -> row.copy(posicao = index + 1) }
     }
 
     private fun calculateTier(pontos: Double): String {

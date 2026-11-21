@@ -21,7 +21,7 @@ private val CampeaoInk = Color(0xFF111827)
 private val CampeaoMuted = Color(0xFF6B7280)
 private val CampeaoSubtle = Color(0xFF9CA3AF)
 
-private val LightColorScheme = lightColorScheme(
+val LightColorScheme = lightColorScheme(
     primary = CampeaoGreenDark,
     onPrimary = Color.White,
     primaryContainer = CampeaoGreenSoft,
@@ -70,20 +70,6 @@ private val DarkColorScheme = darkColorScheme(
     errorContainer = Color(0xFF991B1B),
     onErrorContainer = Color(0xFFFECACA)
 )
-
-@Composable
-fun SantriRankTheme(
-    darkTheme: Boolean = false,
-    content: @Composable () -> Unit
-) {
-    val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        shapes = Shapes,
-        content = content
-    )
-}
 
 // Custom Typography using system fonts (Plus Jakarta Sans / Inter equivalent)
 val Typography = androidx.compose.material3.Typography(

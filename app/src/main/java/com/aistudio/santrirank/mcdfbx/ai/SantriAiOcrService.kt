@@ -8,9 +8,10 @@ import android.util.Base64
 import android.util.Log
 import com.google.firebase.vertexai.FirebaseVertexAI
 import com.google.firebase.vertexai.GenerativeModel
-import com.google.firebase.vertexai.ktx.generateContent
 import com.google.firebase.vertexai.type.Content
-import com.google.firebase.vertexai.type.GenerativeModelFutures
+import com.google.firebase.vertexai.type.InlineDataPart
+import com.google.firebase.vertexai.type.Part
+import com.google.firebase.vertexai.type.TextPart
 import com.aistudio.santrirank.mcdfbx.model.NotaSantri
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -49,19 +50,16 @@ class SantriAiOcrService private constructor(
                 loadAndResizeBitmap(imageUri)
             }
             
-            val base64Image = bitmapToBase64(bitmap)
+            val jpegBytes = bitmapToJpeg(bitmap)
             
             val prompt = buildOcrPrompt()
             
-            val generativeModel = GenerativeModelFutures.from(model)
-            val content = Content.fromParts(
-                com.google.firebase.vertexai.type.Part.fromText(prompt),
-                com.google.firebase.vertexai.type.Part.fromInlineData("image/jpeg", base64Image.toByteArray())
-            )
+            val content = Content(listOf<Part>(
+                TextPart(prompt),
+                InlineDataPart(jpegBytes, "image/jpeg")
+            ))
             
-            val response = withContext(Dispatchers.IO) {
-                generativeModel.generateContent(content).get()
-            }
+            val response = model.generateContent(content)
             
             val text = response.text ?: ""
             Log.d(TAG, "OCR Response: $text")
@@ -92,11 +90,11 @@ class SantriAiOcrService private constructor(
         val bitmap = BitmapFactory.decodeStream(inputStream2, null, options)
         inputStream2.close()
         
-        return bitmap
+        return bitmap ?: throw IllegalStateException("Não foi possível decodificar a imagem selecionada")
     }
 
     private fun calculateScale(width: Int, height: Int): Int {
-        val maxDim = max(width, height)
+        val maxDim = maxOf(width, height)
         var scale = 1
         while (maxDim / scale > MAX_IMAGE_DIMENSION) {
             scale *= 2
@@ -104,11 +102,10 @@ class SantriAiOcrService private constructor(
         return scale
     }
 
-    private fun bitmapToBase64(bitmap: Bitmap): String {
+    private fun bitmapToJpeg(bitmap: Bitmap): ByteArray {
         val outputStream = ByteArrayOutputStream()
         bitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, outputStream)
-        val byteArray = outputStream.toByteArray()
-        return Base64.encodeToString(byteArray, Base64.NO_WRAP)
+        return outputStream.toByteArray()
     }
 
     private fun buildOcrPrompt(): String {

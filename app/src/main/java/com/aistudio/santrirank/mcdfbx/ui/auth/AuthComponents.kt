@@ -13,9 +13,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowForward
+import androidx.compose.material.icons.filled.Construction
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -91,16 +94,18 @@ fun LoginCard(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    ProfileToggleButton(
-                        label = stringResource(R.string.login_profile_operator),
-                        selected = !isAdmin,
-                        onClick = onAdminToggle
-                    )
-                    ProfileToggleButton(
-                        label = stringResource(R.string.login_profile_admin),
-                        selected = isAdmin,
-                        onClick = onAdminToggle
-                    )
+                ProfileToggleButton(
+                    label = stringResource(R.string.login_profile_operator),
+                    selected = !isAdmin,
+                    onClick = onAdminToggle,
+                    modifier = Modifier.weight(1f)
+                )
+                ProfileToggleButton(
+                    label = stringResource(R.string.login_profile_admin),
+                    selected = isAdmin,
+                    onClick = onAdminToggle,
+                    modifier = Modifier.weight(1f)
+                )
                 }
             }
             
@@ -164,14 +169,14 @@ fun LoginCard(
 fun ProfileToggleButton(
     label: String,
     selected: Boolean,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     androidx.compose.material3.TextButton(
         onClick = onClick,
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .height(40.dp)
-            .weight(1f),
+            .height(40.dp),
         colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
             containerColor = if (selected) SantriRankTheme.colorScheme.primary else Color.Transparent,
             contentColor = if (selected) SantriRankTheme.colorScheme.onPrimary else SantriRankTheme.colorScheme.onSurfaceVariant
@@ -203,13 +208,11 @@ fun OutlinedTextFieldCustom(
         singleLine = true,
         isError = false,
         modifier = modifier,
-        colors = androidx.compose.material3.TextFieldDefaults.textFieldColors(
+        colors = androidx.compose.material3.TextFieldDefaults.colors(
             focusedContainerColor = SantriRankTheme.colorScheme.surface,
             unfocusedContainerColor = SantriRankTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
-            focusedBorderColor = SantriRankTheme.colorScheme.primary,
-            unfocusedBorderColor = SantriRankTheme.colorScheme.outline,
-            placeholderColor = SantriRankTheme.colorScheme.onSurfaceVariant,
-            labelColor = SantriRankTheme.colorScheme.onSurfaceVariant,
+            focusedIndicatorColor = SantriRankTheme.colorScheme.primary,
+            unfocusedIndicatorColor = SantriRankTheme.colorScheme.outline,
             cursorColor = SantriRankTheme.colorScheme.primary
         ),
         shape = RoundedCornerShape(SantriDimensions.BorderRadiusXL),
@@ -240,7 +243,9 @@ fun CompanyIdentityCard(modifier: Modifier = Modifier) {
                 modifier = Modifier.size(56.dp),
                 contentAlignment = Alignment.Center
             ) {
-                androidx.compose.material.icons.filled.Construction(
+                Icon(
+                    imageVector = Icons.Default.Construction,
+                    contentDescription = null,
                     modifier = Modifier.size(28.dp),
                     tint = SantriRankTheme.colorScheme.campeaoGreenDark
                 )

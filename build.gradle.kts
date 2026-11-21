@@ -1,19 +1,8 @@
-buildscript {
-    dependencies {
-        classpath(libs.plugins.android.application)
-        classpath(libs.plugins.kotlin.android)
-        classpath(libs.plugins.kotlin.compose)
-        classpath(libs.plugins.ksp)
-        classpath(libs.plugins.google.services)
-        classpath(libs.plugins.hilt)
-    }
-}
-
-allprojects {
-    repositories {
-        google()
-        mavenCentral()
-    }
+plugins {
+    alias(libs.plugins.android.application) apply false
+    alias(libs.plugins.kotlin.compose) apply false
+    alias(libs.plugins.ksp) apply false
+    alias(libs.plugins.google.services) apply false
 }
 
 tasks.register("clean", Delete::class) {

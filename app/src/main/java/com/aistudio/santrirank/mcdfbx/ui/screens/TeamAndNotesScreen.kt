@@ -33,6 +33,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextOverflow
@@ -48,7 +49,7 @@ import com.aistudio.santrirank.mcdfbx.ui.theme.SantriDimensions
 import com.aistudio.santrirank.mcdfbx.ui.theme.SantriRankTheme
 import com.aistudio.santrirank.mcdfbx.ui.theme.SantriTextStyles
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.compose.foundation.layout.weight
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -391,22 +392,22 @@ fun NoteRow(nota: com.aistudio.santrirank.mcdfbx.model.NotaSantri) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = nota.autor,
+                    text = nota.colaboradorNome,
                     style = SantriTextStyles.LabelMedium.copy(fontWeight = FontWeight.Bold, color = SantriRankTheme.colorScheme.campeaoGreenDark)
                 )
                 Text(
-                    text = nota.tempo,
+                    text = nota.mesReferencia,
                     style = SantriTextStyles.LabelSmall.copy(color = SantriRankTheme.colorScheme.onSurfaceVariant)
                 )
             }
             Text(
-                text = nota.titulo,
+                text = nota.numeroNotaSantri,
                 style = SantriTextStyles.LabelSmall.copy(fontWeight = FontWeight.SemiBold),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
             Text(
-                text = nota.detalhe,
+                text = nota.observacaoQualidade,
                 style = SantriTextStyles.BodySmall.copy(color = SantriRankTheme.colorScheme.onSurfaceVariant),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
