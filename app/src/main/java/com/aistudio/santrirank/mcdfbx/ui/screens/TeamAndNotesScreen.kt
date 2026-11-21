@@ -24,6 +24,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
@@ -35,7 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextOverflow
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -94,22 +95,16 @@ fun TeamAndNotesScreen(
                 horizontalArrangement = Arrangement.Center
             ) {
                 SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                    val tabs = EquipeTab.values()
-                    tabs.forEachIndexed { index, tab ->
-                        SegmentedButton(
-                            selected = tab == equipeTab,
-                            onClick = { viewModel.setEquipeTab(tab) },
-                            shape = androidx.compose.material3.SegmentedButtonDefaults.itemShape(index = index, count = tabs.size)
-                        ) {
-                            Text(
-                                text = when (tab) {
-                                    EquipeTab.EQUIPE -> stringResource(R.string.equipe_tab_team)
-                                    EquipeTab.NOTAS -> stringResource(R.string.equipe_tab_notes)
-                                },
-                                style = SantriTextStyles.LabelSmall
-                            )
-                        }
-                    }
+                    SegmentedButton(
+                        selected = equipeTab == EquipeTab.EQUIPE,
+                        onClick = { viewModel.setEquipeTab(EquipeTab.EQUIPE) },
+                        shape = androidx.compose.material3.SegmentedButtonDefaults.itemShape(index = 0, count = 2)
+                    ) { Text(text = stringResource(R.string.equipe_tab_team), style = SantriTextStyles.LabelSmall) }
+                    SegmentedButton(
+                        selected = equipeTab == EquipeTab.NOTAS,
+                        onClick = { viewModel.setEquipeTab(EquipeTab.NOTAS) },
+                        shape = androidx.compose.material3.SegmentedButtonDefaults.itemShape(index = 1, count = 2)
+                    ) { Text(text = stringResource(R.string.equipe_tab_notes), style = SantriTextStyles.LabelSmall) }
                 }
             }
 
@@ -303,8 +298,8 @@ fun NotesTab(
                     colors = androidx.compose.material3.TextFieldDefaults.colors(
                         focusedContainerColor = SantriRankTheme.colorScheme.surface,
                         unfocusedContainerColor = SantriRankTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                        focusedBorderColor = SantriRankTheme.colorScheme.primary,
-                        unfocusedBorderColor = Color.Transparent
+                        focusedIndicatorColor = SantriRankTheme.colorScheme.primary,
+                        unfocusedIndicatorColor = Color.Transparent
                     ),
                     shape = RoundedCornerShape(SantriDimensions.BorderRadiusLarge)
                 )

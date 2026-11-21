@@ -42,7 +42,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextOverflow
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -67,6 +67,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.SegmentedButton
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -266,16 +267,16 @@ fun WindowSelector(
         SingleChoiceSegmentedButtonRow(
             modifier = Modifier.fillMaxWidth()
         ) {
-            val windows = ReportWindow.values()
-            windows.forEachIndexed { index, window ->
-                SegmentedButton(
-                    selected = window == currentWindow,
-                    onClick = { onWindowChange(window) },
-                    shape = androidx.compose.material3.SegmentedButtonDefaults.itemShape(index = index, count = windows.size)
-                ) {
-                    Text(text = window.label, style = SantriTextStyles.LabelSmall)
-                }
-            }
+            SegmentedButton(
+                selected = currentWindow == ReportWindow.SEMESTER,
+                onClick = { onWindowChange(ReportWindow.SEMESTER) },
+                shape = androidx.compose.material3.SegmentedButtonDefaults.itemShape(index = 0, count = 2)
+            ) { Text(text = ReportWindow.SEMESTER.label, style = SantriTextStyles.LabelSmall) }
+            SegmentedButton(
+                selected = currentWindow == ReportWindow.QUARTER,
+                onClick = { onWindowChange(ReportWindow.QUARTER) },
+                shape = androidx.compose.material3.SegmentedButtonDefaults.itemShape(index = 1, count = 2)
+            ) { Text(text = ReportWindow.QUARTER.label, style = SantriTextStyles.LabelSmall) }
         }
     }
 }
@@ -304,9 +305,9 @@ fun SectorChips(
                     label = { Text(text = sector.label, style = SantriTextStyles.LabelSmall) },
                     colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(
                         selectedContainerColor = SantriRankTheme.colorScheme.onSurface,
-                        selectedContentColor = SantriRankTheme.colorScheme.surface,
-                        unselectedContainerColor = SantriRankTheme.colorScheme.surface,
-                        unselectedContentColor = SantriRankTheme.colorScheme.onSurfaceVariant
+                        selectedLabelColor = SantriRankTheme.colorScheme.surface,
+                        containerColor = SantriRankTheme.colorScheme.surface,
+                        labelColor = SantriRankTheme.colorScheme.onSurfaceVariant
                     ),
                     shape = RoundedCornerShape(SantriDimensions.BorderRadiusXL)
                 )
@@ -515,11 +516,18 @@ fun ChartCanvas(
         allSeries.flatten().maxOrNull()?.coerceAtLeast(1.0) ?: 12.0
     } else 12.0
 
+    val outlineVariant = SantriRankTheme.colorScheme.outlineVariant
+    val onSurfaceVariant = SantriRankTheme.colorScheme.onSurfaceVariant
+    val surfaceVariant = SantriRankTheme.colorScheme.surfaceVariant
+    val green = SantriRankTheme.colorScheme.campeaoGreen
+    val amber = SantriRankTheme.colorScheme.campeaoAmber
+    val gold = SantriRankTheme.colorScheme.campeaoGold
+
     Canvas(
         modifier = Modifier
             .fillMaxWidth()
             .height(180.dp)
-            .background(SantriRankTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f))
+            .background(surfaceVariant.copy(alpha = 0.3f))
             .clip(RoundedCornerShape(SantriDimensions.BorderRadiusMedium))
     ) {
         val width = size.width
@@ -536,7 +544,7 @@ fun ChartCanvas(
         yTicks.forEach { tick ->
             val y = (paddingTop + plotHeight - (tick / maxY) * plotHeight).toFloat()
             drawLine(
-                color = SantriRankTheme.colorScheme.outlineVariant,
+                color = outlineVariant,
                 start = Offset(paddingLeft, y),
                 end = Offset(width - paddingRight, y),
                 strokeWidth = 0.5.dp.toPx(),
@@ -552,7 +560,7 @@ fun ChartCanvas(
                 paddingLeft + 12.dp.toPx() + (index * (plotWidth - 24.dp.toPx()) / (months.size - 1))
             }
             drawLine(
-                color = SantriRankTheme.colorScheme.outlineVariant,
+                color = outlineVariant,
                 start = Offset(x, paddingTop),
                 end = Offset(x, height - paddingBottom),
                 strokeWidth = 0.5.dp.toPx(),
@@ -562,13 +570,13 @@ fun ChartCanvas(
 
         // Draw axes
         drawLine(
-            color = SantriRankTheme.colorScheme.onSurfaceVariant,
+            color = onSurfaceVariant,
             start = Offset(paddingLeft, paddingTop),
             end = Offset(paddingLeft, height - paddingBottom),
             strokeWidth = 1.5.dp.toPx()
         )
         drawLine(
-            color = SantriRankTheme.colorScheme.onSurfaceVariant,
+            color = onSurfaceVariant,
             start = Offset(paddingLeft, height - paddingBottom),
             end = Offset(width - paddingRight, height - paddingBottom),
             strokeWidth = 1.5.dp.toPx()
@@ -576,9 +584,9 @@ fun ChartCanvas(
 
         // Draw series
         val seriesData = listOf(
-            Triple(seriesA, SantriRankTheme.colorScheme.campeaoGreen, false),
-            Triple(seriesB, SantriRankTheme.colorScheme.campeaoAmber, true),
-            Triple(seriesC, SantriRankTheme.colorScheme.campeaoGold, false)
+            Triple(seriesA, green, false),
+            Triple(seriesB, amber, true),
+            Triple(seriesC, gold, false)
         )
 
         seriesData.forEach { (series, color, hollow) ->
