@@ -1,23 +1,11 @@
-buildscript {
-    repositories {
-        google()
-        mavenCentral()
-        gradlePluginPortal()
-    }
-    dependencies {
-        classpath("com.android.tools.build:gradle:8.8.0")
-        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:2.2.10")
-        classpath("org.jetbrains.kotlin:plugin-compose:2.2.10")
-        classpath("com.google.devtools.ksp:com.google.devtools.ksp.gradle.plugin:2.2.10-2.0.2")
-        classpath("com.google.dagger:hilt-android-gradle-plugin:2.60.1")
-        classpath("com.google.gms:google-services:4.4.3")
-    }
+plugins {
+    id("com.android.application") version "9.1.1"
+    id("org.jetbrains.kotlin.android") version "2.2.10"
+    id("com.google.devtools.ksp") version "2.2.10-2.0.2"
+    id("com.google.dagger.hilt.android") version "2.60.1"
+    id("com.google.gms.google-services") version "4.4.3"
 }
 
-apply(plugin = "com.android.application")
-apply(plugin = "org.jetbrains.kotlin.android")
-apply(plugin = "org.jetbrains.kotlin.plugin.compose")
-apply(plugin = "com.google.devtools.ksp")
 apply(plugin = "com.google.dagger.hilt.android")
 apply(plugin = "com.google.gms.google-services")
 

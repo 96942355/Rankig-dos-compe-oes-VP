@@ -1,5 +1,5 @@
 [versions]
-agp = "8.8.0"
+agp = "9.1.1"
 kotlin = "2.2.10"
 ksp = "2.2.10-2.0.2"
 composeBom = "2024.09.00"
@@ -15,6 +15,13 @@ datastore = "1.1.7"
 securityCrypto = "1.1.0-alpha06"
 hilt = "2.60.1"
 googleServices = "4.4.3"
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
+dagger-hilt-android = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
+google-services = { id = "com.google.gms.google-services", version.ref = "googleServices" }
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version = "1.13.1" }
