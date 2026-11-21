@@ -31,6 +31,7 @@ import javax.inject.Inject
 @Composable
 fun SantriNavHost(
     repository: SantriRepository,
+    viewModel: SantriRankViewModel,
     startDestination: String = "login"
 ) {
     val navController = rememberNavController()
@@ -40,6 +41,7 @@ fun SantriNavHost(
     androidx.navigation.compose.NavHost(navController, startDestination) {
         composable("login") {
             LoginScreen(
+                viewModel = viewModel,
                 onLoginSuccess = { isAdmin ->
                     navController.navigate("main") {
                         popUpTo("login") { inclusive = true }
@@ -51,6 +53,7 @@ fun SantriNavHost(
         composable("main") {
             MainNavHost(
                 repository = repository,
+                viewModel = viewModel,
                 onProfileClick = { id ->
                     selectedProfileId = id
                     showProfileModal = true
@@ -62,7 +65,7 @@ fun SantriNavHost(
 
     if (showProfileModal) {
         ProfileModal(
-            viewModel = hiltViewModel<SantriRankViewModel>(),
+            viewModel = viewModel,
             onDismiss = { showProfileModal = false }
         )
     }
@@ -71,11 +74,11 @@ fun SantriNavHost(
 @Composable
 fun MainNavHost(
     repository: SantriRepository,
+    viewModel: SantriRankViewModel,
     onProfileClick: (String) -> Unit,
     onShowProfileModal: () -> Unit
 ) {
     val navController = rememberNavController()
-    val viewModel = hiltViewModel<SantriRankViewModel>()
     val selectedTab by viewModel.selectedTab.collectAsStateWithLifecycle()
     val isAdmin by viewModel.isAdmin.collectAsStateWithLifecycle()
 

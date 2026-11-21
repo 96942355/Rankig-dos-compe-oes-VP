@@ -1,5 +1,7 @@
 package com.aistudio.santrirank.mcdfbx.ui
 
+import android.content.Context
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.aistudio.santrirank.mcdfbx.data.SantriRepository
@@ -11,14 +13,18 @@ import com.aistudio.santrirank.mcdfbx.ui.theme.RankingPeriod
 import com.aistudio.santrirank.mcdfbx.ui.theme.ReportSector
 import com.aistudio.santrirank.mcdfbx.ui.theme.ReportWindow
 import com.aistudio.santrirank.mcdfbx.ui.theme.SantriTab
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class SantriRankViewModel(private val repository: SantriRepository) : ViewModel() {
-
+class SantriRankViewModel @Inject constructor(
+    private val repository: SantriRepository,
+    @ApplicationContext private val context: Context
+) : ViewModel() {
     // Authentication state
     private val _currentUser = MutableStateFlow<Colaborador?>(null)
     val currentUser: StateFlow<Colaborador?> = _currentUser
@@ -111,6 +117,7 @@ class SantriRankViewModel(private val repository: SantriRepository) : ViewModel(
     private fun loadDefaults() {
         viewModelScope.launch {
             try {
+                repository.seedIfEmpty()
                 val workspace = repository.getWorkspace()
                 _admMetaSemanal.value = workspace.managerPin.toDoubleOrNull() ?: 2200.0
             } catch (e: Exception) {
@@ -411,7 +418,7 @@ class SantriRankViewModel(private val repository: SantriRepository) : ViewModel(
             try {
                 val result = if (format == "CSV") {
                     com.aistudio.santrirank.mcdfbx.export.ReportExporter.exportCsv(
-                        context = android.app.Application().applicationContext, // TODO: pass context properly
+                        context = context,
                         repository = repository,
                         userId = _userId.value,
                         sectorFilter = _reportSector.value.key,
@@ -419,7 +426,7 @@ class SantriRankViewModel(private val repository: SantriRepository) : ViewModel(
                     )
                 } else {
                     com.aistudio.santrirank.mcdfbx.export.ReportExporter.exportPdf(
-                        context = android.app.Application().applicationContext,
+                        context = context,
                         repository = repository,
                         userId = _userId.value,
                         sectorFilter = _reportSector.value.key,

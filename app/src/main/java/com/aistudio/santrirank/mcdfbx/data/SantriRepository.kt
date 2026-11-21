@@ -263,4 +263,119 @@ class SantriRepository(
         val skipped: Int,
         val message: String
     )
+
+    // Seed data para demonstração inicial
+    suspend fun seedIfEmpty() {
+        val existentes = colaboradorDao.getAllByUserId("default").first()
+        if (existentes.isNotEmpty()) return
+
+        val colaboradores = listOf(
+            Colaborador(
+                userId = "default",
+                nome = "Carlos Silva",
+                codigoSantri = "MAT-101",
+                senhaAcesso = "1234",
+                cargo = "Líder de Pátio",
+                setor = "Pátio & Corte",
+                situacao = "ATIVO",
+                ativo = true,
+                pontosSemana = 4200,
+                volumeM3 = 185.5,
+                pesoKg = 78,
+                notas = 14,
+                tier = "Ouro",
+                diasTrabalhados = 22,
+                createdAt = System.currentTimeMillis(),
+                updatedAt = System.currentTimeMillis()
+            ),
+            Colaborador(
+                userId = "default",
+                nome = "Ana Pereira",
+                codigoSantri = "MAT-102",
+                senhaAcesso = "1234",
+                cargo = "Operadora de Empilhadeira",
+                setor = "Expedição",
+                situacao = "ATIVO",
+                ativo = true,
+                pontosSemana = 3800,
+                volumeM3 = 162.0,
+                pesoKg = 65,
+                notas = 12,
+                tier = "Ouro",
+                diasTrabalhados = 21,
+                createdAt = System.currentTimeMillis(),
+                updatedAt = System.currentTimeMillis()
+            ),
+            Colaborador(
+                userId = "default",
+                nome = "João Santos",
+                codigoSantri = "MAT-103",
+                senhaAcesso = "1234",
+                cargo = "Auxiliar de Estoque",
+                setor = "Balcão Brasília",
+                situacao = "ATIVO",
+                ativo = true,
+                pontosSemana = 2100,
+                volumeM3 = 89.0,
+                pesoKg = 82,
+                notas = 8,
+                tier = "Prata",
+                diasTrabalhados = 20,
+                createdAt = System.currentTimeMillis(),
+                updatedAt = System.currentTimeMillis()
+            ),
+            Colaborador(
+                userId = "default",
+                nome = "Mariana Costa",
+                codigoSantri = "MAT-104",
+                senhaAcesso = "1234",
+                cargo = "Conferente",
+                setor = "Pátio & Corte",
+                situacao = "ATIVO",
+                ativo = true,
+                pontosSemana = 1650,
+                volumeM3 = 67.5,
+                pesoKg = 60,
+                notas = 6,
+                tier = "Bronze",
+                diasTrabalhados = 18,
+                createdAt = System.currentTimeMillis(),
+                updatedAt = System.currentTimeMillis()
+            ),
+            Colaborador(
+                userId = "default",
+                nome = "Roberto Lima",
+                codigoSantri = "MAT-105",
+                senhaAcesso = "1234",
+                cargo = "Motorista",
+                setor = "Expedição",
+                situacao = "ATIVO",
+                ativo = true,
+                pontosSemana = 950,
+                volumeM3 = 45.0,
+                pesoKg = 90,
+                notas = 4,
+                tier = "Bronze",
+                diasTrabalhados = 15,
+                createdAt = System.currentTimeMillis(),
+                updatedAt = System.currentTimeMillis()
+            )
+        )
+        colaboradorDao.insertAll(colaboradores)
+
+        // Nota administrativa (ADM)
+        val appUser = AppUser(
+            username = "ADM-001",
+            password = "admin123",
+            role = "ADMIN"
+        )
+        userDao.insert(appUser)
+
+        val userOp = AppUser(
+            username = "MAT-101",
+            password = "1234",
+            role = "OPERADOR"
+        )
+        userDao.insert(userOp)
+    }
 }
