@@ -30,12 +30,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aistudio.santrirank.mcdfbx.R
 import com.aistudio.santrirank.mcdfbx.ui.SantriRankViewModel
-import com.aistudio.santrirank.mcdfbx.ui.auth.AuthComponents
 import com.aistudio.santrirank.mcdfbx.ui.auth.LoginCard
 import com.aistudio.santrirank.mcdfbx.ui.auth.CompanyIdentityCard
-import com.aistudio.santrirank.mcdfbx.ui.theme.SantriRankTheme
-import com.aistudio.santrirank.mcdfbx.ui.theme.SantriDimensions
-import com.aistudio.santrirank.mcdfbx.ui.theme.SantriTextStyles
+import com.aistudio.santrirank.mcdfbx.ui.theme.*
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
@@ -99,7 +96,7 @@ fun LoginScreen(
             ) {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    elevation = 8.dp,
+                    elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 8.dp),
                     colors = androidx.compose.material3.CardDefaults.cardColors(
                         containerColor = SantriRankTheme.colorScheme.onSurface,
                         contentColor = SantriRankTheme.colorScheme.surface

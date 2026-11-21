@@ -5,6 +5,9 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.TextStyle
 
 // Campeão da Construção Color Palette
 private val CampeaoGreen = Color(0xFF15803D)
@@ -73,91 +76,91 @@ private val DarkColorScheme = darkColorScheme(
 
 // Custom Typography using system fonts (Plus Jakarta Sans / Inter equivalent)
 val Typography = androidx.compose.material3.Typography(
-    displayLarge = androidx.compose.material3.TextStyle(
+    displayLarge = androidx.compose.ui.text.TextStyle(
         fontFamily = androidx.compose.ui.text.font.FontFamily.Default,
         fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
         fontSize = 32.sp,
         letterSpacing = 0.sp
     ),
-    displayMedium = androidx.compose.material3.TextStyle(
+    displayMedium = androidx.compose.ui.text.TextStyle(
         fontFamily = androidx.compose.ui.text.font.FontFamily.Default,
         fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
         fontSize = 28.sp,
         letterSpacing = 0.sp
     ),
-    displaySmall = androidx.compose.material3.TextStyle(
+    displaySmall = androidx.compose.ui.text.TextStyle(
         fontFamily = androidx.compose.ui.text.font.FontFamily.Default,
         fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
         fontSize = 24.sp,
         letterSpacing = 0.sp
     ),
-    headlineLarge = androidx.compose.material3.TextStyle(
+    headlineLarge = androidx.compose.ui.text.TextStyle(
         fontFamily = androidx.compose.ui.text.font.FontFamily.Default,
         fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
         fontSize = 22.sp,
         letterSpacing = 0.sp
     ),
-    headlineMedium = androidx.compose.material3.TextStyle(
+    headlineMedium = androidx.compose.ui.text.TextStyle(
         fontFamily = androidx.compose.ui.text.font.FontFamily.Default,
         fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
         fontSize = 18.sp,
         letterSpacing = 0.01.sp
     ),
-    headlineSmall = androidx.compose.material3.TextStyle(
+    headlineSmall = androidx.compose.ui.text.TextStyle(
         fontFamily = androidx.compose.ui.text.font.FontFamily.Default,
         fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
         fontSize = 16.sp,
         letterSpacing = 0.01.sp
     ),
-    titleLarge = androidx.compose.material3.TextStyle(
+    titleLarge = androidx.compose.ui.text.TextStyle(
         fontFamily = androidx.compose.ui.text.font.FontFamily.Default,
         fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
         fontSize = 14.sp,
         letterSpacing = 0.01.sp
     ),
-    titleMedium = androidx.compose.material3.TextStyle(
+    titleMedium = androidx.compose.ui.text.TextStyle(
         fontFamily = androidx.compose.ui.text.font.FontFamily.Default,
         fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
         fontSize = 12.sp,
         letterSpacing = 0.02.sp
     ),
-    titleSmall = androidx.compose.material3.TextStyle(
+    titleSmall = androidx.compose.ui.text.TextStyle(
         fontFamily = androidx.compose.ui.text.font.FontFamily.Default,
         fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
         fontSize = 11.sp,
         letterSpacing = 0.03.sp
     ),
-    bodyLarge = androidx.compose.material3.TextStyle(
+    bodyLarge = androidx.compose.ui.text.TextStyle(
         fontFamily = androidx.compose.ui.text.font.FontFamily.Default,
         fontWeight = androidx.compose.ui.text.font.FontWeight.Normal,
         fontSize = 16.sp,
         letterSpacing = 0.01.sp
     ),
-    bodyMedium = androidx.compose.material3.TextStyle(
+    bodyMedium = androidx.compose.ui.text.TextStyle(
         fontFamily = androidx.compose.ui.text.font.FontFamily.Default,
         fontWeight = androidx.compose.ui.text.font.FontWeight.Normal,
         fontSize = 14.sp,
         letterSpacing = 0.02.sp
     ),
-    bodySmall = androidx.compose.material3.TextStyle(
+    bodySmall = androidx.compose.ui.text.TextStyle(
         fontFamily = androidx.compose.ui.text.font.FontFamily.Default,
         fontWeight = androidx.compose.ui.text.font.FontWeight.Normal,
         fontSize = 12.sp,
         letterSpacing = 0.03.sp
     ),
-    labelLarge = androidx.compose.material3.TextStyle(
+    labelLarge = androidx.compose.ui.text.TextStyle(
         fontFamily = androidx.compose.ui.text.font.FontFamily.Default,
         fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
         fontSize = 14.sp,
         letterSpacing = 0.01.sp
     ),
-    labelMedium = androidx.compose.material3.TextStyle(
+    labelMedium = androidx.compose.ui.text.TextStyle(
         fontFamily = androidx.compose.ui.text.font.FontFamily.Default,
         fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
         fontSize = 12.sp,
         letterSpacing = 0.02.sp
     ),
-    labelSmall = androidx.compose.material3.TextStyle(
+    labelSmall = androidx.compose.ui.text.TextStyle(
         fontFamily = androidx.compose.ui.text.font.FontFamily.Default,
         fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
         fontSize = 11.sp,
@@ -186,6 +189,9 @@ val androidx.compose.material3.ColorScheme.campeaoGreenSoft: Color
 
 val androidx.compose.material3.ColorScheme.campeaoAmber: Color
     get() = CampeaoAmber
+
+val androidx.compose.material3.ColorScheme.campeaoAmberLight: Color
+    get() = CampeaoAmberLight
 
 val androidx.compose.material3.ColorScheme.campeaoAmberSoft: Color
     get() = CampeaoAmberSoft

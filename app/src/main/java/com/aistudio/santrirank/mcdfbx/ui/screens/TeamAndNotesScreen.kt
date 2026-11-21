@@ -16,15 +16,14 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ArrowDropRight
+import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonItem
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
@@ -43,11 +42,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aistudio.santrirank.mcdfbx.R
 import com.aistudio.santrirank.mcdfbx.ui.SantriRankViewModel
-import com.aistudio.santrirank.mcdfbx.ui.theme.EquipeTab
+import com.aistudio.santrirank.mcdfbx.ui.EquipeTab
 import com.aistudio.santrirank.mcdfbx.ui.theme.SantriColors
 import com.aistudio.santrirank.mcdfbx.ui.theme.SantriDimensions
 import com.aistudio.santrirank.mcdfbx.ui.theme.SantriRankTheme
 import com.aistudio.santrirank.mcdfbx.ui.theme.SantriTextStyles
+import com.aistudio.santrirank.mcdfbx.ui.theme.*
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
@@ -93,31 +93,22 @@ fun TeamAndNotesScreen(
                     .padding(horizontal = SantriDimensions.ScreenPadding),
                 horizontalArrangement = Arrangement.Center
             ) {
-                SegmentedButton(
-                    selectedIndex = EquipeTab.values().indexOfFirst { it == equipeTab },
-                    onClick = { index -> viewModel.setEquipeTab(EquipeTab.values()[index]) },
-                    modifier = Modifier.height(40.dp),
-                    singleChoice = true
-                ) {
-                    EquipeTab.values().forEach { tab ->
-                        SegmentedButtonItem(
-                            label = { 
-                                Text(
-                                    text = when (tab) {
-                                        EquipeTab.EQUIPE -> stringResource(R.string.equipe_tab_team)
-                                        EquipeTab.NOTAS -> stringResource(R.string.equipe_tab_notes)
-                                    },
-                                    style = SantriTextStyles.LabelSmall
-                                )
-                            },
+                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                    val tabs = EquipeTab.values()
+                    tabs.forEachIndexed { index, tab ->
+                        SegmentedButton(
                             selected = tab == equipeTab,
-                            colors = androidx.compose.material3.SegmentedButtonDefaults.segmentedButtonItemColors(
-                                selectedContainerColor = SantriRankTheme.colorScheme.primary,
-                                selectedContentColor = SantriRankTheme.colorScheme.onPrimary,
-                                unselectedContainerColor = SantriRankTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
-                                unselectedContentColor = SantriRankTheme.colorScheme.onSurfaceVariant
+                            onClick = { viewModel.setEquipeTab(tab) },
+                            shape = androidx.compose.material3.SegmentedButtonDefaults.itemShape(index = index, count = tabs.size)
+                        ) {
+                            Text(
+                                text = when (tab) {
+                                    EquipeTab.EQUIPE -> stringResource(R.string.equipe_tab_team)
+                                    EquipeTab.NOTAS -> stringResource(R.string.equipe_tab_notes)
+                                },
+                                style = SantriTextStyles.LabelSmall
                             )
-                        )
+                        }
                     }
                 }
             }
@@ -148,13 +139,13 @@ fun TeamTab(
         modifier = Modifier
             .fillMaxWidth()
             .padding(SantriDimensions.ScreenPadding),
-        elevation = 0.dp,
+        elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 0.dp),
         colors = androidx.compose.material3.CardDefaults.cardColors(
             containerColor = SantriRankTheme.colorScheme.surface,
             contentColor = SantriRankTheme.colorScheme.onSurface
         ),
         shape = RoundedCornerShape(SantriDimensions.BorderRadiusXL),
-        border = androidx.compose.ui.graphics.BorderStroke(1.dp, SantriRankTheme.colorScheme.outline)
+        border = androidx.compose.foundation.BorderStroke(1.dp, SantriRankTheme.colorScheme.outline)
     ) {
         LazyColumn(
             modifier = Modifier.padding(vertical = 4.dp),
@@ -166,7 +157,7 @@ fun TeamTab(
                     onClick = { onProfileClick(emp.id) }
                 )
                 if (emp != colaboradores.filter { it.ativo && it.situacao == "ATIVO" }.last()) {
-                    androidx.compose.foundation.layout.Divider(
+                    androidx.compose.material3.HorizontalDivider(
                         modifier = Modifier.padding(horizontal = 12.dp),
                         color = SantriRankTheme.colorScheme.outlineVariant,
                         thickness = 0.5.dp
@@ -187,7 +178,9 @@ fun TeamMemberRow(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 12.dp),
-        contentColor = SantriRankTheme.colorScheme.onSurface
+        colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
+            contentColor = SantriRankTheme.colorScheme.onSurface
+        )
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -235,7 +228,7 @@ fun TeamMemberRow(
                 // Tier Badge
                 TierBadge(tier = colaborador.tier)
                 Icon(
-                    imageVector = Icons.Default.ArrowDropRight,
+                    imageVector = Icons.Default.KeyboardArrowRight,
                     contentDescription = null,
                     tint = SantriRankTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(20.dp)
@@ -288,13 +281,13 @@ fun NotesTab(
         // New Note Input
         Card(
             modifier = Modifier.fillMaxWidth(),
-            elevation = 0.dp,
+            elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 0.dp),
             colors = androidx.compose.material3.CardDefaults.cardColors(
                 containerColor = SantriRankTheme.colorScheme.surface,
                 contentColor = SantriRankTheme.colorScheme.onSurface
             ),
             shape = RoundedCornerShape(SantriDimensions.BorderRadiusXL),
-            border = androidx.compose.ui.graphics.BorderStroke(1.dp, SantriRankTheme.colorScheme.outline)
+            border = androidx.compose.foundation.BorderStroke(1.dp, SantriRankTheme.colorScheme.outline)
         ) {
             Row(
                 modifier = Modifier.padding(SantriDimensions.CardPadding),
@@ -307,7 +300,7 @@ fun NotesTab(
                     placeholder = { Text(text = stringResource(R.string.equipe_new_note_hint), style = SantriTextStyles.BodyMedium) },
                     modifier = Modifier.weight(1f, fill = true),
                     singleLine = true,
-                    colors = androidx.compose.material3.TextFieldDefaults.textFieldColors(
+                    colors = androidx.compose.material3.TextFieldDefaults.colors(
                         focusedContainerColor = SantriRankTheme.colorScheme.surface,
                         unfocusedContainerColor = SantriRankTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
                         focusedBorderColor = SantriRankTheme.colorScheme.primary,
@@ -332,13 +325,13 @@ fun NotesTab(
         // Notes List
         Card(
             modifier = Modifier.fillMaxWidth().weight(1f),
-            elevation = 0.dp,
+            elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 0.dp),
             colors = androidx.compose.material3.CardDefaults.cardColors(
                 containerColor = SantriRankTheme.colorScheme.surface,
                 contentColor = SantriRankTheme.colorScheme.onSurface
             ),
             shape = RoundedCornerShape(SantriDimensions.BorderRadiusXL),
-            border = androidx.compose.ui.graphics.BorderStroke(1.dp, SantriRankTheme.colorScheme.outline)
+            border = androidx.compose.foundation.BorderStroke(1.dp, SantriRankTheme.colorScheme.outline)
         ) {
             if (notas.isEmpty()) {
                 Box(
@@ -362,7 +355,7 @@ fun NotesTab(
                     items(notas) { nota ->
                         NoteRow(nota = nota)
                         if (nota != notas.last()) {
-                            androidx.compose.foundation.layout.Divider(
+                            androidx.compose.material3.HorizontalDivider(
                                 modifier = Modifier.padding(horizontal = 12.dp),
                                 color = SantriRankTheme.colorScheme.outlineVariant,
                                 thickness = 0.5.dp

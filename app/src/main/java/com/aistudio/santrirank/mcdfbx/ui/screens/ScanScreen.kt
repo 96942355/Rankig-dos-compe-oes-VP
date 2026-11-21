@@ -53,6 +53,7 @@ import com.aistudio.santrirank.mcdfbx.ui.theme.SantriRankTheme
 import com.aistudio.santrirank.mcdfbx.ui.theme.SantriTextStyles
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.aistudio.santrirank.mcdfbx.ui.theme.*
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.rememberLauncherForActivityResult
 import android.content.Intent
@@ -126,7 +127,7 @@ fun ScanScreen(
                     takePhotoLauncher.launch(uri)
                 },
                 onAttachPhoto = {
-                    pickImageLauncher.launch(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly)
+                    pickImageLauncher.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly))
                 },
                 onRemovePhoto = {
                     photoUri = null
@@ -185,13 +186,13 @@ fun PhotoSection(
         modifier = Modifier
             .fillMaxWidth()
             .padding(SantriDimensions.ScreenPadding),
-        elevation = 0.dp,
+        elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 0.dp),
         colors = androidx.compose.material3.CardDefaults.cardColors(
             containerColor = SantriRankTheme.colorScheme.surface,
             contentColor = SantriRankTheme.colorScheme.onSurface
         ),
         shape = RoundedCornerShape(SantriDimensions.BorderRadiusXXL),
-        border = androidx.compose.ui.graphics.BorderStroke(1.dp, SantriRankTheme.colorScheme.outline)
+        border = androidx.compose.foundation.BorderStroke(1.dp, SantriRankTheme.colorScheme.outline)
     ) {
         Column(
             modifier = Modifier.padding(SantriDimensions.CardPadding),
@@ -315,13 +316,13 @@ fun EmployeeSelector(
         modifier = Modifier
             .fillMaxWidth()
             .padding(SantriDimensions.ScreenPadding),
-        elevation = 0.dp,
+        elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 0.dp),
         colors = androidx.compose.material3.CardDefaults.cardColors(
             containerColor = SantriRankTheme.colorScheme.surface,
             contentColor = SantriRankTheme.colorScheme.onSurface
         ),
         shape = RoundedCornerShape(SantriDimensions.BorderRadiusXXL),
-        border = androidx.compose.ui.graphics.BorderStroke(1.dp, SantriRankTheme.colorScheme.outline)
+        border = androidx.compose.foundation.BorderStroke(1.dp, SantriRankTheme.colorScheme.outline)
     ) {
         Column(
             modifier = Modifier.padding(SantriDimensions.CardPadding),
@@ -332,7 +333,9 @@ fun EmployeeSelector(
             androidx.compose.material3.TextButton(
                 onClick = onClick,
                 modifier = Modifier.fillMaxWidth(),
-                contentColor = SantriRankTheme.colorScheme.onSurface
+                colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
+                    contentColor = SantriRankTheme.colorScheme.onSurface
+                )
             ) {
                 Row(
                     modifier = Modifier
@@ -379,13 +382,13 @@ fun OcrResultCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(SantriDimensions.ScreenPadding),
-        elevation = 0.dp,
+        elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 0.dp),
         colors = androidx.compose.material3.CardDefaults.cardColors(
             containerColor = SantriRankTheme.colorScheme.campeaoGreenSoft,
             contentColor = SantriRankTheme.colorScheme.campeaoGreenDark
         ),
         shape = RoundedCornerShape(SantriDimensions.BorderRadiusXXL),
-        border = androidx.compose.ui.graphics.BorderStroke(1.dp, SantriRankTheme.colorScheme.campeaoGreen.copy(alpha = 0.3f))
+        border = androidx.compose.foundation.BorderStroke(1.dp, SantriRankTheme.colorScheme.campeaoGreen.copy(alpha = 0.3f))
     ) {
         Column(
             modifier = Modifier.padding(SantriDimensions.CardPadding),
@@ -400,7 +403,7 @@ fun OcrResultCard(
                 Icon(Icons.Default.CheckCircle, contentDescription = null, tint = SantriRankTheme.colorScheme.campeaoGreenDark)
             }
 
-            androidx.compose.foundation.layout.Divider(color = SantriRankTheme.colorScheme.campeaoGreen.copy(alpha = 0.3f))
+            androidx.compose.material3.HorizontalDivider(color = SantriRankTheme.colorScheme.campeaoGreen.copy(alpha = 0.3f))
 
             // OCR Fields Grid
             Column(
@@ -490,13 +493,13 @@ fun ObservationField(
         modifier = Modifier
             .fillMaxWidth()
             .padding(SantriDimensions.ScreenPadding),
-        elevation = 0.dp,
+        elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 0.dp),
         colors = androidx.compose.material3.CardDefaults.cardColors(
             containerColor = SantriRankTheme.colorScheme.surface,
             contentColor = SantriRankTheme.colorScheme.onSurface
         ),
         shape = RoundedCornerShape(SantriDimensions.BorderRadiusXXL),
-        border = androidx.compose.ui.graphics.BorderStroke(1.dp, SantriRankTheme.colorScheme.outline)
+        border = androidx.compose.foundation.BorderStroke(1.dp, SantriRankTheme.colorScheme.outline)
     ) {
         Column(
             modifier = Modifier.padding(SantriDimensions.CardPadding),

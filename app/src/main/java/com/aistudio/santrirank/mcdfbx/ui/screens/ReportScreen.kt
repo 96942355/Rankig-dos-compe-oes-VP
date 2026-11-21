@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -27,8 +29,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -55,6 +55,7 @@ import com.aistudio.santrirank.mcdfbx.ui.theme.SantriColors
 import com.aistudio.santrirank.mcdfbx.ui.theme.SantriDimensions
 import com.aistudio.santrirank.mcdfbx.ui.theme.SantriRankTheme
 import com.aistudio.santrirank.mcdfbx.ui.theme.SantriTextStyles
+import com.aistudio.santrirank.mcdfbx.ui.theme.*
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.Canvas
@@ -63,9 +64,9 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.StrokeCap
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -250,6 +251,7 @@ fun HeaderSection() {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WindowSelector(
     currentWindow: ReportWindow,
@@ -261,23 +263,18 @@ fun WindowSelector(
             .padding(horizontal = SantriDimensions.ScreenPadding),
         horizontalArrangement = Arrangement.Center
     ) {
-        androidx.compose.material3.SegmentedButton(
-            selectedIndex = ReportWindow.values().indexOfFirst { it == currentWindow },
-            onClick = { index -> onWindowChange(ReportWindow.values()[index]) },
-            modifier = Modifier.height(36.dp),
-            singleChoice = true
+        SingleChoiceSegmentedButtonRow(
+            modifier = Modifier.fillMaxWidth()
         ) {
-            ReportWindow.values().forEach { window ->
-                SegmentedButtonItem(
-                    label = { Text(text = window.label, style = SantriTextStyles.LabelSmall) },
+            val windows = ReportWindow.values()
+            windows.forEachIndexed { index, window ->
+                SegmentedButton(
                     selected = window == currentWindow,
-                    colors = androidx.compose.material3.SegmentedButtonDefaults.segmentedButtonItemColors(
-                        selectedContainerColor = SantriRankTheme.colorScheme.primary,
-                        selectedContentColor = SantriRankTheme.colorScheme.onPrimary,
-                        unselectedContainerColor = SantriRankTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
-                        unselectedContentColor = SantriRankTheme.colorScheme.onSurfaceVariant
-                    )
-                )
+                    onClick = { onWindowChange(window) },
+                    shape = androidx.compose.material3.SegmentedButtonDefaults.itemShape(index = index, count = windows.size)
+                ) {
+                    Text(text = window.label, style = SantriTextStyles.LabelSmall)
+                }
             }
         }
     }
@@ -296,7 +293,7 @@ fun SectorChips(
         androidx.compose.foundation.layout.Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .horizontalScroll(androidx.compose.foundation.gestures.rememberScrollState()),
+                .horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             ReportSector.values().forEach { sector ->
@@ -361,13 +358,13 @@ fun KpiCard(
     Card(
         modifier = modifier
             .height(80.dp),
-        elevation = 0.dp,
+        elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 0.dp),
         colors = androidx.compose.material3.CardDefaults.cardColors(
             containerColor = SantriRankTheme.colorScheme.surface,
             contentColor = SantriRankTheme.colorScheme.onSurface
         ),
         shape = RoundedCornerShape(SantriDimensions.BorderRadiusXL),
-        border = androidx.compose.ui.graphics.BorderStroke(1.dp, SantriRankTheme.colorScheme.outline)
+        border = androidx.compose.foundation.BorderStroke(1.dp, SantriRankTheme.colorScheme.outline)
     ) {
         Column(
             modifier = Modifier.padding(12.dp).fillMaxSize(),
@@ -394,13 +391,13 @@ fun ChartCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(SantriDimensions.ScreenPadding),
-        elevation = 0.dp,
+        elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 0.dp),
         colors = androidx.compose.material3.CardDefaults.cardColors(
             containerColor = SantriRankTheme.colorScheme.surface,
             contentColor = SantriRankTheme.colorScheme.onSurface
         ),
         shape = RoundedCornerShape(SantriDimensions.BorderRadiusXL),
-        border = androidx.compose.ui.graphics.BorderStroke(1.dp, SantriRankTheme.colorScheme.outline)
+        border = androidx.compose.foundation.BorderStroke(1.dp, SantriRankTheme.colorScheme.outline)
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -537,7 +534,7 @@ fun ChartCanvas(
         // Draw grid lines and Y axis labels
         val yTicks = (0..6).map { (it * maxY / 6) }
         yTicks.forEach { tick ->
-            val y = paddingTop + plotHeight - (tick / maxY) * plotHeight
+            val y = (paddingTop + plotHeight - (tick / maxY) * plotHeight).toFloat()
             drawLine(
                 color = SantriRankTheme.colorScheme.outlineVariant,
                 start = Offset(paddingLeft, y),
@@ -579,9 +576,9 @@ fun ChartCanvas(
 
         // Draw series
         val seriesData = listOf(
-            seriesA to SantriRankTheme.colorScheme.campeaoGreen to false,
-            seriesB to SantriRankTheme.colorScheme.campeaoAmber to true,
-            seriesC to SantriRankTheme.colorScheme.campeaoGold to false
+            Triple(seriesA, SantriRankTheme.colorScheme.campeaoGreen, false),
+            Triple(seriesB, SantriRankTheme.colorScheme.campeaoAmber, true),
+            Triple(seriesC, SantriRankTheme.colorScheme.campeaoGold, false)
         )
 
         seriesData.forEach { (series, color, hollow) ->
@@ -592,14 +589,14 @@ fun ChartCanvas(
                     } else {
                         paddingLeft + 12.dp.toPx() + (i * (plotWidth - 24.dp.toPx()) / (months.size - 1))
                     }
-                    val y = paddingTop + plotHeight - (value / maxY) * plotHeight
+                    val y = (paddingTop + plotHeight - (value / maxY) * plotHeight).toFloat()
                     Offset(x, y)
                 }
 
                 // Draw line
                 val path = Path()
                 points.forEachIndexed { i, point ->
-                    if (i == 0) path.moveTo(point) else path.lineTo(point)
+                    if (i == 0) path.moveTo(point.x, point.y) else path.lineTo(point.x, point.y)
                 }
                 drawPath(
                     path = path,
@@ -656,13 +653,13 @@ fun AuditSection(
         modifier = Modifier
             .fillMaxWidth()
             .padding(SantriDimensions.ScreenPadding),
-        elevation = 0.dp,
+        elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 0.dp),
         colors = androidx.compose.material3.CardDefaults.cardColors(
             containerColor = SantriRankTheme.colorScheme.surface,
             contentColor = SantriRankTheme.colorScheme.onSurface
         ),
         shape = RoundedCornerShape(SantriDimensions.BorderRadiusXL),
-        border = androidx.compose.ui.graphics.BorderStroke(1.dp, SantriRankTheme.colorScheme.outline)
+        border = androidx.compose.foundation.BorderStroke(1.dp, SantriRankTheme.colorScheme.outline)
     ) {
         Column(
             verticalArrangement = Arrangement.spacedBy(1.dp)
@@ -706,7 +703,7 @@ fun AuditSection(
                         onBonus = { onBonus(emp.id) }
                     )
                     if (emp != filtered.last()) {
-                        androidx.compose.foundation.layout.Divider(
+                        androidx.compose.material3.HorizontalDivider(
                             modifier = Modifier.padding(horizontal = 12.dp),
                             color = SantriRankTheme.colorScheme.outlineVariant,
                             thickness = 0.5.dp
@@ -801,13 +798,13 @@ fun MetaControl(
         modifier = Modifier
             .fillMaxWidth()
             .padding(SantriDimensions.ScreenPadding),
-        elevation = 0.dp,
+        elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 0.dp),
         colors = androidx.compose.material3.CardDefaults.cardColors(
             containerColor = SantriRankTheme.colorScheme.surface,
             contentColor = SantriRankTheme.colorScheme.onSurface
         ),
         shape = RoundedCornerShape(SantriDimensions.BorderRadiusXL),
-        border = androidx.compose.ui.graphics.BorderStroke(1.dp, SantriRankTheme.colorScheme.outline)
+        border = androidx.compose.foundation.BorderStroke(1.dp, SantriRankTheme.colorScheme.outline)
     ) {
         Row(
             modifier = Modifier.padding(16.dp),

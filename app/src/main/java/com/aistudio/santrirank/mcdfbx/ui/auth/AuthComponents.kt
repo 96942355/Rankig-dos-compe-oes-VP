@@ -45,6 +45,7 @@ import com.aistudio.santrirank.mcdfbx.ui.theme.SantriColors
 import com.aistudio.santrirank.mcdfbx.ui.theme.SantriDimensions
 import com.aistudio.santrirank.mcdfbx.ui.theme.SantriTextStyles
 import com.aistudio.santrirank.mcdfbx.ui.theme.SantriRankTheme
+import com.aistudio.santrirank.mcdfbx.ui.theme.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -67,13 +68,13 @@ fun LoginCard(
         modifier = modifier
             .fillMaxWidth()
             .padding(SantriDimensions.ScreenPadding),
-        elevation = 0.dp,
+        elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 0.dp),
         colors = androidx.compose.material3.CardDefaults.cardColors(
             containerColor = SantriRankTheme.colorScheme.surface,
             contentColor = SantriRankTheme.colorScheme.onSurface
         ),
         shape = RoundedCornerShape(SantriDimensions.BorderRadiusXXL),
-        border = androidx.compose.ui.graphics.BorderStroke(1.dp, SantriRankTheme.colorScheme.outline)
+        border = androidx.compose.foundation.BorderStroke(1.dp, SantriRankTheme.colorScheme.outline)
     ) {
         Column(
             modifier = Modifier.padding(SantriDimensions.CardPadding),
@@ -183,7 +184,7 @@ fun ProfileToggleButton(
         ),
         shape = RoundedCornerShape(SantriDimensions.BorderRadiusLarge)
     ) {
-        Text(text = label, style = SantriTextStyles.LabelMedium, maxLines = 1, overflow = androidx.compose.ui.text.TextOverflow.Ellipsis)
+        Text(text = label, style = SantriTextStyles.LabelMedium, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
     }
 }
 
@@ -216,7 +217,7 @@ fun OutlinedTextFieldCustom(
             cursorColor = SantriRankTheme.colorScheme.primary
         ),
         shape = RoundedCornerShape(SantriDimensions.BorderRadiusXL),
-        visualTransformation = if (isPassword) androidx.compose.material3.PasswordVisualTransformation() else androidx.compose.foundation.text.VisualTransformation.None
+        visualTransformation = if (isPassword) androidx.compose.ui.text.input.PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None
     )
 }
 
@@ -226,13 +227,13 @@ fun CompanyIdentityCard(modifier: Modifier = Modifier) {
         modifier = modifier
             .fillMaxWidth()
             .padding(SantriDimensions.ScreenPadding),
-        elevation = 0.dp,
+        elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 0.dp),
         colors = androidx.compose.material3.CardDefaults.cardColors(
             containerColor = SantriRankTheme.colorScheme.campeaoGreenSoft,
             contentColor = SantriRankTheme.colorScheme.campeaoGreenDark
         ),
         shape = RoundedCornerShape(SantriDimensions.BorderRadiusXXL),
-        border = androidx.compose.ui.graphics.BorderStroke(1.dp, SantriRankTheme.colorScheme.campeaoGreen.copy(alpha = 0.2f))
+        border = androidx.compose.foundation.BorderStroke(1.dp, SantriRankTheme.colorScheme.campeaoGreen.copy(alpha = 0.2f))
     ) {
         Column(
             modifier = Modifier.padding(SantriDimensions.CardPadding),

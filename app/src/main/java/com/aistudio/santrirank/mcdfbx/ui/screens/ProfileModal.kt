@@ -37,6 +37,7 @@ import com.aistudio.santrirank.mcdfbx.ui.theme.SantriColors
 import com.aistudio.santrirank.mcdfbx.ui.theme.SantriDimensions
 import com.aistudio.santrirank.mcdfbx.ui.theme.SantriRankTheme
 import com.aistudio.santrirank.mcdfbx.ui.theme.SantriTextStyles
+import com.aistudio.santrirank.mcdfbx.ui.theme.*
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Composable
@@ -64,7 +65,7 @@ fun ProfileModal(
                 .height(320.dp)
                 .padding(horizontal = 16.dp, vertical = 16.dp),
             shape = RoundedCornerShape(topStart = SantriDimensions.BorderRadiusXXL, topEnd = SantriDimensions.BorderRadiusXXL),
-            elevation = 8.dp
+            elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 8.dp)
         ) {
             Column(
                 modifier = Modifier.padding(20.dp).fillMaxWidth(),
@@ -121,14 +122,14 @@ fun ProfileModal(
                 ) {
                     StatCard(
                         label = stringResource(R.string.profile_points),
-                        value = "${ranking.value.firstOrNull()?.totalPontos.toInt().formatWithCommas() ?: 0}",
+                        value = "${ranking.value.firstOrNull()?.totalPontos?.toInt()?.formatWithCommas() ?: "0"}",
                         color = SantriRankTheme.colorScheme.campeaoGreenDark,
                         backgroundColor = SantriRankTheme.colorScheme.campeaoGreenSoft,
                         modifier = Modifier.weight(1f)
                     )
                     StatCard(
                         label = stringResource(R.string.profile_volume),
-                        value = "${ranking.value.firstOrNull()?.totalVolumeM3.formatDecimal() ?: "0"} m³",
+                        value = "${ranking.value.firstOrNull()?.totalVolumeM3?.formatDecimal() ?: "0"} m³",
                         color = SantriRankTheme.colorScheme.onSurface,
                         backgroundColor = SantriRankTheme.colorScheme.surfaceVariant,
                         modifier = Modifier.weight(1f)
@@ -194,7 +195,7 @@ fun StatCard(
     Card(
         modifier = modifier
             .height(70.dp),
-        elevation = 0.dp,
+        elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 0.dp),
         colors = androidx.compose.material3.CardDefaults.cardColors(
             containerColor = backgroundColor,
             contentColor = color

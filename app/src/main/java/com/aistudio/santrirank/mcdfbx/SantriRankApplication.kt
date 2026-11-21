@@ -33,7 +33,10 @@ object DatabaseModule {
 
     @Provides
     @Singleton
-    fun provideRepository(database: SantriDatabase): SantriRepository {
-        return SantriRepository(database)
+    fun provideRepository(
+        database: SantriDatabase,
+        @dagger.hilt.android.qualifiers.ApplicationContext context: android.content.Context
+    ): SantriRepository {
+        return SantriRepository(context, database)
     }
 }

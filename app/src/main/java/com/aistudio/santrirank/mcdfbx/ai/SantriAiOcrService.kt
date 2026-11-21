@@ -38,7 +38,9 @@ class SantriAiOcrService private constructor(
         }
         
         private fun buildInstance(context: Context): SantriAiOcrService {
-            val firebaseVertexAI = FirebaseVertexAI.getInstance()
+            val firebaseApp = com.google.firebase.FirebaseApp.getInstance()
+                ?: com.google.firebase.FirebaseApp.initializeApp(context)!!
+            val firebaseVertexAI = FirebaseVertexAI.getInstance(firebaseApp)
             val model = firebaseVertexAI.generativeModel("gemini-1.5-flash")
             return SantriAiOcrService(context.applicationContext, model)
         }
@@ -54,7 +56,7 @@ class SantriAiOcrService private constructor(
             
             val prompt = buildOcrPrompt()
             
-            val content = Content(listOf<Part>(
+            val content = Content("user", listOf<Part>(
                 TextPart(prompt),
                 InlineDataPart(jpegBytes, "image/jpeg")
             ))

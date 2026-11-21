@@ -16,14 +16,16 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropRight
+import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.Card
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.aistudio.santrirank.mcdfbx.ui.theme.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -45,10 +47,9 @@ import com.aistudio.santrirank.mcdfbx.ui.theme.SantriTab
 import com.aistudio.santrirank.mcdfbx.ui.theme.SantriTextStyles
 import com.aistudio.santrirank.mcdfbx.ui.theme.RankingPeriod
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonItem
-import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RankingScreen(
     viewModel: SantriRankViewModel = viewModel(),
@@ -90,23 +91,16 @@ fun RankingScreen(
                     .padding(horizontal = SantriDimensions.ScreenPadding),
                 horizontalArrangement = Arrangement.Center
             ) {
-                SegmentedButton(
-                    selectedIndex = RankingPeriod.values().indexOfFirst { it == rankingPeriod },
-                    onClick = { index -> viewModel.setRankingPeriod(RankingPeriod.values()[index]) },
-                    modifier = Modifier.height(40.dp),
-                    singleChoice = true
-                ) {
-                    RankingPeriod.values().forEach { period ->
-                        SegmentedButtonItem(
-                            label = { Text(text = period.label, style = SantriTextStyles.LabelSmall) },
+                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                    val periods = RankingPeriod.values()
+                    periods.forEachIndexed { index, period ->
+                        SegmentedButton(
                             selected = period == rankingPeriod,
-                            colors = androidx.compose.material3.SegmentedButtonDefaults.segmentedButtonItemColors(
-                                selectedContainerColor = SantriRankTheme.colorScheme.primary,
-                                selectedContentColor = SantriRankTheme.colorScheme.onPrimary,
-                                unselectedContainerColor = SantriRankTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
-                                unselectedContentColor = SantriRankTheme.colorScheme.onSurfaceVariant
-                            )
-                        )
+                            onClick = { viewModel.setRankingPeriod(period) },
+                            shape = androidx.compose.material3.SegmentedButtonDefaults.itemShape(index = index, count = periods.size)
+                        ) {
+                            Text(text = period.label, style = SantriTextStyles.LabelSmall)
+                        }
                     }
                 }
             }
@@ -216,7 +210,7 @@ fun PodiumCard(
     modifier: Modifier,
     onClick: () -> Unit
 ) {
-    val (cardColors, badgeText, badgeIcon, accentColor) = when (position) {
+    val style = when (position) {
         1 -> PodiumStyle.Gold
         2 -> PodiumStyle.Crown
         3 -> PodiumStyle.Bronze
@@ -228,10 +222,10 @@ fun PodiumCard(
         modifier = modifier
             .fillMaxWidth()
             .padding(vertical = 4.dp),
-        colors = cardColors,
+        colors = style.colors,
         shape = RoundedCornerShape(SantriDimensions.BorderRadiusXL),
-        border = androidx.compose.ui.graphics.BorderStroke(1.dp, accentColor.copy(alpha = 0.5f)),
-        elevation = 4.dp
+        border = androidx.compose.foundation.BorderStroke(1.dp, style.accentColor.copy(alpha = 0.5f)),
+        elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
         Column(
             modifier = Modifier.padding(12.dp).fillMaxSize(),
@@ -245,13 +239,28 @@ fun PodiumCard(
                 verticalAlignment = Alignment.Top
             ) {
                 Text(
-                    text = badgeText,
+                    text = style.badgeText,
                     style = SantriTextStyles.LabelSmall.copy(
                         fontWeight = FontWeight.Bold,
                         color = if (position == 1) SantriRankTheme.colorScheme.campeaoAmber else SantriRankTheme.colorScheme.onSurfaceVariant
                     )
                 )
-                badgeIcon
+                if (position == 2) {
+                    Text(
+                        text = "Prata",
+                        style = SantriTextStyles.LabelSmall.copy(
+                            fontWeight = FontWeight.Bold,
+                            color = SantriRankTheme.colorScheme.campeaoGreenDark
+                        )
+                    )
+                } else {
+                    Icon(
+                        imageVector = Icons.Default.EmojiEvents,
+                        contentDescription = null,
+                        tint = style.accentColor,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
             }
 
             // Center: Avatar + Name
@@ -320,7 +329,7 @@ fun PodiumCard(
                 text = "${entry.totalPontos.toInt().formatWithCommas()} pts",
                 style = SantriTextStyles.LabelLarge.copy(
                     fontWeight = FontWeight.Bold,
-                    color = accentColor,
+                    color = style.accentColor,
                     fontSize = when (position) { 1 -> 14.sp; else -> 12.sp }
                 )
             )
@@ -328,30 +337,39 @@ fun PodiumCard(
     }
 }
 
+data class PodiumStyleData(
+    val colors: androidx.compose.material3.CardColors,
+    val badgeText: String,
+    val accentColor: Color
+)
+
 object PodiumStyle {
-    val Gold = androidx.compose.material3.CardDefaults.cardColors(
-        containerColor = SantriRankTheme.colorScheme.podiumGoldStart,
-        contentColor = SantriRankTheme.colorScheme.onSurface
-    ) to "1º LÍDER" to 
-        Icon(Icons.Default.EmojiEvents, contentDescription = null, tint = SantriRankTheme.colorScheme.campeaoAmber, modifier = Modifier.size(20.dp)) to
-        SantriRankTheme.colorScheme.campeaoAmber
+    val Gold = PodiumStyleData(
+        colors = androidx.compose.material3.CardDefaults.cardColors(
+            containerColor = SantriRankTheme.colorScheme.podiumGoldStart,
+            contentColor = SantriRankTheme.colorScheme.onSurface
+        ),
+        badgeText = "1º LÍDER",
+        accentColor = SantriRankTheme.colorScheme.campeaoAmber
+    )
 
-    val Crown = androidx.compose.material3.CardDefaults.cardColors(
-        containerColor = SantriRankTheme.colorScheme.podiumCrownStart,
-        contentColor = SantriRankTheme.colorScheme.onSurface
-    ) to "2º" to
-        Text(text = "Prata", style = SantriTextStyles.LabelSmall.copy(
-            fontWeight = FontWeight.Bold,
-            color = SantriRankTheme.colorScheme.campeaoGreenDark
-        )) to
-        SantriRankTheme.colorScheme.campeaoGreenDark
+    val Crown = PodiumStyleData(
+        colors = androidx.compose.material3.CardDefaults.cardColors(
+            containerColor = SantriRankTheme.colorScheme.podiumCrownStart,
+            contentColor = SantriRankTheme.colorScheme.onSurface
+        ),
+        badgeText = "2º",
+        accentColor = SantriRankTheme.colorScheme.campeaoGreenDark
+    )
 
-    val Bronze = androidx.compose.material3.CardDefaults.cardColors(
-        containerColor = SantriRankTheme.colorScheme.podiumBronzeStart,
-        contentColor = SantriRankTheme.colorScheme.onSurface
-    ) to "3º" to
-        Icon(Icons.Default.EmojiEvents, contentDescription = null, tint = SantriRankTheme.colorScheme.campeaoAmberLight, modifier = Modifier.size(20.dp)) to
-        SantriRankTheme.colorScheme.campeaoAmberLight
+    val Bronze = PodiumStyleData(
+        colors = androidx.compose.material3.CardDefaults.cardColors(
+            containerColor = SantriRankTheme.colorScheme.podiumBronzeStart,
+            contentColor = SantriRankTheme.colorScheme.onSurface
+        ),
+        badgeText = "3º",
+        accentColor = SantriRankTheme.colorScheme.campeaoAmberLight
+    )
 }
 
 @Composable
@@ -379,13 +397,13 @@ fun RankingListSection(
 
         androidx.compose.material3.Card(
             modifier = Modifier.fillMaxWidth(),
-            elevation = 0.dp,
+            elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 0.dp),
             colors = androidx.compose.material3.CardDefaults.cardColors(
                 containerColor = SantriRankTheme.colorScheme.surface,
                 contentColor = SantriRankTheme.colorScheme.onSurface
             ),
             shape = RoundedCornerShape(SantriDimensions.BorderRadiusXL),
-            border = androidx.compose.ui.graphics.BorderStroke(1.dp, SantriRankTheme.colorScheme.outline)
+            border = androidx.compose.foundation.BorderStroke(1.dp, SantriRankTheme.colorScheme.outline)
         ) {
             LazyColumn(
                 modifier = Modifier.padding(vertical = 4.dp),
@@ -399,7 +417,7 @@ fun RankingListSection(
                         onClick = { onProfileClick(entry.colaborador.id) }
                     )
                     if (index < ranking.lastIndex) {
-                        androidx.compose.foundation.layout.Divider(
+                        androidx.compose.material3.HorizontalDivider(
                             modifier = Modifier.padding(horizontal = 12.dp),
                             color = SantriRankTheme.colorScheme.outlineVariant,
                             thickness = 0.5.dp
@@ -422,7 +440,9 @@ fun RankingRow(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 10.dp),
-        contentColor = SantriRankTheme.colorScheme.onSurface
+        colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
+            contentColor = SantriRankTheme.colorScheme.onSurface
+        )
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -490,7 +510,7 @@ fun RankingRow(
                     )
                 )
                 Icon(
-                    imageVector = Icons.Default.ArrowDropRight,
+                    imageVector = Icons.Default.KeyboardArrowRight,
                     contentDescription = null,
                     tint = SantriRankTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(20.dp)

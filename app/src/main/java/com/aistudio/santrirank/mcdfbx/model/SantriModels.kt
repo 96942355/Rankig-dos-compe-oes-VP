@@ -1,5 +1,7 @@
 package com.aistudio.santrirank.mcdfbx.model
 
+import kotlin.math.roundToInt
+
 data class ScoreBreakdown(
     val base: Double,
     val itensPts: Double,
@@ -128,11 +130,11 @@ object SantriScoreCalculator {
 
     fun getTierColor(tier: String): Int {
         return when (tier) {
-            "Mestre" -> 0xFFCA8A04 // Gold
-            "Ouro" -> 0xFF15803D // Green
-            "Prata" -> 0xFF6B7280 // Gray
-            "Bronze" -> 0xFFCA401C // Orange/Bronze
-            else -> 0xFF6B7280
+            "Mestre" -> 0xFFCA8A04.toInt() // Gold
+            "Ouro" -> 0xFF15803D.toInt() // Green
+            "Prata" -> 0xFF6B7280.toInt() // Gray
+            "Bronze" -> 0xFFCA401C.toInt() // Orange/Bronze
+            else -> 0xFF6B7280.toInt()
         }
     }
 }

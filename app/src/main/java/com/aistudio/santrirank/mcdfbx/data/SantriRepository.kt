@@ -9,6 +9,7 @@ import com.aistudio.santrirank.mcdfbx.model.AppUser
 import com.aistudio.santrirank.mcdfbx.model.Colaborador
 import com.aistudio.santrirank.mcdfbx.model.NotaSantri
 import com.aistudio.santrirank.mcdfbx.model.ScoringWeights
+import com.aistudio.santrirank.mcdfbx.model.SantriScoreCalculator
 import com.aistudio.santrirank.mcdfbx.model.UserWorkspace
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.combine
@@ -22,14 +23,17 @@ import java.util.Date
 import java.util.Locale
 import java.util.UUID
 
-class SantriRepository(private val database: SantriDatabase) {
+class SantriRepository(
+    private val context: Context,
+    private val database: SantriDatabase
+) {
 
     private val colaboradorDao = database.colaboradorDao()
     private val notaDao = database.notaSantriDao()
     private val weightsDao = database.scoringWeightsDao()
     private val workspaceDao = database.userWorkspaceDao()
     private val userDao = database.appUserDao()
-    private val ocrService = SantriAiOcrService.getInstance(database.openHelper.writableDatabase.context)
+    private val ocrService = SantriAiOcrService.getInstance(context)
 
     // Colaboradores
     fun getColaboradoresFlow(userId: String) = colaboradorDao.getAllByUserId(userId)
@@ -215,7 +219,7 @@ class SantriRepository(private val database: SantriDatabase) {
 
     private fun parseCsvLine(line: String): List<String> {
         val delimiter = if (line.count { it == ';' } > line.count { it == ',' }) ';' else ','
-        return line.split(delimiter).map { it.trim().removeSurrounding('"') }
+        return line.split(delimiter).map { it.trim().removeSurrounding("\"") }
     }
 
     private fun buildColumnMap(headers: List<String>): Map<String, Int> {

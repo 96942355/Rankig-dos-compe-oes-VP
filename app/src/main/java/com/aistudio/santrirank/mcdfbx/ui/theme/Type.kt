@@ -1,8 +1,14 @@
 package com.aistudio.santrirank.mcdfbx.ui.theme
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Assessment
+import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.QrCodeScanner
 
 object SantriDimensions {
     val ScreenPadding = 16.dp
@@ -56,61 +62,61 @@ object SantriColors {
 }
 
 object SantriTextStyles {
-    val TitleLarge = androidx.compose.material3.TextStyle(
+    val TitleLarge = androidx.compose.ui.text.TextStyle(
         fontSize = 22.sp,
         fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
         letterSpacing = 0.sp
     )
     
-    val TitleMedium = androidx.compose.material3.TextStyle(
+    val TitleMedium = androidx.compose.ui.text.TextStyle(
         fontSize = 16.sp,
         fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
         letterSpacing = 0.01.sp
     )
     
-    val TitleSmall = androidx.compose.material3.TextStyle(
+    val TitleSmall = androidx.compose.ui.text.TextStyle(
         fontSize = 14.sp,
         fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
         letterSpacing = 0.01.sp
     )
     
-    val BodyLarge = androidx.compose.material3.TextStyle(
+    val BodyLarge = androidx.compose.ui.text.TextStyle(
         fontSize = 16.sp,
         fontWeight = androidx.compose.ui.text.font.FontWeight.Normal,
         letterSpacing = 0.01.sp
     )
     
-    val BodyMedium = androidx.compose.material3.TextStyle(
+    val BodyMedium = androidx.compose.ui.text.TextStyle(
         fontSize = 14.sp,
         fontWeight = androidx.compose.ui.text.font.FontWeight.Normal,
         letterSpacing = 0.02.sp
     )
     
-    val BodySmall = androidx.compose.material3.TextStyle(
+    val BodySmall = androidx.compose.ui.text.TextStyle(
         fontSize = 12.sp,
         fontWeight = androidx.compose.ui.text.font.FontWeight.Normal,
         letterSpacing = 0.03.sp
     )
     
-    val LabelLarge = androidx.compose.material3.TextStyle(
+    val LabelLarge = androidx.compose.ui.text.TextStyle(
         fontSize = 14.sp,
         fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
         letterSpacing = 0.01.sp
     )
     
-    val LabelMedium = androidx.compose.material3.TextStyle(
+    val LabelMedium = androidx.compose.ui.text.TextStyle(
         fontSize = 12.sp,
         fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
         letterSpacing = 0.02.sp
     )
     
-    val LabelSmall = androidx.compose.material3.TextStyle(
+    val LabelSmall = androidx.compose.ui.text.TextStyle(
         fontSize = 11.sp,
         fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
         letterSpacing = 0.03.sp
     )
     
-    val Caption = androidx.compose.material3.TextStyle(
+    val Caption = androidx.compose.ui.text.TextStyle(
         fontSize = 10.sp,
         fontWeight = androidx.compose.ui.text.font.FontWeight.Normal,
         letterSpacing = 0.04.sp
@@ -119,13 +125,13 @@ object SantriTextStyles {
 
 enum class SantriTab(
     val labelRes: Int,
-    val icon: androidx.compose.ui.graphics.vector.ImageVector,
+    val icon: ImageVector,
     val route: String
 ) {
-    RANKING(0, androidx.compose.material.icons.Icons.Filled.EmojiEvents, "ranking"),
-    ESCANEAR(0, androidx.compose.material.icons.Icons.Filled.QrCodeScanner, "scanner"),
-    EQUIPE(0, androidx.compose.material.icons.Icons.Filled.Groups, "equipe"),
-    RELATORIO(0, androidx.compose.material.icons.Icons.Filled.Assessment, "relatorio");
+    RANKING(0, Icons.Filled.EmojiEvents, "ranking"),
+    ESCANEAR(0, Icons.Filled.QrCodeScanner, "scanner"),
+    EQUIPE(0, Icons.Filled.Groups, "equipe"),
+    RELATORIO(0, Icons.Filled.Assessment, "relatorio");
 }
 
 enum class RankingPeriod(val label: String, val factor: Double) {

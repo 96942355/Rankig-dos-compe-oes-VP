@@ -7,6 +7,10 @@ import com.aistudio.santrirank.mcdfbx.model.Colaborador
 import com.aistudio.santrirank.mcdfbx.model.NotaSantri
 import com.aistudio.santrirank.mcdfbx.model.ScoringWeights
 import com.aistudio.santrirank.mcdfbx.model.UserWorkspace
+import com.aistudio.santrirank.mcdfbx.ui.theme.RankingPeriod
+import com.aistudio.santrirank.mcdfbx.ui.theme.ReportSector
+import com.aistudio.santrirank.mcdfbx.ui.theme.ReportWindow
+import com.aistudio.santrirank.mcdfbx.ui.theme.SantriTab
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine

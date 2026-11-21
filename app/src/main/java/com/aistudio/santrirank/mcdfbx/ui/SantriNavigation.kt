@@ -1,5 +1,10 @@
 package com.aistudio.santrirank.mcdfbx.ui
 
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -16,6 +21,11 @@ import com.aistudio.santrirank.mcdfbx.ui.screens.ScanScreen
 import com.aistudio.santrirank.mcdfbx.ui.screens.TeamAndNotesScreen
 import com.aistudio.santrirank.mcdfbx.ui.screens.ReportScreen
 import com.aistudio.santrirank.mcdfbx.ui.theme.SantriTab
+import com.aistudio.santrirank.mcdfbx.ui.theme.SantriRankTheme
+import com.aistudio.santrirank.mcdfbx.ui.theme.SantriTextStyles
+import com.aistudio.santrirank.mcdfbx.ui.theme.campeaoGreenDark
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.ui.Modifier
 import javax.inject.Inject
 
 @Composable
@@ -94,10 +104,9 @@ fun MainNavHost(
     }
 
     // Bottom Navigation
-    androidx.compose.material3.BottomNavigation(
-        modifier = androidx.compose.ui.Modifier
-            .fillMaxWidth(),
-        backgroundColor = SantriRankTheme.colorScheme.surface.copy(alpha = 0.95f),
+    NavigationBar(
+        modifier = Modifier.fillMaxWidth(),
+        containerColor = SantriRankTheme.colorScheme.surface.copy(alpha = 0.95f),
         contentColor = SantriRankTheme.colorScheme.onSurface
     ) {
         val tabs = mutableListOf(
@@ -109,15 +118,25 @@ fun MainNavHost(
 
         tabs.forEach { tab ->
             val selected = selectedTab == tab
-            androidx.compose.material3.BottomNavigationItem(
+            NavigationBarItem(
                 icon = {
-                    androidx.compose.material.Icon(
+                    Icon(
                         imageVector = tab.icon,
                         contentDescription = null,
                         tint = if (selected) SantriRankTheme.colorScheme.campeaoGreenDark else SantriRankTheme.colorScheme.onSurfaceVariant
                     )
                 },
-                label = { Text(text = tab.labelRes.toString(), style = SantriTextStyles.LabelSmall) },
+                label = {
+                    Text(
+                        text = when (tab) {
+                            SantriTab.RANKING -> "Ranking"
+                            SantriTab.ESCANEAR -> "Escanear"
+                            SantriTab.EQUIPE -> "Equipe"
+                            SantriTab.RELATORIO -> "Relatório"
+                        },
+                        style = SantriTextStyles.LabelSmall
+                    )
+                },
                 selected = selected,
                 onClick = {
                     viewModel.setSelectedTab(tab)
