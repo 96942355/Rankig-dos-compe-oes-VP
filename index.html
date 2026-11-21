@@ -1874,6 +1874,33 @@
         navigator.serviceWorker.register("./sw.js").catch(() => {});
       });
     }
+
+    let deferredInstallPrompt = null;
+
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      if (typeof showToast === "function") {
+        showToast("Aplicativo instalado no celular.");
+      }
+    });
+
+    async function installMobileApp() {
+      if (!deferredInstallPrompt) {
+        if (typeof showToast === "function") {
+          showToast("Use o menu do navegador e selecione Instalar aplicativo.");
+        }
+        return;
+      }
+
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+    }
   </script>
 </body>
 </html>

@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.SantriRank" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- Primary brand color -->
+        <item name="colorPrimary">@color/campeao_green_dark</item>
+        <item name="colorPrimaryVariant">@color/campeao_green</item>
+        <item name="colorOnPrimary">@color/white</item>
+        
+        <!-- Secondary brand color -->
+        <item name="colorSecondary">@color/campeao_amber</item>
+        <item name="colorSecondaryVariant">@color/campeao_amber_light</item>
+        <item name="colorOnSecondary">@color/white</item>
+        
+        <!-- Tertiary -->
+        <item name="colorTertiary">@color/campeao_gold</item>
+        <item name="colorOnTertiary">@color/white</item>
+        
+        <!-- Surface -->
+        <item name="colorSurface">@color/campeao_card</item>
+        <item name="colorSurfaceVariant">@color/campeao_surface</item>
+        <item name="colorOnSurface">@color/campeao_ink</item>
+        <item name="colorOnSurfaceVariant">@color/campeao_muted</item>
+        
+        <!-- Background -->
+        <item name="colorBackground">@color/campeao_surface</item>
+        <item name="colorOnBackground">@color/campeao_ink</item>
+        
+        <!-- Error -->
+        <item name="colorError">@color/status_reversed_text</item>
+        <item name="colorOnError">@color/white</item>
+        
+        <!-- Outline -->
+        <item name="colorOutline">@color/campeao_line</item>
+        <item name="colorOutlineVariant">@color/campeao_subtle</item>
+        
+        <!-- Status bar & Navigation -->
+        <item name="android:statusBarColor">@color/campeao_card</item>
+        <item name="android:navigationBarColor">@color/campeao_card</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        
+        <!-- Shape appearance -->
+        <item name="shapeAppearanceCornerSmall">@style/ShapeAppearance.SantriRank.Small</item>
+        <item name="shapeAppearanceCornerMedium">@style/ShapeAppearance.SantriRank.Medium</item>
+        <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.SantriRank.Large</item>
+        <item name="shapeAppearanceCornerExtraLarge">@style/ShapeAppearance.SantriRank.ExtraLarge</item>
+        
+        <!-- Typography -->
+        <item name="textAppearanceHeadlineLarge">@style/TextAppearance.SantriRank.HeadlineLarge</item>
+        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.SantriRank.HeadlineMedium</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.SantriRank.HeadlineSmall</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.SantriRank.TitleLarge</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.SantriRank.TitleMedium</item>
+        <item name="textAppearanceTitleSmall">@style/TextAppearance.SantriRank.TitleSmall</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.SantriRank.BodyLarge</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.SantriRank.BodyMedium</item>
+        <item name="textAppearanceBodySmall">@style/TextAppearance.SantriRank.BodySmall</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.SantriRank.LabelLarge</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.SantriRank.LabelMedium</item>
+        <item name="textAppearanceLabelSmall">@style/TextAppearance.SantriRank.LabelSmall</item>
+    </style>
+
+    <!-- Shape Appearances -->
+    <style name="ShapeAppearance.SantriRank.Small" parent="ShapeAppearance.Material3.SmallComponent">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">8dp</item>
+    </style>
+
+    <style name="ShapeAppearance.SantriRank.Medium" parent="ShapeAppearance.Material3.MediumComponent">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">16dp</item>
+    </style>
+
+    <style name="ShapeAppearance.SantriRank.Large" parent="ShapeAppearance.Material3.LargeComponent">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">24dp</item>
+    </style>
+
+    <style name="ShapeAppearance.SantriRank.ExtraLarge" parent="ShapeAppearance.Material3.ExtraLargeComponent">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">32dp</item>
+    </style>
+
+    <!-- Typography - Using Plus Jakarta Sans / Inter style -->
+    <style name="TextAppearance.SantriRank.HeadlineLarge" parent="TextAppearance.Material3.HeadlineLarge">
+        <item name="fontFamily">@font/plus_jakarta_sans_bold</item>
+        <item name="android:textSize">32sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:fontWeight">700</item>
+    </style>
+
+    <style name="TextAppearance.SantriRank.HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="fontFamily">@font/plus_jakarta_sans_bold</item>
+        <item name="android:textSize">28sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:fontWeight">700</item>
+    </style>
+
+    <style name="TextAppearance.SantriRank.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="fontFamily">@font/plus_jakarta_sans_bold</item>
+        <item name="android:textSize">24sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:fontWeight">700</item>
+    </style>
+
+    <style name="TextAppearance.SantriRank.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
+        <item name="fontFamily">@font/plus_jakarta_sans_semibold</item>
+        <item name="android:textSize">22sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:fontWeight">600</item>
+    </style>
+
+    <style name="TextAppearance.SantriRank.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
+        <item name="fontFamily">@font/plus_jakarta_sans_semibold</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:letterSpacing">0.01</item>
+        <item name="android:fontWeight">600</item>
+    </style>
+
+    <style name="TextAppearance.SantriRank.TitleSmall" parent="TextAppearance.Material3.TitleSmall">
+        <item name="fontFamily">@font/plus_jakarta_sans_medium</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:letterSpacing">0.01</item>
+        <item name="android:fontWeight">500</item>
+    </style>
+
+    <style name="TextAppearance.SantriRank.BodyLarge" parent="TextAppearance.Material3.BodyLarge">
+        <item name="fontFamily">@font/plus_jakarta_sans_regular</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:letterSpacing">0.01</item>
+        <item name="android:fontWeight">400</item>
+    </style>
+
+    <style name="TextAppearance.SantriRank.BodyMedium" parent="TextAppearance.Material3.BodyMedium">
+        <item name="fontFamily">@font/plus_jakarta_sans_regular</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:letterSpacing">0.02</item>
+        <item name="android:fontWeight">400</item>
+    </style>
+
+    <style name="TextAppearance.SantriRank.BodySmall" parent="TextAppearance.Material3.BodySmall">
+        <item name="fontFamily">@font/plus_jakarta_sans_regular</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:letterSpacing">0.03</item>
+        <item name="android:fontWeight">400</item>
+    </style>
+
+    <style name="TextAppearance.SantriRank.LabelLarge" parent="TextAppearance.Material3.LabelLarge">
+        <item name="fontFamily">@font/plus_jakarta_sans_semibold</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:letterSpacing">0.01</item>
+        <item name="android:fontWeight">600</item>
+    </style>
+
+    <style name="TextAppearance.SantriRank.LabelMedium" parent="TextAppearance.Material3.LabelMedium">
+        <item name="fontFamily">@font/plus_jakarta_sans_medium</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:letterSpacing">0.02</item>
+        <item name="android:fontWeight">500</item>
+    </style>
+
+    <style name="TextAppearance.SantriRank.LabelSmall" parent="TextAppearance.Material3.LabelSmall">
+        <item name="fontFamily">@font/plus_jakarta_sans_medium</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:letterSpacing">0.03</item>
+        <item name="android:fontWeight">500</item>
+    </style>
+
+    <!-- Button Styles -->
+    <style name="Widget.SantriRank.Button.Primary" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@color/campeao_green_dark</item>
+        <item name="rippleColor">@color/campeao_green</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="cornerRadius">16dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+    </style>
+
+    <style name="Widget.SantriRank.Button.Ghost" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="strokeColor">@color/campeao_line</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="android:textColor">@color/campeao_ink</item>
+        <item name="cornerRadius">16dp</item>
+    </style>
+
+    <style name="Widget.SantriRank.Button.Tonal" parent="Widget.Material3.Button.TonalButton">
+        <item name="backgroundTint">@color/campeao_green_soft</item>
+        <item name="android:textColor">@color/campeao_green_dark</item>
+        <item name="cornerRadius">16dp</item>
+    </style>
+</resources>

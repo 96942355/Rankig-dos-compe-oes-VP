@@ -1,0 +1,124 @@
+<resources>
+    <string name="app_name">Ranking dos Campeões</string>
+    <string name="company_subtitle">Madeireira Campeão da Construção • BSB</string>
+    
+    <!-- Tabs -->
+    <string name="tab_ranking">Ranking</string>
+    <string name="tab_escanear">Escanear</string>
+    <string name="tab_equipe">Equipe</string>
+    <string name="tab_relatorio">Relatórios</string>
+
+    <!-- Login -->
+    <string name="login_title">SantriRank Pro</string>
+    <string name="login_subtitle">Madeireira Campeão da Construção</string>
+    <string name="login_location">Brasília - DF</string>
+    <string name="login_profile_label">Perfil de Acesso</string>
+    <string name="login_profile_operator">Operador</string>
+    <string name="login_profile_admin">Administrador (ADM)</string>
+    <string name="login_id_hint_operator">Matrícula ou e-mail</string>
+    <string name="login_id_hint_admin">Código ADM ou e-mail</string>
+    <string name="login_id_placeholder_operator">MAT-104</string>
+    <string name="login_id_placeholder_admin">ADM-001</string>
+    <string name="login_password_label">Senha</string>
+    <string name="login_password_placeholder">••••</string>
+    <string name="login_button_operator">Entrar</string>
+    <string name="login_button_admin">Entrar como Administrador</string>
+    <string name="login_footer_operator">Unidade Brasília • Uso interno</string>
+    <string name="login_footer_admin">Acesso completo • Inclui Relatórios Gerenciais</string>
+
+    <!-- Ranking -->
+    <string name="ranking_title">Ranking</string>
+    <string name="ranking_subtitle">Campeão da Construção • Brasília</string>
+    <string name="ranking_period_today">Hoje</string>
+    <string name="ranking_period_week">Semana</string>
+    <string name="ranking_period_month">Mês</string>
+    <string name="ranking_highlights">Destaques</string>
+    <string name="ranking_top3">Top 3</string>
+    <string name="ranking_profiles">Perfis</string>
+    <string name="ranking_score">Pontuação</string>
+    <string name="ranking_leader">1º LÍDER</string>
+    <string name="ranking_position_2">2º</string>
+    <string name="ranking_position_3">3º</string>
+
+    <!-- Scanner -->
+    <string name="scanner_title">Scanner</string>
+    <string name="scanner_subtitle">Envie a foto da nota e adicione uma observação</string>
+    <string name="scanner_no_photo">Nenhuma foto selecionada</string>
+    <string name="scanner_take_photo">Tirar Foto</string>
+    <string name="scanner_attach_photo">Anexar Foto</string>
+    <string name="scanner_change_photo">Trocar</string>
+    <string name="scanner_observation_label">Observação</string>
+    <string name="scanner_observation_hint">Ex.: Carga conferida no pátio SIA, cliente aguardando…</string>
+    <string name="scanner_submit">Enviar Nota</string>
+    <string name="scanner_error_no_photo">Tire ou anexe uma foto antes de enviar</string>
+    <string name="scanner_success">Nota enviada com sucesso</string>
+
+    <!-- Equipe & Notas -->
+    <string name="equipe_title">Equipe & Notas</string>
+    <string name="equipe_subtitle">Unidade Brasília-DF</string>
+    <string name="equipe_tab_team">Equipe</string>
+    <string name="equipe_tab_notes">Notas</string>
+    <string name="equipe_new_note_hint">Adicionar observação…</string>
+    <string name="equipe_save_note">Salvar</string>
+    <string name="equipe_note_saved">Observação adicionada</string>
+
+    <!-- Profile Modal -->
+    <string name="profile_tier">Nível %1$s</string>
+    <string name="profile_sector">%1$s</string>
+    <string name="profile_progress">%1$d%%</string>
+    <string name="profile_points">Pontos</string>
+    <string name="profile_volume">Volume</string>
+    <string name="profile_notes">Notas</string>
+
+    <!-- Relatórios -->
+    <string name="report_title">Relatórios</string>
+    <string name="report_subtitle">Auditoria • Campeão da Construção</string>
+    <string name="report_badge_adm">ADM</string>
+    <string name="report_window_semester">Jan–Jun</string>
+    <string name="report_window_quarter">Últ. 3M</string>
+    <string name="report_sector_all">Geral Madeireira</string>
+    <string name="report_sector_yard">Pátio & Corte</string>
+    <string name="report_sector_shipping">Expedição</string>
+    <string name="report_sector_counter">Balcão Brasília</string>
+    <string name="report_kpi_points">Pts Auditados</string>
+    <string name="report_kpi_volume">Volume Estoque</string>
+    <string name="report_kpi_ocr">Precisão OCR</string>
+    <string name="report_chart_title">Comparativo de desempenho (%1$s a %2$s)</string>
+    <string name="report_chart_subtitle">Movimentação de estoque • %1$s</string>
+    <string name="report_series_volume">Volume m³</string>
+    <string name="report_series_target">Meta Pts</string>
+    <string name="report_series_deliveries">Saídas</string>
+    <string name="report_audit_title">Auditoria & Conferência</string>
+    <string name="report_audit_all">Todos (%1$d notas)</string>
+    <string name="report_audit_status_approved">Aprovado</string>
+    <string name="report_audit_status_pending">Pendente</string>
+    <string name="report_action_review">Revisar</string>
+    <string name="report_action_approve">Aprovar</string>
+    <string name="report_bonus_button">+50</string>
+    <string name="report_weekly_target">Meta Semanal do Estoque</string>
+    <string name="report_weekly_target_value">%1$s pts / operador</string>
+    <string name="report_export_csv">Exportar CSV</string>
+    <string name "report_export_pdf">Exportar PDF</string>
+    <string name="report_exported">Relatório %1$s gerado às %2$s</string>
+    <string name="report_access_restricted">Acesso Restrito</string>
+    <string name="report_access_restricted_desc">Esta área é exclusiva para administradores da Madeireira Campeão da Construção.</string>
+    <string name="report_switch_to_admin">Alternar para Administrador (ADM)</string>
+
+    <!-- Toast -->
+    <string name="toast_admin_activated">Modo Administrador (ADM) ativado</string>
+    <string name="toast_operator_activated">Modo Operador ativado</string>
+    <string name="toast_session_admin">Sessão ADM iniciada</string>
+    <string name="toast_session_operator">Sessão de Operador iniciada</string>
+
+    <!-- OCR Presets -->
+    <string name="ocr_preset_1">NF-e 48.912 - Vigas e Caibros Itaúba</string>
+    <string name="ocr_preset_2">Romaneio 9.304 - Compensado Naval 18mm</string>
+    <string name="ocr_preset_3">Pedido 7.185 - Eucalipto Tratado</string>
+
+    <!-- Errors -->
+    <string name="error_generic">Ocorreu um erro inesperado</string>
+    <string name="error_ocr_failed">Falha no OCR. Tente novamente.</string>
+    <string name="error_network">Sem conexão com a internet</string>
+    <string name="error_camera_permission">Permissão de câmera necessária</string>
+    <string name="error_storage_permission">Permissão de armazenamento necessária</string>
+</resources>
