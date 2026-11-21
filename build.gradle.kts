@@ -5,6 +5,7 @@ buildscript {
         classpath(libs.plugins.kotlin.compose)
         classpath(libs.plugins.ksp)
         classpath(libs.plugins.google.services)
+        classpath(libs.plugins.hilt)
     }
 }
 
