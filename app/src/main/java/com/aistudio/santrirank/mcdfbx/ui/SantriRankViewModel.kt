@@ -108,7 +108,9 @@ class SantriRankViewModel(
         val pesos = _weights.value
         val notasPorColab = notasList.groupBy { it.colaboradorId }
         return colList.map { c ->
-            val colNotas = notasPorColab[c.id] ?: emptyList()
+            val colNotas = (notasPorColab[c.id] ?: emptyList()).filter {
+                it.statusAuditoria == StatusAuditoria.APROVADO.name
+            }
             val pontos = colNotas.sumOf { it.pontuacaoTotal } + c.pontosAjusteAdm
             val volume = colNotas.sumOf { it.volumeM3 }
             RankingEntry(

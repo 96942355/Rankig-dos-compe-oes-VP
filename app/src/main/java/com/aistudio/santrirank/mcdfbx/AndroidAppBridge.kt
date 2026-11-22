@@ -14,11 +14,18 @@ import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import org.json.JSONObject
 import com.aistudio.santrirank.mcdfbx.data.SantriRepository
+import com.aistudio.santrirank.mcdfbx.ai.AiAnalysisSnapshot
+import com.aistudio.santrirank.mcdfbx.ai.AiLearningExample
+import com.aistudio.santrirank.mcdfbx.ai.OcrScanResult
+import com.aistudio.santrirank.mcdfbx.ai.OcrResult
+import com.aistudio.santrirank.mcdfbx.ai.SantriAiOcrService
+import com.aistudio.santrirank.mcdfbx.ai.calculateItemWeightFactor
 import com.aistudio.santrirank.mcdfbx.model.AuthResult
 import com.aistudio.santrirank.mcdfbx.model.AppUser
-import com.aistudio.santrirank.mcdfbx.model.SantriScoreCalculator
 import com.aistudio.santrirank.mcdfbx.model.NotaSantri
 import com.aistudio.santrirank.mcdfbx.model.ObservacaoEquipe
+import com.aistudio.santrirank.mcdfbx.model.SantriScoreCalculator
+import com.aistudio.santrirank.mcdfbx.model.ScoringWeights
 import com.aistudio.santrirank.mcdfbx.model.StatusAuditoria
 import com.aistudio.santrirank.mcdfbx.model.SituacaoColaborador
 import com.aistudio.santrirank.mcdfbx.model.TipoAcaoAuditoria
@@ -28,12 +35,16 @@ import com.aistudio.santrirank.mcdfbx.security.PasswordHasher
 import com.aistudio.santrirank.mcdfbx.security.ReceiptIntegrityValidator
 import com.google.gson.Gson
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -47,6 +58,22 @@ class AndroidAppBridge(
     private val authSession = AuthSession(context)
     private val gson = Gson()
     private val bootstrapScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val aiOcrService = SantriAiOcrService(context)
+    private val pendingScanJobs = ConcurrentHashMap<String, Job>()
+    private val pendingAiScans = ConcurrentHashMap<String, PendingAiScan>()
+
+    private data class PendingAiScan(
+        val employeeId: Long,
+        val photoName: String,
+        val photoSource: String,
+        val observation: String,
+        val noteNumber: String,
+        val photoHash: String,
+        val photoFile: File,
+        val ocrResult: OcrScanResult,
+        val weights: ScoringWeights,
+        val itemWeightFactor: Double
+    )
 
     @JavascriptInterface
     fun bootstrap() {
@@ -66,6 +93,9 @@ class AndroidAppBridge(
 
     fun dispose() {
         bootstrapScope.cancel()
+        pendingScanJobs.clear()
+        pendingAiScans.values.forEach { it.photoFile.delete() }
+        pendingAiScans.clear()
     }
 
     private suspend fun loadBootstrapData(): String {
@@ -384,6 +414,7 @@ class AndroidAppBridge(
                 observacaoQualidade = observation.trim(),
                 origemRegistro = existing?.origemRegistro ?: "CADASTRO_MANUAL",
                 pontuacaoTotal = score,
+                analiseIaJson = "",
                 statusAuditoria = StatusAuditoria.PENDENTE.name,
                 createdAt = existing?.createdAt ?: now,
                 updatedAt = now
@@ -482,6 +513,268 @@ class AndroidAppBridge(
     }
 
     @JavascriptInterface
+    fun analyzeScan(
+        employeeId: String,
+        photoName: String,
+        photoSource: String,
+        observation: String,
+        imageData: String,
+        requestId: String
+    ) {
+        val job = bootstrapScope.launch(start = CoroutineStart.LAZY) {
+            var stagedPhoto: File? = null
+            var pendingToken: String? = null
+            try {
+                if (!authSession.isAuthenticated()) {
+                    sendAiScanResult(requestId, failure("Entre na sua conta antes de analisar a nota."))
+                    return@launch
+                }
+                val employee = employeeId.toLongOrNull()?.let { repository.getColaboradorById(it) }
+                    ?.takeIf { it.ativo }
+                    ?: run {
+                        sendAiScanResult(requestId, failure("Selecione um funcionário ativo."))
+                        return@launch
+                    }
+                if (!canSubmitForEmployee(employee.codigoSantri)) {
+                    sendAiScanResult(requestId, failure("Você só pode enviar notas para o seu próprio usuário."))
+                    return@launch
+                }
+
+                val dataUriHeader = imageData.substringBefore(',')
+                val mimeType = IMAGE_DATA_URI_REGEX.matchEntire(dataUriHeader)
+                    ?.groupValues?.get(1)
+                    ?: run {
+                        sendAiScanResult(requestId, failure("Selecione uma imagem JPEG, PNG ou WebP válida."))
+                        return@launch
+                    }
+                val encodedImage = imageData.substringAfter(',', "")
+                if (encodedImage.length > MAX_BASE64_IMAGE_LENGTH) {
+                    sendAiScanResult(
+                        requestId,
+                        failure("A imagem excede o limite de 15 MB.")
+                    )
+                    return@launch
+                }
+                val imageBytes = Base64.decode(encodedImage, Base64.DEFAULT)
+                if (imageBytes.isEmpty() || imageBytes.size > MAX_SCAN_IMAGE_BYTES) {
+                    sendAiScanResult(
+                        requestId,
+                        failure("A imagem está vazia ou excede o limite de 15 MB.")
+                    )
+                    return@launch
+                }
+
+                val imageHash = ReceiptIntegrityValidator().hashImageBytes(imageBytes)
+                val examples = repository.getAllNotas()
+                    .asSequence()
+                    .filter {
+                        it.statusAuditoria == StatusAuditoria.APROVADO.name &&
+                            it.analiseIaJson.isNotBlank()
+                    }
+                    .sortedByDescending { it.createdAt.time }
+                    .mapNotNull { note ->
+                        try {
+                            gson.fromJson(note.analiseIaJson, AiAnalysisSnapshot::class.java)
+                                ?.items?.take(2)
+                        } catch (error: Exception) {
+                            Log.w(TAG, "Could not read an approved AI analysis example.", error)
+                            null
+                        }
+                    }
+                    .flatten()
+                    .take(MAX_LEARNING_EXAMPLES)
+                    .map { item ->
+                        AiLearningExample(item.description, item.category, item.complexity)
+                    }
+                    .toList()
+
+                val scanResult = when (
+                    val result = aiOcrService.analyzeImage(imageBytes, mimeType, examples)
+                ) {
+                    is OcrResult.Success -> result.result
+                    is OcrResult.Failure -> {
+                        sendAiScanResult(
+                            requestId,
+                            failure(result.exception.message ?: "Não foi possível analisar a nota.")
+                        )
+                        return@launch
+                    }
+                }
+                val noteNumber = scanResult.numeroNota.ifBlank {
+                    "IMG-${System.currentTimeMillis()}"
+                }
+                if (repository.isNotaDuplicata(noteNumber, imageHash)) {
+                    sendAiScanResult(requestId, failure("Esta nota ou foto já foi registrada."))
+                    return@launch
+                }
+
+                val scanToken = UUID.randomUUID().toString()
+                pendingToken = scanToken
+                val extension = when (mimeType) {
+                    "image/png" -> "png"
+                    "image/webp" -> "webp"
+                    else -> "jpg"
+                }
+                stagedPhoto = File(context.cacheDir, "scan_preview_$scanToken.$extension")
+                    .apply { writeBytes(imageBytes) }
+                val weights = repository.getScoringWeights()
+                val itemWeightFactor = calculateItemWeightFactor(scanResult.items, scanResult.qtdItens)
+                val baseScore = calculateScanScore(scanResult, weights, itemWeightFactor = 1.0)
+                val suggestedScore = calculateScanScore(scanResult, weights, itemWeightFactor)
+                pendingAiScans[scanToken] = PendingAiScan(
+                    employeeId = employee.id,
+                    photoName = photoName.take(200),
+                    photoSource = if (photoSource == "camera") "camera" else "anexo",
+                    observation = observation.trim().take(500).ifBlank { photoName.take(200) },
+                    noteNumber = noteNumber,
+                    photoHash = imageHash,
+                    photoFile = stagedPhoto,
+                    ocrResult = scanResult,
+                    weights = weights,
+                    itemWeightFactor = itemWeightFactor
+                )
+                stagedPhoto = null
+                val itemConfidence = scanResult.items.map { it.confidence }.average()
+                sendAiScanResult(
+                    requestId,
+                    gson.toJson(
+                        mapOf(
+                            "success" to true,
+                            "token" to scanToken,
+                            "number" to noteNumber,
+                            "itemCount" to scanResult.qtdItens,
+                            "unitCount" to scanResult.qtdUnidades,
+                            "volumeM3" to scanResult.volumeM3,
+                            "areaM2" to scanResult.areaM2,
+                            "linearMeters" to scanResult.metrosLineares,
+                            "bagCount" to scanResult.qtdSacos,
+                            "basePoints" to baseScore.total,
+                            "suggestedPoints" to suggestedScore.total,
+                            "baseItemPoints" to baseScore.itensPts,
+                            "suggestedItemPoints" to suggestedScore.itensPts,
+                            "itemWeightFactor" to itemWeightFactor,
+                            "confidence" to if (itemConfidence.isFinite()) itemConfidence else 0.0,
+                            "items" to scanResult.items
+                        )
+                    )
+                )
+            } catch (error: CancellationException) {
+                pendingToken?.let { pendingAiScans.remove(it)?.photoFile?.delete() }
+                throw error
+            } catch (error: Exception) {
+                pendingToken?.let { pendingAiScans.remove(it)?.photoFile?.delete() }
+                Log.e(TAG, "Failed to analyze uploaded note.", error)
+                sendAiScanResult(
+                    requestId,
+                    failure("Não foi possível analisar a imagem. Tente novamente ou envie para revisão manual.")
+                )
+            } finally {
+                stagedPhoto?.delete()
+                kotlin.coroutines.coroutineContext[Job]?.let {
+                    pendingScanJobs.remove(requestId, it)
+                }
+            }
+        }
+        pendingScanJobs.put(requestId, job)?.cancel()
+        job.start()
+    }
+
+    @JavascriptInterface
+    fun cancelScanAnalysis(requestIdOrToken: String) {
+        pendingScanJobs.remove(requestIdOrToken)?.cancel()
+        pendingAiScans.remove(requestIdOrToken)?.photoFile?.delete()
+    }
+
+    @JavascriptInterface
+    fun confirmAnalyzedScan(scanToken: String, requestId: String) {
+        val job = bootstrapScope.launch(start = CoroutineStart.LAZY) {
+            try {
+                sendAiScanResult(requestId, persistAnalyzedScan(scanToken))
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                Log.e(TAG, "Failed to save analyzed note.", error)
+                sendAiScanResult(requestId, failure("Não foi possível enviar a nota analisada."))
+            } finally {
+                kotlin.coroutines.coroutineContext[Job]?.let {
+                    pendingScanJobs.remove(requestId, it)
+                }
+            }
+        }
+        pendingScanJobs.put(requestId, job)?.cancel()
+        job.start()
+    }
+
+    private suspend fun persistAnalyzedScan(scanToken: String): String {
+        if (!authSession.isAuthenticated()) {
+            return failure("Entre na sua conta antes de enviar a nota.")
+        }
+        val pending = pendingAiScans[scanToken]
+            ?: return failure("A prévia expirou. Analise a imagem novamente.")
+        val employee = repository.getColaboradorById(pending.employeeId)
+            ?.takeIf { it.ativo }
+            ?: return failure("O funcionário selecionado não está mais ativo.")
+        if (!canSubmitForEmployee(employee.codigoSantri)) {
+            return failure("Você só pode enviar notas para o seu próprio usuário.")
+        }
+        if (repository.isNotaDuplicata(pending.noteNumber, pending.photoHash)) {
+            pendingAiScans.remove(scanToken)?.photoFile?.delete()
+            return failure("Esta nota ou foto já foi registrada.")
+        }
+
+        val photoDirectory = File(context.filesDir, "notas").apply { mkdirs() }
+        val photoFile = File(photoDirectory, "$scanToken.${pending.photoFile.extension}")
+        val note = pending.ocrResult.toNotaSantri(
+            colaboradorId = employee.id,
+            colaboradorNome = employee.nome,
+            fotoUri = photoFile.absolutePath,
+            fotoHashSha256 = pending.photoHash,
+            weights = pending.weights,
+            itemWeightFactor = pending.itemWeightFactor,
+            analysisJson = gson.toJson(
+                AiAnalysisSnapshot(pending.itemWeightFactor, pending.ocrResult.items)
+            )
+        ).copy(
+            userId = employee.userId,
+            numeroNotaSantri = pending.noteNumber,
+            mesReferencia = SimpleDateFormat("MM/yyyy", Locale("pt", "BR")).format(Date()),
+            observacaoQualidade = pending.observation.ifBlank {
+                pending.ocrResult.observacaoQualidade
+            },
+            origemRegistro = if (pending.photoSource == "camera") {
+                "OCR_FOTO"
+            } else {
+                "ANEXO_GALERIA"
+            }
+        )
+        pending.photoFile.copyTo(photoFile, overwrite = true)
+        val noteId = try {
+            repository.insertNota(note)
+        } catch (error: Exception) {
+            photoFile.delete()
+            throw error
+        }
+        pendingAiScans.remove(scanToken)?.photoFile?.delete()
+        return try {
+            repository.insertAuditLog(
+                actor = authSession.currentUsername() ?: "sistema",
+                action = TipoAcaoAuditoria.REVISAO_NOTA,
+                targetId = noteId,
+                previous = "",
+                novo = "status=PENDENTE; pontos=${note.pontuacaoTotal}",
+                reason = "Nota enviada com prévia de pontuação da IA"
+            )
+            success(
+                "Prévia de ${note.pontuacaoTotal.toInt()} pontos confirmada. " +
+                    "Nota enviada para aprovação do ADM."
+            )
+        } catch (error: Exception) {
+            Log.e(TAG, "Note saved but audit log could not be recorded.", error)
+            failure("A nota foi salva, mas não foi possível registrar a auditoria. Avise o ADM e não reenvie.")
+        }
+    }
+
+    @JavascriptInterface
     fun submitScan(employeeId: String, photoName: String, observation: String, imageData: String): String =
         runCatching {
             runBlocking(Dispatchers.IO) {
@@ -490,9 +783,20 @@ class AndroidAppBridge(
                 }
                 val employee = repository.getColaboradorById(employeeId.toLong())
                     ?: return@runBlocking failure("Colaborador não encontrado.")
+                if (!employee.ativo || !canSubmitForEmployee(employee.codigoSantri)) {
+                    return@runBlocking failure("Você só pode enviar notas para o seu próprio usuário.")
+                }
                 val encodedImage = imageData.substringAfter(',', imageData)
+                if (encodedImage.length > MAX_BASE64_IMAGE_LENGTH) {
+                    return@runBlocking failure("A imagem excede o limite de 15 MB.")
+                }
+                val mimeType = IMAGE_DATA_URI_REGEX.matchEntire(imageData.substringBefore(','))
+                    ?.groupValues?.get(1)
+                    ?: return@runBlocking failure("Selecione uma imagem JPEG, PNG ou WebP válida.")
                 val imageBytes = Base64.decode(encodedImage, Base64.DEFAULT)
-                if (imageBytes.isEmpty()) return@runBlocking failure("A imagem selecionada está vazia.")
+                if (imageBytes.isEmpty() || imageBytes.size > MAX_SCAN_IMAGE_BYTES) {
+                    return@runBlocking failure("A imagem está vazia ou excede o limite de 15 MB.")
+                }
 
                 val imageHash = ReceiptIntegrityValidator().hashImageBytes(imageBytes)
                 val noteNumber = "IMG-${System.currentTimeMillis()}"
@@ -500,8 +804,13 @@ class AndroidAppBridge(
                     return@runBlocking failure("Esta foto já foi registrada.")
                 }
 
+                val extension = when (mimeType) {
+                    "image/png" -> "png"
+                    "image/webp" -> "webp"
+                    else -> "jpg"
+                }
                 val photoFile = File(context.filesDir, "notas").apply { mkdirs() }
-                    .resolve("${System.currentTimeMillis()}.jpg")
+                    .resolve("${System.currentTimeMillis()}.$extension")
                 photoFile.writeBytes(imageBytes)
 
                 val now = Date()
@@ -692,11 +1001,41 @@ class AndroidAppBridge(
             put("executionMinutes", tempoExecucaoMin)
             put("errorCount", qtdErros)
             put("observation", observacaoQualidade)
+            if (analiseIaJson.isNotBlank()) put("aiAnalysis", analiseIaJson)
         }
     }
 
     private fun formatTime(date: Date): String =
         SimpleDateFormat("HH:mm", Locale("pt", "BR")).format(date)
+
+    private fun canSubmitForEmployee(employeeCode: String): Boolean =
+        authSession.currentRole() == UsuarioRole.ADMIN ||
+            authSession.currentUsername()?.equals(employeeCode, ignoreCase = true) == true
+
+    private fun calculateScanScore(
+        scan: OcrScanResult,
+        weights: ScoringWeights,
+        itemWeightFactor: Double
+    ) = SantriScoreCalculator.calculate(
+        qtdItens = scan.qtdItens,
+        qtdUnidades = scan.qtdUnidades,
+        volumeM3 = scan.volumeM3,
+        areaM2 = scan.areaM2,
+        metrosLineares = scan.metrosLineares,
+        qtdSacos = scan.qtdSacos,
+        weights = weights,
+        qtdErros = scan.qtdErros,
+        itemWeightFactor = itemWeightFactor
+    )
+
+    private fun sendAiScanResult(requestId: String, resultJson: String) {
+        val script = "if (window.onScanAnalysisResult) " +
+            "window.onScanAnalysisResult(${JSONObject.quote(requestId)}, " +
+            "${JSONObject.quote(resultJson)});"
+        if (!webView.post { webView.evaluateJavascript(script, null) }) {
+            Log.w(TAG, "WebView is no longer available to receive scan analysis.")
+        }
+    }
 
     private fun success(message: String): String =
         gson.toJson(mapOf("success" to true, "message" to message))
@@ -706,5 +1045,9 @@ class AndroidAppBridge(
 
     private companion object {
         const val TAG = "SantriRank"
+        const val MAX_SCAN_IMAGE_BYTES = 15 * 1024 * 1024
+        const val MAX_BASE64_IMAGE_LENGTH = MAX_SCAN_IMAGE_BYTES * 4 / 3 + 4
+        const val MAX_LEARNING_EXAMPLES = 8
+        val IMAGE_DATA_URI_REGEX = Regex("^data:(image/(?:jpeg|png|webp));base64$")
     }
 }

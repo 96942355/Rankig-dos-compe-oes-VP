@@ -124,6 +124,28 @@
       transition: width 400ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
+    @keyframes rankingEnter {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .ranking-enter {
+      animation: rankingEnter 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: calc(var(--ranking-index, 0) * 45ms);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ranking-enter {
+        animation: none;
+      }
+    }
+
     .login-brand-panel {
       background:
         radial-gradient(circle at 85% 12%, rgba(245, 194, 66, 0.18), transparent 34%),
@@ -565,45 +587,6 @@
       }
     ];
 
-    const REPORT_DATASETS = {
-      geral: {
-        label: 'Geral Madeireira',
-        months: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun'],
-        seriesA: [6.2, 5.0, 4.6, 2.3, 9.3, 6.7],
-        seriesB: [0.9, 3.4, 6.7, 11.0, 7.1, 9.3],
-        seriesC: [3.0, 1.7, 0.9, 5.0, 0.9, 5.0],
-        ocrEfficiency: '98,4%',
-        auditedReceipts: 234
-      },
-      patio: {
-        label: 'Pátio & Corte',
-        months: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun'],
-        seriesA: [5.4, 6.1, 5.8, 4.1, 8.8, 7.4],
-        seriesB: [1.8, 4.2, 7.5, 10.4, 8.2, 9.8],
-        seriesC: [2.6, 2.2, 1.5, 4.6, 2.1, 4.8],
-        ocrEfficiency: '97,9%',
-        auditedReceipts: 112
-      },
-      expedicao: {
-        label: 'Expedição',
-        months: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun'],
-        seriesA: [7.0, 5.6, 5.1, 3.5, 9.8, 8.1],
-        seriesB: [1.4, 3.9, 6.1, 11.4, 7.9, 10.2],
-        seriesC: [3.5, 2.5, 1.8, 5.4, 1.9, 5.6],
-        ocrEfficiency: '99,1%',
-        auditedReceipts: 78
-      },
-      balcao: {
-        label: 'Balcão Brasília',
-        months: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun'],
-        seriesA: [4.8, 4.4, 5.2, 3.9, 7.9, 6.9],
-        seriesB: [2.1, 3.8, 5.9, 9.6, 6.8, 8.7],
-        seriesC: [2.2, 1.9, 1.4, 4.1, 1.6, 4.3],
-        ocrEfficiency: '98,0%',
-        auditedReceipts: 44
-      }
-    };
-
     const IS_ANDROID_APP = new URLSearchParams(window.location.search).get('app') === '1';
     let appState = {
       activeScreen: IS_ANDROID_APP ? 'login' : 'ranking',
@@ -624,12 +607,19 @@
       scanPhotoSource: '',
       scanPhotoName: '',
       scanObservation: '',
+      scanAnalysis: null,
+      scanAnalysisLoading: false,
+      scanAnalysisError: '',
+      scanAnalysisRequestId: '',
+      scanConfirmRequestId: '',
       equipeTab: 'equipe',
       reportSector: 'geral',
       reportWindow: '6m',
       noteStatusFilter: 'all',
       visibleSeries: { A: true, B: true, C: true },
       selectedChartPoint: { series: 'B', index: 3 },
+      admReportSearch: '',
+      admReportSort: 'points',
       admFilterEmployeeId: 'all',
       admMetaSemanal: 2200,
       scanEmployeeId: '',
@@ -658,6 +648,11 @@
           scanPhotoSource: '',
           scanPhotoName: '',
           scanObservation: '',
+          scanAnalysis: null,
+          scanAnalysisLoading: false,
+          scanAnalysisError: '',
+          scanAnalysisRequestId: '',
+          scanConfirmRequestId: '',
           employeeForm: saved.employeeForm
             ? { ...saved.employeeForm, password: '' }
             : null
@@ -675,6 +670,11 @@
           scanPhotoSource: '',
           scanPhotoName: '',
           scanObservation: '',
+          scanAnalysis: null,
+          scanAnalysisLoading: false,
+          scanAnalysisError: '',
+          scanAnalysisRequestId: '',
+          scanConfirmRequestId: '',
           employeeForm: appState.employeeForm
             ? { ...appState.employeeForm, password: '' }
             : null
@@ -719,6 +719,12 @@
         }
         if (data.authenticated) {
           appState.userRole = data.role === 'ADMIN' ? 'adm' : 'operador';
+          if (appState.userRole === 'operador') {
+            const ownEmployee = appState.employees.find((employee) =>
+              String(employee.matricula || '').toLowerCase() === String(appState.loginId || '').toLowerCase()
+            );
+            if (ownEmployee) appState.scanEmployeeId = String(ownEmployee.id);
+          }
           if (appState.activeScreen === 'login') {
             appState.activeScreen = appState.userRole === 'adm' ? 'relatorios' : 'ranking';
           }
@@ -729,6 +735,53 @@
       } catch (error) {
         console.error('Não foi possível carregar os dados do aplicativo.', error);
         loginError = 'Não foi possível carregar os dados. Feche e abra o aplicativo novamente.';
+      }
+      renderApp();
+    };
+
+    window.onScanAnalysisResult = function (requestId, resultJson) {
+      let result;
+      try {
+        result = JSON.parse(resultJson);
+      } catch (error) {
+        console.error('Resposta inválida da análise da nota.', error);
+        result = { success: false, message: 'A resposta da análise veio em formato inválido.' };
+      }
+
+      if (requestId === appState.scanConfirmRequestId) {
+        appState.scanConfirmRequestId = '';
+        if (result.success) {
+          clearScanAnalysisPreview();
+          appState.scanPhotoSource = '';
+          appState.scanPhotoName = '';
+          appState.scanObservation = '';
+          selectedPhotoFile = null;
+          applyNativeBootstrap();
+          appState.activeScreen = 'equipe';
+          appState.equipeTab = 'notas';
+          showToast(result.message || 'Nota enviada para auditoria.');
+        } else {
+          showToast(result.message || 'Não foi possível enviar a nota.');
+        }
+        renderApp();
+        return;
+      }
+
+      if (requestId !== appState.scanAnalysisRequestId) {
+        if (result.success && result.token && window.AndroidApp) {
+          window.AndroidApp.cancelScanAnalysis(result.token);
+        }
+        return;
+      }
+
+      appState.scanAnalysisRequestId = '';
+      appState.scanAnalysisLoading = false;
+      if (result.success) {
+        appState.scanAnalysis = result;
+        appState.scanAnalysisError = '';
+      } else {
+        appState.scanAnalysis = null;
+        appState.scanAnalysisError = result.message || 'Não foi possível analisar a nota.';
       }
       renderApp();
     };
@@ -1011,9 +1064,9 @@
             </div>
 
             <div class="grid grid-cols-3 gap-2 items-end">
-              ${top3[1] ? renderPodiumCard(top3[1], 2) : ''}
-              ${top3[0] ? renderPodiumCard(top3[0], 1) : ''}
-              ${top3[2] ? renderPodiumCard(top3[2], 3) : ''}
+              ${top3[1] ? renderPodiumCard(top3[1], 2, 0) : ''}
+              ${top3[0] ? renderPodiumCard(top3[0], 1, 1) : ''}
+              ${top3[2] ? renderPodiumCard(top3[2], 3, 2) : ''}
             </div>
           </div>
 
@@ -1024,14 +1077,14 @@
             </div>
 
             <div class="hairline-card rounded-2xl divide-y divide-campeao-line overflow-hidden">
-              ${rest.map((emp, idx) => renderProfileRow(emp, idx + 4)).join('')}
+              ${rest.map((emp, idx) => renderProfileRow(emp, idx + 4, idx + 3)).join('')}
             </div>
           </div>
         </div>
       `;
     }
 
-    function renderPodiumCard(emp, pos) {
+    function renderPodiumCard(emp, pos, animationIndex) {
       const stats = getEmployeePeriodStats(emp);
       const pts = stats.points;
       const firstName = emp.nome.split(' ')[0];
@@ -1040,7 +1093,8 @@
         return `
           <button
             onclick="openProfileModal('${emp.id}')"
-            class="podio-gold relative rounded-2xl p-2.5 pt-3.5 min-h-[162px] flex flex-col items-center justify-between text-center ring-1 ring-amber-400/50 transition hover:brightness-[0.99] cursor-pointer"
+            style="--ranking-index: ${animationIndex}"
+            class="ranking-enter podio-gold relative rounded-2xl p-2.5 pt-3.5 min-h-[162px] flex flex-col items-center justify-between text-center ring-1 ring-amber-400/50 transition hover:brightness-[0.99] cursor-pointer"
           >
             <div class="w-full flex items-center justify-between">
               <span class="px-1.5 py-0.5 rounded-md bg-amber-500 text-white text-[9px] font-bold tracking-wide">1º LÍDER</span>
@@ -1087,7 +1141,8 @@
       return `
         <button
           onclick="openProfileModal('${emp.id}')"
-          class="${cfg.cardClass} rounded-2xl p-2.5 flex flex-col items-center justify-between text-center transition hover:brightness-[0.99] cursor-pointer"
+          style="--ranking-index: ${animationIndex}"
+          class="ranking-enter ${cfg.cardClass} rounded-2xl p-2.5 flex flex-col items-center justify-between text-center transition hover:brightness-[0.99] cursor-pointer"
         >
           <div class="w-full flex items-center justify-between">
             <span class="text-[10px] font-semibold text-campeao-muted">${cfg.badgeText}</span>
@@ -1107,12 +1162,13 @@
       `;
     }
 
-    function renderProfileRow(emp, pos) {
+    function renderProfileRow(emp, pos, animationIndex) {
       const pts = getEmployeePeriodStats(emp).points;
       return `
         <button
           onclick="openProfileModal('${emp.id}')"
-          class="w-full px-3.5 py-2.5 flex items-center gap-3 text-left hover:bg-campeao-surface/70 transition cursor-pointer"
+          style="--ranking-index: ${animationIndex}"
+          class="ranking-enter w-full px-3.5 py-2.5 flex items-center gap-3 text-left hover:bg-campeao-surface/70 transition cursor-pointer"
         >
           <span class="w-5 text-xs font-semibold text-campeao-subtle tabular-nums">${pos}</span>
 
@@ -1137,8 +1193,111 @@
     // 3. SCANNER — SIMPLES E DIRETO (FOTO / ANEXAR FOTO + OBSERVAÇÃO)
     // =========================================================================
 
+    function clearScanAnalysisPreview() {
+      if (window.AndroidApp) {
+        if (appState.scanAnalysisRequestId) {
+          window.AndroidApp.cancelScanAnalysis(appState.scanAnalysisRequestId);
+        }
+        if (appState.scanAnalysis?.token) {
+          window.AndroidApp.cancelScanAnalysis(appState.scanAnalysis.token);
+        }
+      }
+      appState.scanAnalysis = null;
+      appState.scanAnalysisLoading = false;
+      appState.scanAnalysisError = '';
+      appState.scanAnalysisRequestId = '';
+    }
+
+    function renderScanAnalysisPreview() {
+      const analysis = appState.scanAnalysis;
+      if (!analysis) return '';
+      const adjustment = Math.round((Number(analysis.itemWeightFactor || 1) - 1) * 100);
+      const adjustmentLabel = adjustment > 0 ? `+${adjustment}%` : `${adjustment}%`;
+      const items = Array.isArray(analysis.items) ? analysis.items : [];
+      return `
+        <section class="rounded-2xl border border-campeao-green/25 bg-campeao-greenSoft/50 p-3.5 space-y-3">
+          <div>
+            <p class="text-xs font-bold text-campeao-ink">Prévia calculada pela IA</p>
+            <p class="text-[10px] text-campeao-muted mt-0.5">
+              Nota ${escapeHtml(analysis.number || 'sem número identificado')} · confiança média
+              ${Math.round((Number(analysis.confidence) || 0) * 100)}%
+            </p>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="rounded-xl bg-white border border-campeao-line p-2.5">
+              <p class="text-[10px] text-campeao-muted">Pontuação base</p>
+              <p class="text-lg font-bold text-campeao-ink">${Number(analysis.basePoints || 0).toLocaleString('pt-BR')} pts</p>
+            </div>
+            <div class="rounded-xl bg-white border border-campeao-green/25 p-2.5">
+              <p class="text-[10px] text-campeao-greenDark">Sugestão IA</p>
+              <p class="text-lg font-bold text-campeao-greenDark">${Number(analysis.suggestedPoints || 0).toLocaleString('pt-BR')} pts</p>
+            </div>
+          </div>
+          <p class="text-[10px] text-campeao-muted">
+            Ajuste de ${adjustmentLabel} nos pontos por item/SKU
+            (${Number(analysis.baseItemPoints || 0).toLocaleString('pt-BR')} → ${Number(analysis.suggestedItemPoints || 0).toLocaleString('pt-BR')} pts).
+            Demais critérios seguem a tabela vigente. A nota só entra no ranking após aprovação do ADM.
+          </p>
+          ${items.length ? `
+            <div class="space-y-1.5">
+              <p class="text-[10px] font-semibold text-campeao-ink">Itens reconhecidos</p>
+              ${items.map((item) => `
+                <div class="rounded-xl bg-white/80 px-2.5 py-2">
+                  <div class="flex justify-between gap-2">
+                    <span class="text-[10px] font-semibold text-campeao-ink">${escapeHtml(item.description || 'Item sem descrição')}</span>
+                    <span class="text-[10px] text-campeao-muted shrink-0">${Number(item.quantity || 0).toLocaleString('pt-BR')} ${escapeHtml(item.unit || '')}</span>
+                  </div>
+                  <p class="text-[10px] text-campeao-muted">
+                    ${escapeHtml(item.category || 'Categoria não definida')} · complexidade ${Number(item.complexity || 3)}/5 · confiança ${Math.round((Number(item.confidence) || 0) * 100)}%
+                  </p>
+                  ${item.reason ? `<p class="text-[10px] text-campeao-muted">${escapeHtml(item.reason)}</p>` : ''}
+                </div>
+              `).join('')}
+            </div>
+          ` : '<p class="text-[10px] text-campeao-muted">Nenhum item classificável; foi mantido o peso neutro.</p>'}
+          <button type="button" onclick="confirmScanAnalysis()"
+            class="btn-primary w-full py-2.5 rounded-xl text-xs font-semibold cursor-pointer"
+            ${appState.scanConfirmRequestId ? 'disabled' : ''}>
+            ${appState.scanConfirmRequestId ? 'Enviando para aprovação…' : 'Confirmar prévia e enviar ao ADM'}
+          </button>
+        </section>
+      `;
+    }
+
+    function renderAiAuditSummary(note) {
+      if (!note.aiAnalysis) return '';
+      try {
+        const analysis = JSON.parse(note.aiAnalysis);
+        const items = Array.isArray(analysis.items) ? analysis.items : [];
+        if (!items.length) return '';
+        const factor = Number(analysis.itemWeightFactor) || 1;
+        const adjustment = Math.round((factor - 1) * 100);
+        const label = adjustment > 0 ? `+${adjustment}%` : `${adjustment}%`;
+        return `
+          <div class="rounded-lg bg-campeao-surface/80 p-2">
+            <p class="text-[10px] font-semibold text-campeao-ink">Análise IA · ajuste SKU ${label}</p>
+            <p class="text-[10px] text-campeao-muted">
+              ${items.slice(0, 5).map((item) =>
+                `${escapeHtml(item.description || 'Item')} (${Number(item.complexity || 3)}/5)`
+              ).join(' · ')}
+              ${items.length > 5 ? ` · +${items.length - 5} itens` : ''}
+            </p>
+          </div>
+        `;
+      } catch (error) {
+        console.warn('Não foi possível exibir a análise IA da nota.', error);
+        return '<p class="text-[10px] text-amber-800">Análise da IA indisponível para esta nota.</p>';
+      }
+    }
+
     function renderScannerScreen() {
       const hasPhoto = Boolean(appState.scanPhotoName);
+      const scanLocked = Boolean(appState.scanConfirmRequestId);
+      const scanEmployees = appState.userRole === 'operador'
+        ? appState.employees.filter((employee) =>
+            String(employee.matricula || '').toLowerCase() === String(appState.loginId || '').toLowerCase()
+          )
+        : appState.employees.filter((employee) => employee.ativo !== false);
 
       return `
         <div class="space-y-4">
@@ -1166,6 +1325,7 @@
                   type="button"
                   onclick="clearScanPhoto()"
                   class="px-2.5 py-1 rounded-lg text-[11px] font-medium text-campeao-muted hover:text-campeao-ink bg-white border border-campeao-line cursor-pointer"
+                  ${scanLocked ? 'disabled' : ''}
                 >
                   Trocar
                 </button>
@@ -1186,6 +1346,7 @@
                 type="button"
                 onclick="triggerScanCapture()"
                 class="btn-primary py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
+                ${scanLocked ? 'disabled' : ''}
               >
                 ${ICONS.camera}
                 <span>Tirar Foto</span>
@@ -1195,6 +1356,7 @@
                 type="button"
                 onclick="triggerScanAttach()"
                 class="btn-ghost py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
+                ${scanLocked ? 'disabled' : ''}
               >
                 ${ICONS.paperclip}
                 <span>Anexar Foto</span>
@@ -1205,6 +1367,7 @@
                 accept="image/*"
                 capture="environment"
                 class="hidden"
+                ${scanLocked ? 'disabled' : ''}
                 onchange="handleAttachPhoto(event)"
               />
             </div>
@@ -1216,24 +1379,29 @@
               <label for="scanEmployee" class="block text-xs font-semibold text-campeao-ink mb-1">Colaborador</label>
               <select
                 id="scanEmployee"
-                onchange="appState.scanEmployeeId = this.value; saveAppState()"
+                onchange="clearScanAnalysisPreview(); appState.scanEmployeeId = this.value; saveAppState(); renderApp()"
                 class="w-full px-3.5 py-2.5 rounded-xl border border-campeao-line bg-campeao-surface/50 text-xs text-campeao-ink"
+                ${scanLocked ? 'disabled' : ''}
               >
                 <option value="">Selecione o colaborador</option>
-                ${appState.employees.map((employee) => `
+                ${scanEmployees.map((employee) => `
                   <option value="${escapeHtml(employee.id)}" ${appState.scanEmployeeId === employee.id ? 'selected' : ''}>
                     ${escapeHtml(employee.nome)}
                   </option>
                 `).join('')}
               </select>
+              ${appState.userRole === 'operador' && !scanEmployees.length
+                ? '<p class="mt-1 text-[10px] text-red-700">Não foi possível vincular sua conta a um funcionário ativo. Fale com o ADM.</p>'
+                : ''}
             </div>
             <div>
               <label class="block text-xs font-semibold text-campeao-ink mb-1">Observação</label>
               <textarea
                 rows="3"
                 placeholder="Ex.: Carga conferida no pátio SIA, cliente aguardando..."
-                oninput="appState.scanObservation = this.value"
+                oninput="clearScanAnalysisPreview(); appState.scanObservation = this.value"
                 class="w-full px-3.5 py-2.5 rounded-2xl border border-campeao-line bg-campeao-surface/50 text-xs text-campeao-ink placeholder:text-campeao-subtle focus:outline-none focus:bg-white focus:border-campeao-green transition resize-none"
+                ${scanLocked ? 'disabled' : ''}
               >${escapeHtml(appState.scanObservation)}</textarea>
             </div>
 
@@ -1241,9 +1409,23 @@
               type="button"
               onclick="submitSimpleScan()"
               class="btn-primary w-full py-2.5 rounded-xl text-xs font-semibold cursor-pointer"
+              ${appState.scanAnalysisLoading || appState.scanConfirmRequestId ? 'disabled' : ''}
             >
-              Enviar Nota
+              ${appState.scanAnalysisLoading ? 'Analisando nota com IA…' : IS_ANDROID_APP ? 'Analisar e calcular prévia' : 'Enviar Nota'}
             </button>
+            ${appState.scanAnalysisLoading ? `
+              <p class="text-[10px] text-campeao-muted text-center">A IA está lendo os itens. Isso pode levar alguns segundos.</p>
+            ` : ''}
+            ${appState.scanAnalysisError ? `
+              <div class="rounded-xl border border-amber-200 bg-amber-50 p-3 space-y-2">
+                <p class="text-[10px] text-amber-900">${escapeHtml(appState.scanAnalysisError)}</p>
+                <button type="button" onclick="submitManualScan()"
+                  class="btn-ghost w-full py-2 rounded-lg text-[10px] font-semibold cursor-pointer">
+                  Enviar sem análise da IA (0 pontos, revisão do ADM)
+                </button>
+              </div>
+            ` : ''}
+            ${renderScanAnalysisPreview()}
           </div>
         </div>
       `;
@@ -1264,6 +1446,7 @@
     function handleAttachPhoto(event) {
       const file = event.target?.files?.[0];
       if (!file) return;
+      clearScanAnalysisPreview();
       selectedPhotoFile = file;
       appState.scanPhotoSource = pendingPhotoSource;
       appState.scanPhotoName = file.name;
@@ -1272,6 +1455,7 @@
     }
 
     function clearScanPhoto() {
+      clearScanAnalysisPreview();
       selectedPhotoFile = null;
       appState.scanPhotoSource = '';
       appState.scanPhotoName = '';
@@ -1293,36 +1477,37 @@
           showToast('Selecione ou tire a foto novamente.');
           return;
         }
+        clearScanAnalysisPreview();
+        const requestId = `analysis-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        appState.scanAnalysisLoading = true;
+        appState.scanAnalysisRequestId = requestId;
+        renderApp();
         const reader = new FileReader();
         reader.onload = () => {
           try {
-            const result = JSON.parse(
-              window.AndroidApp.submitScan(
-                appState.scanEmployeeId,
-                appState.scanPhotoName,
-                appState.scanObservation,
-                String(reader.result || '')
-              )
+            if (appState.scanAnalysisRequestId !== requestId) return;
+            window.AndroidApp.analyzeScan(
+              appState.scanEmployeeId,
+              appState.scanPhotoName,
+              appState.scanPhotoSource,
+              appState.scanObservation,
+              String(reader.result || ''),
+              requestId
             );
-            if (!result.success) {
-              showToast(result.message || 'Não foi possível registrar a nota.');
-              return;
-            }
-            appState.scanPhotoSource = '';
-            appState.scanPhotoName = '';
-            appState.scanObservation = '';
-            selectedPhotoFile = null;
-            applyNativeBootstrap();
-            appState.activeScreen = 'equipe';
-            appState.equipeTab = 'notas';
-            renderApp();
-            showToast(result.message);
           } catch (error) {
-            console.error('Falha ao enviar a nota.', error);
-            showToast('Não foi possível enviar a nota. Tente novamente.');
+            console.error('Falha ao analisar a nota.', error);
+            appState.scanAnalysisLoading = false;
+            appState.scanAnalysisRequestId = '';
+            appState.scanAnalysisError = 'Não foi possível iniciar a análise. Tente novamente.';
+            renderApp();
           }
         };
-        reader.onerror = () => showToast('Não foi possível ler a foto selecionada.');
+        reader.onerror = () => {
+          appState.scanAnalysisLoading = false;
+          appState.scanAnalysisRequestId = '';
+          appState.scanAnalysisError = 'Não foi possível ler a foto selecionada.';
+          renderApp();
+        };
         reader.readAsDataURL(selectedPhotoFile);
         return;
       }
@@ -1347,6 +1532,65 @@
       appState.activeScreen = 'ranking';
       renderApp();
       showToast(`Nota enviada (+${earnedPts} pts computados).`);
+    }
+
+    function confirmScanAnalysis() {
+      if (!appState.scanAnalysis?.token || !window.AndroidApp) {
+        showToast('A prévia expirou. Analise a imagem novamente.');
+        return;
+      }
+      if (appState.scanConfirmRequestId) return;
+      const requestId = `confirm-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      appState.scanConfirmRequestId = requestId;
+      renderApp();
+      try {
+        window.AndroidApp.confirmAnalyzedScan(appState.scanAnalysis.token, requestId);
+      } catch (error) {
+        console.error('Falha ao confirmar a nota analisada.', error);
+        appState.scanConfirmRequestId = '';
+        showToast('Não foi possível enviar a nota. Tente novamente.');
+        renderApp();
+      }
+    }
+
+    function submitManualScan() {
+      if (!IS_ANDROID_APP || !window.AndroidApp || !selectedPhotoFile || !appState.scanEmployeeId) {
+        showToast('Selecione um colaborador e uma imagem válida.');
+        return;
+      }
+      if (appState.scanAnalysisLoading || appState.scanConfirmRequestId) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const result = JSON.parse(
+            window.AndroidApp.submitScan(
+              appState.scanEmployeeId,
+              appState.scanPhotoName,
+              appState.scanObservation,
+              String(reader.result || '')
+            )
+          );
+          if (!result.success) {
+            showToast(result.message || 'Não foi possível registrar a nota.');
+            return;
+          }
+          clearScanAnalysisPreview();
+          appState.scanPhotoSource = '';
+          appState.scanPhotoName = '';
+          appState.scanObservation = '';
+          selectedPhotoFile = null;
+          applyNativeBootstrap();
+          appState.activeScreen = 'equipe';
+          appState.equipeTab = 'notas';
+          renderApp();
+          showToast(result.message);
+        } catch (error) {
+          console.error('Falha ao enviar a nota sem IA.', error);
+          showToast('Não foi possível enviar a nota. Tente novamente.');
+        }
+      };
+      reader.onerror = () => showToast('Não foi possível ler a foto selecionada.');
+      reader.readAsDataURL(selectedPhotoFile);
     }
 
     function selectOcrPreset(i) {
@@ -1986,44 +2230,103 @@
       return { employees, notes, start, monthCount };
     }
 
-    function renderMonthlyPerformanceChart(notes, monthCount) {
-      const months = [];
+    function getMonthlyReportRows(notes, monthCount) {
       const start = new Date();
       start.setDate(1);
       start.setHours(0, 0, 0, 0);
       start.setMonth(start.getMonth() - monthCount + 1);
+      const months = [];
       for (let index = 0; index < monthCount; index += 1) {
         const date = new Date(start);
         date.setMonth(start.getMonth() + index);
         months.push({
           date,
           label: date.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', ''),
-          points: 0,
-          count: 0
+          fullLabel: date.toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' }).replace('.', ''),
+          approvedPoints: 0,
+          approvedNotes: 0,
+          approvedVolume: 0,
+          pendingNotes: 0
         });
       }
-      notes.filter((note) => note.status === 'APROVADO').forEach((note) => {
+      notes.forEach((note) => {
         const date = new Date(Number(note.createdAt));
         const month = months.find((entry) =>
           entry.date.getMonth() === date.getMonth() &&
           entry.date.getFullYear() === date.getFullYear()
         );
-        if (month) {
-          month.points += Number(note.points) || 0;
-          month.count += 1;
+        if (!month) return;
+        if (note.status === 'APROVADO') {
+          month.approvedPoints += Number(note.points) || 0;
+          month.approvedNotes += 1;
+          month.approvedVolume += Number(note.volumeM3) || 0;
+        } else if (note.status === 'PENDENTE' || note.status === 'REVISAR') {
+          month.pendingNotes += 1;
         }
       });
-      const max = Math.max(1, ...months.map((month) => month.points));
+      return months;
+    }
+
+    function renderMonthlyPerformanceChart(rows) {
+      const months = rows.map((row) => row.label);
+      const scaleSeries = (key) => {
+        const values = rows.map((row) => row[key]);
+        const max = Math.max(0, ...values);
+        return values.map((value) => max ? (value / max) * 12 : 0);
+      };
+      const seriesA = scaleSeries('approvedPoints');
+      const seriesB = scaleSeries('approvedNotes');
+      const seriesC = scaleSeries('approvedVolume');
+      const selectedIndex = Math.max(0, Math.min(appState.selectedChartPoint.index, rows.length - 1));
+      const selectedRow = rows[selectedIndex];
+      const formatted = (value, digits = 0) => Number(value || 0).toLocaleString('pt-BR', {
+        maximumFractionDigits: digits
+      });
+
       return `
-        <div class="grid gap-2 items-end h-36 pt-4" style="grid-template-columns:repeat(${monthCount},minmax(0,1fr))">
-          ${months.map((month) => `
-            <div class="h-full flex flex-col items-center justify-end gap-1.5">
-              <span class="text-[9px] font-semibold text-campeao-muted">${month.points.toLocaleString('pt-BR')}</span>
-              <div class="w-full max-w-8 rounded-t-lg bg-campeao-greenDark/90" style="height:${Math.max(3, month.points / max * 78)}%"></div>
-              <span class="text-[9px] text-campeao-muted">${month.label}</span>
-            </div>
-          `).join('')}
-        </div>
+        <section class="hairline-card rounded-2xl p-3.5 space-y-3">
+          <div>
+            <h2 class="text-xs font-bold text-campeao-ink">Comparativo mensal de desempenho</h2>
+            <p class="text-[10px] text-campeao-muted mt-0.5">Séries reais do período. Escala relativa: o maior valor de cada indicador equivale a 12.</p>
+          </div>
+          <div class="grid grid-cols-1 gap-1.5">
+            ${renderLegendToggle('A', 'Pontos aprovados', 'solid-blue')}
+            ${renderLegendToggle('B', 'Notas aprovadas', 'hollow-red')}
+            ${renderLegendToggle('C', 'Volume aprovado', 'solid-yellow')}
+          </div>
+          <div>
+            ${renderReferenceLineChartSvg(months, seriesA, seriesB, seriesC)}
+          </div>
+          <p class="text-[10px] text-center text-campeao-muted">
+            ${escapeHtml(selectedRow.fullLabel)} · ${formatted(selectedRow.approvedPoints)} pts · ${formatted(selectedRow.approvedNotes)} notas · ${formatted(selectedRow.approvedVolume, 2)} m³
+          </p>
+          <div class="overflow-x-auto">
+            <table class="w-full text-[10px]" style="min-width:560px">
+              <thead class="text-campeao-muted">
+                <tr>
+                  <th scope="col" class="px-2 py-2 text-left font-semibold">Mês</th>
+                  <th scope="col" class="px-2 py-2 font-semibold" style="text-align:right">Pontos aprovados</th>
+                  <th scope="col" class="px-2 py-2 font-semibold" style="text-align:right">Notas aprovadas</th>
+                  <th scope="col" class="px-2 py-2 font-semibold" style="text-align:right">Volume (m³)</th>
+                  <th scope="col" class="px-2 py-2 font-semibold" style="text-align:right">Pendentes</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-campeao-line">
+                ${rows.map((row, index) => `
+                  <tr class="${index === selectedIndex ? 'bg-campeao-greenSoft/70' : 'bg-white'}">
+                    <th scope="row" class="px-2 py-2 text-left font-semibold text-campeao-ink">
+                      <button type="button" onclick="selectChartPoint('B', ${index})" class="text-campeao-ink">${escapeHtml(row.fullLabel)}</button>
+                    </th>
+                    <td class="px-2 py-2 tabular-nums" style="text-align:right">${formatted(row.approvedPoints)}</td>
+                    <td class="px-2 py-2 tabular-nums" style="text-align:right">${formatted(row.approvedNotes)}</td>
+                    <td class="px-2 py-2 tabular-nums" style="text-align:right">${formatted(row.approvedVolume, 2)}</td>
+                    <td class="px-2 py-2 tabular-nums" style="text-align:right">${formatted(row.pendingNotes)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </section>
       `;
     }
 
@@ -2058,6 +2361,25 @@
         (b.approvedPoints + (Number(b.pontosAjusteAdm) || 0)) -
         (a.approvedPoints + (Number(a.pontosAjusteAdm) || 0))
       );
+      const reportRows = getMonthlyReportRows(notes, monthCount);
+      const filteredEmployees = perEmployee
+        .filter((employee) => {
+          const query = appState.admReportSearch.trim().toLocaleLowerCase('pt-BR');
+          return !query || [
+            employee.nome,
+            employee.matricula,
+            employee.setor
+          ].some((value) => String(value || '').toLocaleLowerCase('pt-BR').includes(query));
+        })
+        .sort((a, b) => {
+          if (appState.admReportSort === 'name') {
+            return String(a.nome).localeCompare(String(b.nome), 'pt-BR');
+          }
+          if (appState.admReportSort === 'notes') return b.approvedNotes - a.approvedNotes;
+          if (appState.admReportSort === 'volume') return b.approvedVolume - a.approvedVolume;
+          return (b.approvedPoints + (Number(b.pontosAjusteAdm) || 0)) -
+            (a.approvedPoints + (Number(a.pontosAjusteAdm) || 0));
+        });
       const pendingNotes = notes.filter((note) =>
         note.status === 'PENDENTE' || note.status === 'REVISAR'
       );
@@ -2123,31 +2445,84 @@
             </div>
           </section>
 
-          <section class="hairline-card rounded-2xl p-3.5">
-            <h2 class="text-xs font-bold text-campeao-ink">Pontos aprovados por mês</h2>
-            <p class="text-[10px] text-campeao-muted mt-0.5">Somente notas aprovadas no período selecionado.</p>
-            ${renderMonthlyPerformanceChart(notes, monthCount)}
-          </section>
+          ${renderMonthlyPerformanceChart(reportRows)}
 
           <section class="hairline-card rounded-2xl overflow-hidden">
-            <div class="px-3.5 py-3 bg-campeao-surface/60">
-              <h2 class="text-xs font-bold text-campeao-ink">Desempenho por funcionário</h2>
-              <p class="text-[10px] text-campeao-muted mt-0.5">Inclui pontos de ajuste concedidos pela administração.</p>
-            </div>
-            ${perEmployee.length ? perEmployee.map((employee, index) => `
-              <div class="px-3.5 py-3 border-t border-campeao-line flex items-center gap-3">
-                <span class="w-7 text-xs font-bold text-campeao-muted">${index + 1}º</span>
-                <div class="min-w-0 flex-1">
-                  <p class="text-xs font-semibold text-campeao-ink truncate">${escapeHtml(employee.nome)}</p>
-                  <p class="text-[10px] text-campeao-muted">${employee.approvedNotes} notas · ${employee.approvedVolume.toLocaleString('pt-BR', { maximumFractionDigits: 2 })} m³</p>
-                  ${Number(employee.pontosAjusteAdm) > 0 ? `<p class="text-[10px] text-campeao-muted">Ajustes ADM: +${Number(employee.pontosAjusteAdm).toLocaleString('pt-BR')} pts</p>` : ''}
-                </div>
-                <div class="flex flex-col items-end gap-1">
-                  <span class="text-xs font-bold text-campeao-greenDark">${(employee.approvedPoints + (Number(employee.pontosAjusteAdm) || 0)).toLocaleString('pt-BR')} pts</span>
-                  <button onclick="adjustAdmBonus('${employee.id}', 50)" class="btn-ghost px-2 py-1 rounded-lg text-[10px] font-semibold whitespace-nowrap">+50 pts</button>
-                </div>
+            <div class="px-3.5 py-3 bg-campeao-surface/60 space-y-3">
+              <div>
+                <h2 class="text-xs font-bold text-campeao-ink">Desempenho por funcionário</h2>
+                <p class="text-[10px] text-campeao-muted mt-0.5">Busca e ordenação dos resultados do período selecionado.</p>
               </div>
-            `).join('') : '<p class="p-4 text-xs text-campeao-muted">Nenhum funcionário cadastrado.</p>'}
+              <div class="grid grid-cols-1 gap-2">
+                <input
+                  id="admReportSearch"
+                  type="search"
+                  value="${escapeHtml(appState.admReportSearch)}"
+                  oninput="updateAdmReportSearch(this.value)"
+                  placeholder="Buscar por nome, matrícula ou setor"
+                  aria-label="Buscar funcionário no relatório"
+                  class="min-w-0 px-3 py-2 rounded-xl border border-campeao-line bg-white text-xs"
+                />
+                <select
+                  onchange="appState.admReportSort = this.value; renderApp();"
+                  aria-label="Ordenar funcionários"
+                  class="min-w-0 px-3 py-2 rounded-xl border border-campeao-line bg-white text-xs text-campeao-ink"
+                >
+                  <option value="points" ${appState.admReportSort === 'points' ? 'selected' : ''}>Ordenar: pontos</option>
+                  <option value="notes" ${appState.admReportSort === 'notes' ? 'selected' : ''}>Ordenar: notas</option>
+                  <option value="volume" ${appState.admReportSort === 'volume' ? 'selected' : ''}>Ordenar: volume</option>
+                  <option value="name" ${appState.admReportSort === 'name' ? 'selected' : ''}>Ordenar: nome</option>
+                </select>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-[10px]" style="min-width:680px">
+                <thead class="text-campeao-muted bg-white">
+                  <tr>
+                    <th scope="col" class="px-3.5 py-2 font-semibold">Funcionário</th>
+                    <th scope="col" class="px-3 py-2 font-semibold">Setor</th>
+                    <th scope="col" class="px-3 py-2 font-semibold" style="text-align:right">Notas</th>
+                    <th scope="col" class="px-3 py-2 font-semibold" style="text-align:right">Volume</th>
+                    <th scope="col" class="px-3 py-2 font-semibold" style="text-align:right">Ajuste ADM</th>
+                    <th scope="col" class="px-3 py-2 font-semibold" style="text-align:right">Total</th>
+                    <th scope="col" class="px-3.5 py-2 font-semibold" style="text-align:right">Ação</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-campeao-line">
+                  ${filteredEmployees.length ? filteredEmployees.map((employee, index) => {
+                    const adjustment = Number(employee.pontosAjusteAdm) || 0;
+                    return `
+                      <tr class="bg-white">
+                        <td class="px-3.5 py-2.5">
+                          <div class="flex items-center gap-2">
+                            <span class="w-5 text-campeao-muted">${index + 1}º</span>
+                            <span class="font-semibold text-campeao-ink">${escapeHtml(employee.nome)}</span>
+                          </div>
+                          <p class="text-campeao-muted" style="padding-left:1.75rem">${escapeHtml(employee.matricula || 'Sem matrícula')}</p>
+                        </td>
+                        <td class="px-3 py-2.5 text-campeao-muted">${escapeHtml(employee.setor || '—')}</td>
+                        <td class="px-3 py-2.5 tabular-nums" style="text-align:right">${employee.approvedNotes}</td>
+                        <td class="px-3 py-2.5 tabular-nums" style="text-align:right">${employee.approvedVolume.toLocaleString('pt-BR', { maximumFractionDigits: 2 })} m³</td>
+                        <td class="px-3 py-2.5 tabular-nums" style="text-align:right">${adjustment > 0 ? '+' : ''}${adjustment.toLocaleString('pt-BR')}</td>
+                        <td class="px-3 py-2.5 font-bold text-campeao-greenDark tabular-nums" style="text-align:right">${(employee.approvedPoints + adjustment).toLocaleString('pt-BR')} pts</td>
+                        <td class="px-3.5 py-2.5" style="text-align:right">
+                          <button
+                            type="button"
+                            onclick="adjustAdmBonus('${employee.id}', 50)"
+                            aria-label="Conceder 50 pontos para ${escapeHtml(employee.nome)}"
+                            class="btn-ghost px-2 py-1 rounded-lg text-[10px] font-semibold whitespace-nowrap"
+                          >+50 pts</button>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('') : `
+                    <tr><td colspan="7" class="p-4 text-center text-campeao-muted">
+                      ${perEmployee.length ? 'Nenhum funcionário corresponde à busca.' : 'Nenhum funcionário cadastrado.'}
+                    </td></tr>
+                  `}
+                </tbody>
+              </table>
+            </div>
           </section>
 
           <section class="space-y-2">
@@ -2165,6 +2540,7 @@
                   <span class="text-[10px] font-semibold ${note.status === 'REVISAR' ? 'text-amber-700' : 'text-campeao-muted'}">${note.status === 'REVISAR' ? 'Em revisão' : 'Pendente'}</span>
                 </div>
                 <p class="text-[10px] text-campeao-muted">${Number(note.points || 0).toLocaleString('pt-BR')} pts calculados · ${Number(note.volumeM3 || 0).toLocaleString('pt-BR')} m³</p>
+                ${renderAiAuditSummary(note)}
                 <div class="flex gap-2">
                   <button onclick="setNoteStatus('${note.noteId}', 'Aprovado')" class="btn-primary px-3 py-1.5 rounded-lg text-[10px] font-semibold">Aprovar</button>
                   <button onclick="setNoteStatus('${note.noteId}', 'Revisar')" class="btn-ghost px-3 py-1.5 rounded-lg text-[10px] font-semibold">Manter em revisão</button>
@@ -2232,15 +2608,6 @@
       `;
     }
 
-    function getSelectedPointSummary(months, sA, sB, sC) {
-      const idx = Math.min(appState.selectedChartPoint.index, months.length - 1);
-      const ser = appState.selectedChartPoint.series;
-      const month = months[idx] || months[0];
-      if (ser === 'A') return { badge: `${month} • Vol: ${sA[idx].toFixed(1)}k` };
-      if (ser === 'C') return { badge: `${month} • Ent: ${sC[idx].toFixed(1)}k` };
-      return { badge: `${month} • Meta: ${sB[idx].toFixed(1)}k` };
-    }
-
     function renderReferenceLineChartSvg(months, sA, sB, sC) {
       const W = 316;
       const H = 198;
@@ -2268,7 +2635,7 @@
         arr.map((v, i) => `${xFor(i).toFixed(1)},${yFor(v).toFixed(1)}`).join(' ');
 
       return `
-        <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto select-none">
+        <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfico de linhas com comparação mensal de pontos, notas e volume aprovados" class="w-full h-auto select-none">
           <defs>
             <marker id="axisArrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
               <path d="M0,0 L6,3 L0,6 Z" fill="#1F2937" />
@@ -2370,8 +2737,19 @@
       renderApp();
     }
 
+    function updateAdmReportSearch(value) {
+      const input = document.getElementById('admReportSearch');
+      const cursor = input?.selectionStart ?? value.length;
+      appState.admReportSearch = value;
+      renderApp();
+      const refreshedInput = document.getElementById('admReportSearch');
+      refreshedInput?.focus();
+      refreshedInput?.setSelectionRange(cursor, cursor);
+    }
+
     function setReportWindow(win) {
       appState.reportWindow = win === '3m' ? '3m' : '6m';
+      appState.selectedChartPoint.index = 0;
       renderApp();
     }
 
@@ -2410,9 +2788,12 @@
             employeeNotes.reduce((total, note) => total + (Number(note.volumeM3) || 0), 0)
           ];
         }).sort((a, b) => b[6] - a[6]);
+        const monthlySummary = getMonthlyReportRows(notes, appState.reportWindow === '3m' ? 3 : 6);
         const rows = [
           ['Relatório gerencial SantriRank'],
           ['Período inicial', start.toLocaleDateString('pt-BR')],
+          ['Período final', new Date().toLocaleDateString('pt-BR')],
+          ['Janela', appState.reportWindow === '3m' ? 'Últimos 3 meses' : 'Últimos 6 meses'],
           ['Setor', appState.reportSector === 'geral' ? 'Todos os setores' : appState.reportSector],
           ['Gerado em', new Date().toLocaleString('pt-BR')],
           [],
@@ -2422,6 +2803,16 @@
           ['Notas pendentes / em revisão', pending.length],
           ['Pontos aprovados', approvedPoints],
           ['Volume aprovado (m³)', approvedVolume],
+          [],
+          ['Desempenho mensal'],
+          ['Mês', 'Pontos aprovados', 'Notas aprovadas', 'Volume aprovado (m³)', 'Pendentes'],
+          ...monthlySummary.map((month) => [
+            month.fullLabel,
+            month.approvedPoints,
+            month.approvedNotes,
+            month.approvedVolume,
+            month.pendingNotes
+          ]),
           [],
           ['Desempenho por funcionário'],
           ['Matrícula', 'Funcionário', 'Setor', 'Notas aprovadas', 'Pontos aprovados', 'Ajustes ADM', 'Total no ranking', 'Volume aprovado (m³)'],

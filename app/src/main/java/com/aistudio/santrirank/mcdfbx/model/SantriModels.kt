@@ -99,6 +99,7 @@ data class NotaSantri(
     @ColumnInfo(name = "origem_registro") val origemRegistro: String = OrigemRegistro.OCR_FOTO.name,
     @ColumnInfo(name = "pontuacao_total") val pontuacaoTotal: Double = 0.0,
     @ColumnInfo(name = "texto_ocr_bruto") val textoOcrBruto: String = "",
+    @ColumnInfo(name = "analise_ia_json", defaultValue = "''") val analiseIaJson: String = "",
     @ColumnInfo(name = "foto_uri") val fotoUri: String = "",
     @ColumnInfo(name = "foto_hash_sha256") val fotoHashSha256: String = "",
     @ColumnInfo(name = "status_auditoria") val statusAuditoria: String = StatusAuditoria.PENDENTE.name,
@@ -260,12 +261,14 @@ object SantriScoreCalculator {
         metrosLineares: Double,
         qtdSacos: Double,
         weights: ScoringWeights,
-        qtdErros: Int = 0
+        qtdErros: Int = 0,
+        itemWeightFactor: Double = 1.0
     ): ScoreBreakdown {
         // Pontuação base fixa por nota registrada
         val base = weights.ptsNota
         // Pontos por item/SKU
-        val itensPts = qtdItens * weights.ptsItemSku
+        val safeItemWeightFactor = itemWeightFactor.takeIf { it.isFinite() }?.coerceIn(0.8, 1.2) ?: 1.0
+        val itensPts = qtdItens * weights.ptsItemSku * safeItemWeightFactor
         // Pontos por unidade
         val unidadesPts = qtdUnidades * weights.ptsUnidade
         // Pontos por volume (m³)
