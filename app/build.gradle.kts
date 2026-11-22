@@ -69,6 +69,13 @@ android {
     }
 }
 
+android.applicationVariants.all {
+    outputs.all {
+        val apkOutput = this as com.android.build.gradle.internal.api.BaseVariantOutputImpl
+        apkOutput.outputFileName = "RANKINFILNA.apk"
+    }
+}
+
 repositories {
     google()
     mavenCentral()

@@ -5,6 +5,7 @@ Aplicativo Android de gestão local de notas e pontuação da Madeireira Campeã
 ## Estado atual
 
 - O app Android é uma `Activity` com uma interface HTML/CSS/JavaScript local em `app/src/main/assets/index.html`, exibida por `WebView`.
+- Para conferir no navegador a tela inicial Android usada pelo APK, abra `app/src/main/assets/index.html?app=1`; o preview não tem acesso ao banco Room nem à ponte nativa.
 - `AndroidAppBridge.kt` conecta a interface às operações Kotlin e ao banco Room.
 - Notas, colaboradores, pontuação e auditoria ficam no aparelho. Não há sincronização de ranking entre aparelhos nem reivindicação de ordem via Firestore.
 - O scanner envia imagens à integração Firebase AI para análise; isso requer configuração Firebase válida, conectividade e revisão humana dos dados reconhecidos.
@@ -24,7 +25,7 @@ No Windows, abra o projeto no Android Studio, aguarde a sincronização do Gradl
 .\gradlew.bat assembleDebug
 ```
 
-O APK de depuração é gerado em `app/build/outputs/apk/debug/app-debug.apk`. Ele serve para testes, não para publicação.
+O APK de depuração é gerado como `app/build/outputs/apk/debug/RANKINFILNA.apk`; o APK de release, como `app/build/outputs/apk/release/RANKINFILNA.apk`. A versão debug serve para testes, não para publicação.
 
 ## Arquitetura
 

@@ -633,12 +633,14 @@
     };
     let selectedPhotoFile = null;
     let loginError = '';
-    let nativeBootstrapReady = !IS_ANDROID_APP;
+    let nativeBootstrapReady = !IS_ANDROID_APP || !window.AndroidApp;
 
     document.body.classList.toggle('android-app', IS_ANDROID_APP);
 
     try {
-      const savedState = window.localStorage.getItem('santriRankPrototypeState');
+      const savedState = IS_ANDROID_APP
+        ? null
+        : window.localStorage.getItem('santriRankPrototypeState');
       if (savedState) {
         const saved = JSON.parse(savedState);
         appState = {
@@ -663,6 +665,7 @@
     }
 
     function saveAppState() {
+      if (IS_ANDROID_APP) return;
       try {
         const saved = {
           ...appState,
