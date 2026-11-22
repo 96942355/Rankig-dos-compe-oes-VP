@@ -3,6 +3,7 @@ package com.aistudio.santrirank.mcdfbx.security
 import android.content.Context
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
+import com.aistudio.santrirank.mcdfbx.model.AppUser
 import com.aistudio.santrirank.mcdfbx.model.UsuarioRole
 import java.security.SecureRandom
 import javax.crypto.SecretKeyFactory
@@ -75,21 +76,21 @@ object PasswordHasher {
  */
 class AuthSession(private val context: Context) {
 
-    private const val PREFS_NAME = "santri_secure_session"
-    private const val KEY_SESSION_TOKEN = "session_token"
-    private const val KEY_USERNAME = "session_username"
-    private const val KEY_ROLE = "session_role"
-    private const val KEY_LAST_ACTIVITY = "session_last_activity"
-    private const val INACTIVITY_TIMEOUT_MS = 15L * 60 * 1000 // 15 minutos
+    private val prefsName = "santri_secure_session"
+    private val keySessionToken = "session_token"
+    private val keyUsername = "session_username"
+    private val keyRole = "session_role"
+    private val keyLastActivity = "session_last_activity"
+    private val inactivityTimeoutMs = 15L * 60 * 1000
 
-    private val preferences: EncryptedSharedPreferences by lazy {
+    private val preferences: android.content.SharedPreferences by lazy {
         val masterKey = MasterKey.Builder(context)
             .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
             .build()
         EncryptedSharedPreferences.create(
-            PREFS_NAME,
-            masterKey,
             context,
+            prefsName,
+            masterKey,
             EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
             EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
         )
@@ -98,32 +99,32 @@ class AuthSession(private val context: Context) {
     /** Cria uma sessão autenticada. */
     fun start(username: String, role: UsuarioRole, token: String) {
         val editor = preferences.edit()
-        editor.putString(KEY_SESSION_TOKEN, token)
-        editor.putString(KEY_USERNAME, username)
-        editor.putString(KEY_ROLE, role.name)
-        editor.putLong(KEY_LAST_ACTIVITY, System.currentTimeMillis())
+        editor.putString(keySessionToken, token)
+        editor.putString(keyUsername, username)
+        editor.putString(keyRole, role.name)
+        editor.putLong(keyLastActivity, System.currentTimeMillis())
         editor.apply()
     }
 
     /** Retorna o username se a sessão estiver válida (não expirada). */
     fun currentUsername(): String? {
         if (isExpired()) return null
-        return preferences.getString(KEY_USERNAME, null)
+        return preferences.getString(keyUsername, null)
     }
 
     /** Retorna o role se a sessão estiver válida. */
     fun currentRole(): UsuarioRole? {
         if (isExpired()) return null
-        val roleName = preferences.getString(KEY_ROLE, null)
+        val roleName = preferences.getString(keyRole, null)
         return if (roleName != null) UsuarioRole.valueOf(roleName) else null
     }
 
     /** Retorna o token de sessão. */
-    fun token(): String? = preferences.getString(KEY_SESSION_TOKEN, null)
+    fun token(): String? = preferences.getString(keySessionToken, null)
 
     /** Atualiza o timestamp da última atividade (chamado a cada interação). */
     fun touch() {
-        preferences.edit().putLong(KEY_LAST_ACTIVITY, System.currentTimeMillis()).apply()
+        preferences.edit().putLong(keyLastActivity, System.currentTimeMillis()).apply()
     }
 
     /** Encerra a sessão (logout). */
@@ -133,10 +134,10 @@ class AuthSession(private val context: Context) {
 
     /** Verifica se a sessão expirou por inatividade (> 15 min). */
     private fun isExpired(): Boolean {
-        val token = preferences.getString(KEY_SESSION_TOKEN, null) ?: return true
-        val lastActivity = preferences.getLong(KEY_LAST_ACTIVITY, 0)
-        if (lastActivity == 0) return true
-        return (System.currentTimeMillis() - lastActivity) > INACTIVITY_TIMEOUT_MS
+        val token = preferences.getString(keySessionToken, null) ?: return true
+        val lastActivity = preferences.getLong(keyLastActivity, 0)
+        if (lastActivity == 0L) return true
+        return (System.currentTimeMillis() - lastActivity) > inactivityTimeoutMs
     }
 
     /** Retorna true se houver sessão ativa e não expirada. */
@@ -150,8 +151,10 @@ class AuthSession(private val context: Context) {
  */
 class LoginGuard {
 
-    private const val MAX_ATTEMPTS = 5
-    private const val LOCKOUT_SECONDS = 60L
+    private companion object {
+        const val MAX_ATTEMPTS = 5
+        const val LOCKOUT_SECONDS = 60L
+    }
 
     /** Registra uma tentativa falha e retorna se o usuário está bloqueado. */
     fun registerFailure(user: AppUser): AppUser {
@@ -169,7 +172,7 @@ class LoginGuard {
 
     /** Reseta o contador de falhas após login bem-sucedido. */
     fun reset(user: AppUser): AppUser =
-        user.copy(failedAttempts = 0, lockedUntilEpochMs = 0)
+        user.copy(failedAttempts = 0, lockedUntilEpochMs = 0L)
 
     /** Verifica se o usuário está atualmente bloqueado. Se sim, retorna segundos restantes. */
     fun isLocked(user: AppUser): Int? {
@@ -216,13 +219,16 @@ object AppCheckHelper {
     fun initialize(context: android.content.Context) {
         try {
             val firebaseApp = com.google.firebase.FirebaseApp.initializeApp(context)
+                ?: run {
+                    android.util.Log.w("SantriRank", "Firebase is not configured; App Check was not initialized.")
+                    return
+                }
             com.google.firebase.appcheck.FirebaseAppCheck.getInstance(firebaseApp)
                 .installAppCheckProviderFactory(
                     com.google.firebase.appcheck.playintegrity.PlayIntegrityAppCheckProviderFactory.getInstance()
                 )
         } catch (e: Exception) {
-            // Em debug/builds sem serviços do Google, falha silenciosamente para não quebrar o app.
-            // Em produção, FirebaseAppCheck deve ser configurado corretamente no console.
+            android.util.Log.w("SantriRank", "Firebase App Check could not be initialized.", e)
         }
     }
 }

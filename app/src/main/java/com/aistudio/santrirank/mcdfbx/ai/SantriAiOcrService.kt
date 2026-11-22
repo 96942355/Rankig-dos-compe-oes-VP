@@ -5,6 +5,9 @@ import android.net.Uri
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.aistudio.santrirank.mcdfbx.model.NotaSantri
+import com.google.firebase.ai.type.Content
+import com.google.firebase.ai.type.InlineDataPart
+import com.google.firebase.ai.type.TextPart
 
 /**
  * Resultado do OCR com IA (Gemini 2.5 Flash via Firebase AI).
@@ -103,15 +106,12 @@ class SantriAiOcrService(private val context: Context) {
      */
     private suspend fun extrairCamposComIA(imageBytes: ByteArray): OcrScanResult {
         return try {
-            val firebaseApp = com.google.firebase.FirebaseApp.getInstance(context)
-                ?: com.google.firebase.FirebaseApp.initializeApp(context)
+            val firebaseApp = com.google.firebase.FirebaseApp.initializeApp(context)
+                ?: com.google.firebase.FirebaseApp.getInstance()
             val generativeModel = com.google.firebase.ai.FirebaseAI.getInstance(firebaseApp)
                 .generativeModel(modelName)
 
-            val imagemPart = com.google.firebase.ai.Part.fromData(
-                "image/jpeg", imageBytes
-            )
-            val textoPart = com.google.firebase.ai.Part.fromText(
+            val prompt =
                 """
                 Extraia os campos da nota fiscal/romaneio da imagem e retorne APENAS um JSON válido com estas chaves:
                 numeroNota, dataEmissao (YYYY-MM-DD), qtdItens, qtdUnidades, volumeM3, areaM2,
@@ -119,9 +119,15 @@ class SantriAiOcrService(private val context: Context) {
                 Se não encontrar um campo, use 0 ou string vazia.
                 """
                 .trimIndent()
-            )
 
-            val response = generativeModel.generateContent(listOf(imagemPart, textoPart))
+            val response = generativeModel.generateContent(
+                Content(
+                    parts = listOf(
+                        InlineDataPart(imageBytes, "image/jpeg"),
+                        TextPart(prompt)
+                    )
+                )
+            )
             val texto = response.text ?: ""
 
             parseJsonOcr(texto)
@@ -136,7 +142,7 @@ class SantriAiOcrService(private val context: Context) {
 
     private fun parseJsonOcr(texto: String): OcrScanResult {
         // Tenta extrair o bloco JSON da resposta (pode vir cercado de markdown)
-        val jsonMatch = texto.toLowerCase().run {
+        val jsonMatch = texto.lowercase().run {
             val idx = indexOf("{")
             if (idx >= 0) substring(idx) else ""
         }

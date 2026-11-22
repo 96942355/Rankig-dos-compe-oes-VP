@@ -1,11 +1,18 @@
 package com.aistudio.santrirank.mcdfbx.ui.components
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.AbsoluteRoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.aistudio.santrirank.mcdfbx.R
 import com.aistudio.santrirank.mcdfbx.ui.theme.*
@@ -51,12 +58,12 @@ fun ManagerPinDialog(
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
                 visualTransformation = PasswordVisualTransformation(),
-                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                    keyboardType = androidx.compose.foundation.text.KeyboardType.NumberPassword
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.NumberPassword
                 ),
-                colors = TextFieldDefaults.outlinedTextFieldColors(
-                    focusedIndicatorColor = CampeaoColors.greenDark,
-                    unfocusedIndicatorColor = CampeaoColors.line
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = CampeaoColors.greenDark,
+                    unfocusedBorderColor = CampeaoColors.line
                 )
             )
 
@@ -73,7 +80,7 @@ fun ManagerPinDialog(
             ) {
                 TextButton(
                     onClick = { onDismiss() },
-                    colors = TextButtonDefaults.textButtonColors(containerColor = CampeaoColors.transparent)
+                    colors = ButtonDefaults.textButtonColors(containerColor = CampeaoColors.transparent)
                 ) {
                     Text(text = stringResource(R.string.team_cancel), color = CampeaoColors.muted)
                 }
@@ -87,7 +94,7 @@ fun ManagerPinDialog(
                         containerColor = CampeaoColors.greenDark,
                         contentColor = Color.White
                     ),
-                    shape = RoundedShape(8.dp)
+                    shape = AbsoluteRoundedCornerShape(8.dp)
                 ) {
                     Text(text = "Confirmar", style = MaterialTheme.typography.labelSmall)
                 }

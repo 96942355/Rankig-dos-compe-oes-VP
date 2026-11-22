@@ -4,7 +4,9 @@ import android.content.Context
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.asLiveData
 import com.aistudio.santrirank.mcdfbx.model.*
+import com.aistudio.santrirank.mcdfbx.security.LoginGuard
 import com.aistudio.santrirank.mcdfbx.security.PasswordHasher
+import kotlinx.coroutines.withContext
 import java.util.*
 
 /**
@@ -81,6 +83,8 @@ class SantriRepository private constructor(
 
     suspend fun updateNota(nota: NotaSantri): Int = notaSantriDao.update(nota)
 
+    suspend fun getNotaById(id: Long): NotaSantri? = notaSantriDao.findById(id)
+
     /** Verifica anti-duplicidade antes de salvar uma nova nota. */
     suspend fun isNotaDuplicata(numeroNota: String, fotoHash: String): Boolean {
         val existentes = notaSantriDao.getAll()
@@ -104,7 +108,7 @@ class SantriRepository private constructor(
 
     suspend fun insertAuditLog(
         actor: String,
-        action: String,
+        action: TipoAcaoAuditoria,
         targetId: Long,
         previous: String,
         novo: String,
@@ -154,7 +158,7 @@ class SantriRepository private constructor(
             return com.aistudio.santrirank.mcdfbx.model.AuthResult.Locked(lockSeconds)
         }
 
-        val senhaValida = PasswordHasher().verify(password, user.passwordHash)
+        val senhaValida = PasswordHasher.verify(password, user.passwordHash)
         if (!senhaValida) {
             val atualizado = LoginGuard().registerFailure(user)
             appUserDao.update(atualizado)
@@ -190,7 +194,7 @@ class SantriRepository private constructor(
         val workspace = UserWorkspace(
             userId = "workspace_001",
             companyName = "Madeireira Campeão da Construção • Brasília-DF",
-            managerPinHash = PasswordHasher().hash("2026"),
+            managerPinHash = PasswordHasher.hash("2026"),
             metaSemanalUnidade = 500.0
         )
         userWorkspaceDao.insert(workspace)
@@ -198,7 +202,7 @@ class SantriRepository private constructor(
         // ADM-001 (ADMIN, senha Campeao@2026)
         val admin = AppUser(
             username = "ADM-001",
-            passwordHash = PasswordHasher().hash("Campeao@2026"),
+            passwordHash = PasswordHasher.hash("Campeao@2026"),
             role = UsuarioRole.ADMIN.name
         )
         appUserDao.insert(admin)
@@ -206,7 +210,7 @@ class SantriRepository private constructor(
         // MAT-104 (OPERADOR, senha 1042026)
         val operador = AppUser(
             username = "MAT-104",
-            passwordHash = PasswordHasher().hash("1042026"),
+            passwordHash = PasswordHasher.hash("1042026"),
             role = UsuarioRole.OPERADOR.name
         )
         appUserDao.insert(operador)
@@ -226,7 +230,7 @@ class SantriRepository private constructor(
                 userId = codigos[i],
                 nome = nomes[i],
                 codigoSantri = codigos[i],
-                senhaHash = PasswordHasher().hash("123456"),
+                senhaHash = PasswordHasher.hash("123456"),
                 cargo = cargos[i],
                 setor = setores[i],
                 situacao = situacoes[i],
@@ -317,7 +321,7 @@ class SantriRepository private constructor(
         auditLogDao.insert(
             com.aistudio.santrirank.mcdfbx.model.AuditLog(
                 actorUsername = actor,
-                actionType = com.aistudio.santrirank.mcdfbx.model.TipoAcaoAuditaria.REVISAO_NOTA.name,
+                actionType = TipoAcaoAuditoria.REVISAO_NOTA.name,
                 targetId = notaId,
                 previousValue = "status=$anteriorStatus pontos=$anteriorPontos",
                 newValue = "status=REVISAR pontos=0 motivo=$motivo",
@@ -335,7 +339,7 @@ class SantriRepository private constructor(
     suspend fun trocarSenhaPrimeiroAcesso(username: String, novaSenha: String) {
         val user = appUserDao.findByUsername(username) ?: return
         val atualizado = user.copy(
-            passwordHash = PasswordHasher().hash(novaSenha),
+            passwordHash = PasswordHasher.hash(novaSenha),
             primeiroAcesso = false
         )
         appUserDao.update(atualizado)
@@ -354,7 +358,7 @@ class SantriRepository private constructor(
 
     /** Exporta o arquivo do banco Room criptografado para o diretório de Downloads. */
     suspend fun backupDatabase(context: android.content.Context): java.io.File? {
-        val dbFile = context.databasePath("santri_ranking.db")
+        val dbFile = context.getDatabasePath("santri_ranking.db")
         if (!dbFile.exists()) return null
         val pastaDownloads = context.getExternalFilesDir(android.os.Environment.DIRECTORY_DOWNLOADS)
         val arquivoSaida = java.io.File(pastaDownloads, "backup_santri_${java.text.SimpleDateFormat("yyyyMMdd_HHmmss", java.util.Locale.getDefault()).format(java.util.Date())}.enc")
@@ -368,7 +372,7 @@ class SantriRepository private constructor(
 
     /** Restaura o banco a partir de um arquivo de backup criptografado. */
     suspend fun restaurarDatabase(context: android.content.Context, arquivo: java.io.File): Boolean {
-        val dbFile = context.databasePath("santri_ranking.db")
+        val dbFile = context.getDatabasePath("santri_ranking.db")
         try {
             descriptografarArquivo(arquivo, dbFile, "SantriBackup2026!")
             return true

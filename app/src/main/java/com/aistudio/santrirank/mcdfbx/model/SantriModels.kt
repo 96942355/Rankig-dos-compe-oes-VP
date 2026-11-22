@@ -7,6 +7,7 @@ import androidx.room.Embedded
 import androidx.room.Relation
 import androidx.room.TypeConverters
 import java.util.Date
+import kotlin.math.roundToInt
 
 // ============================================================================
 // ENUMS DO DOMÍNIO

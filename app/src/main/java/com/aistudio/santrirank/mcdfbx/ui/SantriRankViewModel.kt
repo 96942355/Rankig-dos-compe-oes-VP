@@ -9,19 +9,18 @@ import com.aistudio.santrirank.mcdfbx.security.AuthSession
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withContext
-import javax.inject.Inject
+import java.util.Date
 
 /**
  * ViewModel com StateFlow reativo e ações ADM/Operador.
  * Expõe estado de autenticação, ranking, colaboradores, notas e auditoria.
  */
-class SantriRankViewModel @Inject constructor(
-    application: Application,
+class SantriRankViewModel(
+    private val app: Application,
     private val repository: SantriRepository
-) : AndroidViewModel(application) {
+) : AndroidViewModel(app) {
 
-    private val authSession = AuthSession(application)
+    private val authSession = AuthSession(app)
 
     // =========================================================================
     // ESTADO DE AUTENTICAÇÃO
@@ -49,8 +48,8 @@ class SantriRankViewModel @Inject constructor(
     private val _colaboradores = MutableStateFlow<List<Colaborador>>(emptyList())
     val colaboradores: StateFlow<List<Colaborador>> = _colaboradores.asStateFlow()
 
-    private val _notas = MutableStateFlow<List<NotaSantri]>(emptyList())
-    val notas: StateFlow<List<NotaSantri]> = _notas.asStateFlow()
+    private val _notas = MutableStateFlow<List<NotaSantri>>(emptyList())
+    val notas: StateFlow<List<NotaSantri>> = _notas.asStateFlow()
 
     private val _ranking = MutableStateFlow<List<RankingEntry>>(emptyList())
     val ranking: StateFlow<List<RankingEntry>> = _ranking.asStateFlow()
@@ -70,11 +69,9 @@ class SantriRankViewModel @Inject constructor(
     private val _error = MutableStateFlow<String?>(null)
     val error: StateFlow<String?> = _error.asStateFlow()
 
-    @Inject
-    constructor(application: Application) : this(
-        application,
-        throw IllegalStateException("Use Hilt injeção")
-    )
+    fun setError(message: String?) {
+        _error.value = message
+    }
 
     init {
         viewModelScope.launch {
@@ -266,14 +263,14 @@ class SantriRankViewModel @Inject constructor(
     fun aprovarOuRevisarNota(notaId: Long, status: String) = viewModelScope.launch {
         _loading.value = true
         try {
-            val n = repository.notaSantriDao.findById(notaId)
+            val n =             repository.getNotaById(notaId)
             if (n == null) return@launch
             val anterior = n.statusAuditoria
             val atualizada = n.copy(statusAuditoria = status, updatedAt = Date())
-            repository.notaSantriDao.update(atualizada)
+            repository.updateNota(atualizada)
             repository.insertAuditLog(
                 actor = _currentUser.value ?: "sistema",
-                action = if (status == StatusAuditoria.APROVADO.name) TipoAcaoAuditaria.APROVACAO_NOTA else TipoAcaoAuditaria.REVISAO_NOTA,
+                action = if (status == StatusAuditoria.APROVADO.name) TipoAcaoAuditoria.APROVACAO_NOTA else TipoAcaoAuditoria.REVISAO_NOTA,
                 targetId = notaId,
                 previous = anterior,
                 novo = status,
@@ -297,7 +294,7 @@ class SantriRankViewModel @Inject constructor(
             repository.updateColaborador(atualizado)
             repository.insertAuditLog(
                 actor = _currentUser.value ?: "sistema",
-                action = TipoAcaoAuditaria.BONUS_RAPIDO,
+                action = TipoAcaoAuditoria.BONUS_RAPIDO,
                 targetId = colaboradorId,
                 previous = anterior.toString(),
                 novo = atualizado.pontosAjusteAdm.toString(),
@@ -318,7 +315,7 @@ class SantriRankViewModel @Inject constructor(
             repository.saveUserWorkspace(atualizada)
             repository.insertAuditLog(
                 actor = _currentUser.value ?: "sistema",
-                action = TipoAcaoAuditaria.ALTERACAO_META_SEMANAL,
+                action = TipoAcaoAuditoria.ALTERACAO_META_SEMANAL,
                 targetId = w.id,
                 previous = anterior.toString(),
                 novo = novaMeta.toString(),
@@ -360,7 +357,7 @@ class SantriRankViewModel @Inject constructor(
             _ranking.value = calcularRanking()
             repository.insertAuditLog(
                 actor = _currentUser.value ?: "sistema",
-                action = TipoAcaoAuditaria.ALTERACAO_META_SEMANAL,
+                action = TipoAcaoAuditoria.ALTERACAO_META_SEMANAL,
                 targetId = 0,
                 previous = "",
                 novo = "pesos atualizados",
@@ -397,6 +394,7 @@ class SantriRankViewModel @Inject constructor(
         try {
             repository.trocarSenhaPrimeiroAcesso(username, novaSenha)
             _error.value = null
+            _primeiroAcesso.value = false
         } catch (e: Exception) {
             _error.value = e.message
         } finally {
@@ -407,6 +405,7 @@ class SantriRankViewModel @Inject constructor(
     fun concluirPrimeiroAcesso(username: String) = viewModelScope.launch {
         try {
             repository.concluirPrimeiroAcesso(username)
+            _primeiroAcesso.value = false
         } catch (e: Exception) {
             _error.value = e.message
         }
@@ -417,11 +416,11 @@ class SantriRankViewModel @Inject constructor(
     // =========================================================================
 
     fun backupDatabase(): java.io.File? = runBlocking {
-        repository.backupDatabase(application.applicationContext)
+        repository.backupDatabase(app.applicationContext)
     }
 
     fun restaurarDatabase(arquivo: java.io.File): Boolean = runBlocking {
-        repository.restaurarDatabase(application.applicationContext, arquivo)
+        repository.restaurarDatabase(app.applicationContext, arquivo)
     }
 
     // =========================================================================

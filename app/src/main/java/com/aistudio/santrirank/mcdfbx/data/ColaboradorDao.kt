@@ -6,7 +6,6 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
 import com.aistudio.santrirank.mcdfbx.model.Colaborador
-import java.util.List
 
 @Dao
 interface ColaboradorDao {
@@ -26,10 +25,10 @@ interface ColaboradorDao {
     @Query("SELECT * FROM colaboradores WHERE ativo = 1 ORDER BY nome ASC")
     suspend fun getActive(): List<Colaborador>
 
-    @Query("SELECT * FROM colaboradores WHERE nome LIKE :query OR codigoSantri LIKE :query OR cargo LIKE :query OR setor LIKE :query ORDER BY nome ASC")
+    @Query("SELECT * FROM colaboradores WHERE nome LIKE :query OR codigo_santri LIKE :query OR cargo LIKE :query OR setor LIKE :query ORDER BY nome ASC")
     suspend fun search(query: String): List<Colaborador>
 
-    @Query("SELECT * FROM colaboradores WHERE codigoSantri = :codigo")
+    @Query("SELECT * FROM colaboradores WHERE codigo_santri = :codigo")
     suspend fun findByCodigo(codigo: String): Colaborador?
 
     @Update

@@ -2,9 +2,7 @@ package com.aistudio.santrirank.mcdfbx
 
 import android.app.Application
 import com.aistudio.santrirank.mcdfbx.security.AppCheckHelper
-import dagger.hilt.android.HiltAndroidApp
 
-@HiltAndroidApp
 class SantriRankApplication : Application() {
 
     override fun onCreate() {

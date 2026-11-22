@@ -1,29 +1,45 @@
 package com.aistudio.santrirank.mcdfbx
 
 import android.os.Bundle
+import android.app.Activity
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.shape.AbsoluteRoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.People
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.aistudio.santrirank.mcdfbx.model.UsuarioRole
 import com.aistudio.santrirank.mcdfbx.ui.SantriRankViewModel
-import com.aistudio.santrirank.mcdfbx.ui.auth.AuthComponents.LoginScreen
-import com.aistudio.santrirank.mcdfbx.ui.auth.AuthComponents.PrimeiroAcessoScreen
-import com.aistudio.santrirank.mcdfbx.ui.auth.LoginViewModel
+import com.aistudio.santrirank.mcdfbx.ui.santriViewModelFactory
+import com.aistudio.santrirank.mcdfbx.ui.auth.LoginScreen
+import com.aistudio.santrirank.mcdfbx.ui.auth.PrimeiroAcessoScreen
 import com.aistudio.santrirank.mcdfbx.ui.screens.*
 import com.aistudio.santrirank.mcdfbx.ui.theme.SantriRankTheme
 import com.aistudio.santrirank.mcdfbx.ui.theme.CampeaoColors
-import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.viewmodel.compose.viewModel
-import dagger.hilt.android.AndroidEntryPoint
 
-@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -44,8 +60,9 @@ class MainActivity : ComponentActivity() {
  */
 @Composable
 fun MainNavHost() {
-    val viewModel: SantriRankViewModel = hiltViewModel()
-    val loginViewModel: LoginViewModel = hiltViewModel()
+    val contexto = LocalContext.current
+    val factory = contexto.santriViewModelFactory()
+    val viewModel: SantriRankViewModel = viewModel(factory = factory)
 
     val isAuthenticated by viewModel.isAuthenticated.collectAsStateWithLifecycle()
     val currentRole by viewModel.currentRole.collectAsStateWithLifecycle()
@@ -57,13 +74,12 @@ fun MainNavHost() {
     var usuarioLogado by remember { mutableStateOf<String?>(null) }
 
     // FLAG_SECURE dinâmico: impede screenshots enquanto Relatório ou gestão ADM estão ativas
-    val contexto = LocalContext.current
     var telaSensível by remember { mutableStateOf(false) }
     LaunchedEffect(currentRole, selectedIndex) {
         val sensível = currentRole == UsuarioRole.ADMIN && selectedIndex == 3
         if (sensível != telaSensível) {
             telaSensível = sensível
-            val window = contexto.window
+            val window = (contexto as Activity).window
             if (sensível) {
                 window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
             } else {
@@ -84,7 +100,7 @@ fun MainNavHost() {
                 mostrarLogin = false
                 usuarioLogado = viewModel.currentUser.value
             },
-            viewModel = loginViewModel
+            viewModel = viewModel
         )
         return
     }
@@ -94,9 +110,9 @@ fun MainNavHost() {
         PrimeiroAcessoScreen(
             username = usuarioLogado!!,
             onConcluido = {
-                // Após concluir (ou pular), libera o dashboard
-                primeiroAcesso // estado já gerenciado pelo ViewModel
-            }
+                usuarioLogado = null
+            },
+            viewModel = viewModel
         )
         return
     }
@@ -104,16 +120,16 @@ fun MainNavHost() {
     // Navegação inferior
     val itens = if (currentRole == UsuarioRole.ADMIN) {
         listOf(
-            NavItem(0, stringResource(com.aistudio.santrirank.mcdfbx.R.string.nav_ranking), Icons.Default.BarChart),
-            NavItem(1, stringResource(com.aistudio.santrirank.mcdfbx.R.string.nav_scanner), Icons.Default.CameraAlt),
-            NavItem(2, stringResource(com.aistudio.santrirank.mcdfbx.R.string.nav_team), Icons.Default.People),
-            NavItem(3, stringResource(com.aistudio.santrirank.mcdfbx.R.string.nav_report), Icons.Default.Description)
+            NavItem(0, stringResource(com.aistudio.santrirank.mcdfbx.R.string.nav_ranking), Icons.Filled.BarChart),
+            NavItem(1, stringResource(com.aistudio.santrirank.mcdfbx.R.string.nav_scanner), Icons.Filled.CameraAlt),
+            NavItem(2, stringResource(com.aistudio.santrirank.mcdfbx.R.string.nav_team), Icons.Filled.People),
+            NavItem(3, stringResource(com.aistudio.santrirank.mcdfbx.R.string.nav_report), Icons.Filled.Description)
         )
     } else {
         listOf(
-            NavItem(0, stringResource(com.aistudio.santrirank.mcdfbx.R.string.nav_ranking), Icons.Default.BarChart),
-            NavItem(1, stringResource(com.aistudio.santrirank.mcdfbx.R.string.nav_scanner), Icons.Default.CameraAlt),
-            NavItem(2, stringResource(com.aistudio.santrirank.mcdfbx.R.string.nav_team), Icons.Default.People)
+            NavItem(0, stringResource(com.aistudio.santrirank.mcdfbx.R.string.nav_ranking), Icons.Filled.BarChart),
+            NavItem(1, stringResource(com.aistudio.santrirank.mcdfbx.R.string.nav_scanner), Icons.Filled.CameraAlt),
+            NavItem(2, stringResource(com.aistudio.santrirank.mcdfbx.R.string.nav_team), Icons.Filled.People)
         )
     }
 
@@ -125,16 +141,17 @@ fun MainNavHost() {
             3 -> ReportScreen(onLogout = { viewModel.logout() }, viewModel = viewModel)
         }
 
-        BottomNavigation(
+        NavigationBar(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .padding(16.dp)
-                .background(CampeaoColors.card, shape = RoundedShape(20.dp))
-                .border(BorderStroke(1.dp, CampeaoColors.line), RoundedShape(20.dp)),
-            backgroundColor = Color.Transparent
+                .background(CampeaoColors.card, shape = AbsoluteRoundedCornerShape(20.dp))
+                .border(BorderStroke(1.dp, CampeaoColors.line), AbsoluteRoundedCornerShape(20.dp)),
+            containerColor = Color.Transparent,
+            tonalElevation = 0.dp
         ) {
             itens.forEach { item ->
-                BottomNavigationItem(
+                NavigationBarItem(
                     icon = { Icon(imageVector = item.icon, contentDescription = null, tint = if (selectedIndex == item.id) CampeaoColors.greenDark else CampeaoColors.muted) },
                     label = { Text(text = item.label, style = MaterialTheme.typography.labelSmall, color = if (selectedIndex == item.id) CampeaoColors.greenDark else CampeaoColors.muted) },
                     selected = selectedIndex == item.id,
@@ -142,9 +159,12 @@ fun MainNavHost() {
                         selectedIndex = item.id
                         viewModel.touchSession()
                     },
-                    colors = BottomNavigationDefaults.colors(
-                        unselectedItemColor = CampeaoColors.muted,
-                        containerColor = if (selectedIndex == item.id) CampeaoColors.activeCapsule else Color.Transparent
+                    colors = NavigationBarItemDefaults.colors(
+                        selectedIconColor = CampeaoColors.greenDark,
+                        selectedTextColor = CampeaoColors.greenDark,
+                        indicatorColor = CampeaoColors.activeCapsule,
+                        unselectedIconColor = CampeaoColors.muted,
+                        unselectedTextColor = CampeaoColors.muted
                     )
                 )
             }

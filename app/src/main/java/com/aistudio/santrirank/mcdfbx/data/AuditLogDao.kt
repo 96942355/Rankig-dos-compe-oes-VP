@@ -5,7 +5,6 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import com.aistudio.santrirank.mcdfbx.model.AuditLog
-import java.util.List
 
 @Dao
 interface AuditLogDao {

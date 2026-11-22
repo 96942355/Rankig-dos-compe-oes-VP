@@ -6,7 +6,6 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
 import com.aistudio.santrirank.mcdfbx.model.AppUser
-import java.util.List
 
 @Dao
 interface AppUserDao {

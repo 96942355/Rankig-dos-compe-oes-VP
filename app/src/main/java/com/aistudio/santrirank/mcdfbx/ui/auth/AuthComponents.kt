@@ -1,34 +1,33 @@
 package com.aistudio.santrirank.mcdfbx.ui.auth
 
 import android.content.Context
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedShape
+import androidx.compose.foundation.shape.AbsoluteRoundedCornerShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aistudio.santrirank.mcdfbx.R
 import com.aistudio.santrirank.mcdfbx.model.UsuarioRole
 import com.aistudio.santrirank.mcdfbx.security.AuthSession
 import com.aistudio.santrirank.mcdfbx.ui.SantriRankViewModel
 import com.aistudio.santrirank.mcdfbx.ui.theme.*
-import dagger.hilt.android.HiltViewModel
-import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.viewmodel.compose.viewModel
-
-@HiltViewModel
-class LoginViewModel @Inject constructor(
-    private val viewModel: SantriRankViewModel
-) {
-    fun login(username: String, password: String) = viewModel.login(username, password)
-    val isAuthenticated: StateFlow<Boolean> = viewModel.isAuthenticated
-    val error: StateFlow<String?> = viewModel.error
-    val currentRole: StateFlow<UsuarioRole?> = viewModel.currentRole
-}
 
 /**
  * LoginScreen com identidade da Madeireira Campeão da Construção (Brasília-DF),
@@ -38,19 +37,18 @@ class LoginViewModel @Inject constructor(
 @Composable
 fun LoginScreen(
     onLoginSuccess: () -> Unit,
-    viewModel: LoginViewModel = hiltViewModel()
+    viewModel: SantriRankViewModel
 ) {
     var matricula by remember { mutableStateOf("") }
     var senha by remember { mutableStateOf("") }
     var role by remember { mutableStateOf(UsuarioRole.OPERADOR) }
     var senhaVisible by remember { mutableStateOf(false) }
+    val loading by viewModel.loading.collectAsStateWithLifecycle()
     val error by viewModel.error.collectAsStateWithLifecycle()
-    val isLoggingIn by viewModel.viewModel.isAuthenticated.collectAsStateWithLifecycle().value
+    val isAuthenticated by viewModel.isAuthenticated.collectAsStateWithLifecycle()
 
-    LaunchedEffect(error) {
-        if (error != null) {
-            // feedback discreto via Snackbar é tratado pelo Scaffold do MainActivity
-        }
+    LaunchedEffect(isAuthenticated) {
+        if (isAuthenticated) onLoginSuccess()
     }
 
     Column(
@@ -65,7 +63,7 @@ fun LoginScreen(
             modifier = Modifier
                 .size(96.dp)
                 .background(CampeaoColors.greenDark)
-                .clip(RoundedShape(24.dp)),
+                .clip(RoundedCornerShape(24.dp)),
             contentAlignment = Alignment.Center
         ) {
             Text("MC", style = MaterialTheme.typography.titleLarge, color = Color.White)
@@ -85,20 +83,21 @@ fun LoginScreen(
         Spacer(modifier = Modifier.height(32.dp))
 
         // Seletor de perfil (Operador / ADM)
-        SegmentedButton(
-            selected = role,
-            onValueChange = { role = it },
-            modifier = Modifier.width(320.dp)
+        Row(
+            modifier = Modifier.width(320.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            SegmentedButtonOption(
-                value = UsuarioRole.OPERADOR,
-                icon = { Icon(Icons.Default.Person, contentDescription = null) },
-                label = { Text(stringResource(R.string.login_role_operator)) }
+            FilterChip(
+                selected = role == UsuarioRole.OPERADOR,
+                onClick = { role = UsuarioRole.OPERADOR },
+                label = { Text(stringResource(R.string.login_role_operator)) },
+                leadingIcon = { Icon(Icons.Filled.Person, contentDescription = null) }
             )
-            SegmentedButtonOption(
-                value = UsuarioRole.ADMIN,
-                icon = { Icon(Icons.Default.Lock, contentDescription = null) },
-                label = { Text(stringResource(R.string.login_role_admin)) }
+            FilterChip(
+                selected = role == UsuarioRole.ADMIN,
+                onClick = { role = UsuarioRole.ADMIN },
+                label = { Text(stringResource(R.string.login_role_admin)) },
+                leadingIcon = { Icon(Icons.Filled.Lock, contentDescription = null) }
             )
         }
         Spacer(modifier = Modifier.height(20.dp))
@@ -110,10 +109,10 @@ fun LoginScreen(
             label = { Text(stringResource(R.string.login_field_matricula_hint)) },
             singleLine = true,
             modifier = Modifier.width(320.dp),
-            leadingIcon = { Icon(Icons.Default.PersonOutline, contentDescription = null) },
-            colors = TextFieldDefaults.outlinedTextFieldColors(
-                focusedIndicatorColor = CampeaoColors.greenDark,
-                unfocusedIndicatorColor = CampeaoColors.line
+            leadingIcon = { Icon(Icons.Filled.PersonOutline, contentDescription = null) },
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = CampeaoColors.greenDark,
+                unfocusedBorderColor = CampeaoColors.line
             )
         )
         Spacer(modifier = Modifier.height(12.dp))
@@ -125,19 +124,19 @@ fun LoginScreen(
             label = { Text(stringResource(R.string.login_field_password_hint)) },
             singleLine = true,
             modifier = Modifier.width(320.dp),
-            leadingIcon = { Icon(Icons.Default.LockOutline, contentDescription = null) },
+            leadingIcon = { Icon(Icons.Filled.Lock, contentDescription = null) },
             trailingIcon = {
                 IconButton(onClick = { senhaVisible = !senhaVisible }) {
                     Icon(
-                        imageVector = if (senhaVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                        imageVector = if (senhaVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
                         contentDescription = null
                     )
                 }
             },
             visualTransformation = if (senhaVisible) VisualTransformation.None else PasswordVisualTransformation(),
-            colors = TextFieldDefaults.outlinedTextFieldColors(
-                focusedIndicatorColor = CampeaoColors.greenDark,
-                unfocusedIndicatorColor = CampeaoColors.line
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = CampeaoColors.greenDark,
+                unfocusedBorderColor = CampeaoColors.line
             ),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
         )
@@ -145,7 +144,7 @@ fun LoginScreen(
 
         if (error != null) {
             Text(
-                text = error,
+                text = error.orEmpty(),
                 style = MaterialTheme.typography.bodySmall,
                 color = CampeaoColors.error
             )
@@ -157,15 +156,19 @@ fun LoginScreen(
             onClick = {
                 viewModel.login(matricula, senha)
             },
-            enabled = matricula.isNotBlank() && senha.isNotBlank(),
+            enabled = !loading && matricula.isNotBlank() && senha.isNotBlank(),
             modifier = Modifier.width(320.dp).height(50.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = CampeaoColors.greenDark,
                 contentColor = Color.White
             ),
-            shape = RoundedShape(12.dp)
+            shape = RoundedCornerShape(12.dp)
         ) {
-            Text(text = stringResource(R.string.login_button_entrar), style = MaterialTheme.typography.labelLarge)
+            if (loading) {
+                CircularProgressIndicator(color = Color.White, modifier = Modifier.size(20.dp))
+            } else {
+                Text(text = stringResource(R.string.login_button_entrar), style = MaterialTheme.typography.labelLarge)
+            }
         }
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -185,11 +188,10 @@ fun LoginErrorSnackbar(error: String?, onDismiss: () -> Unit) {
     if (error != null) {
         Snackbar(
             modifier = Modifier.fillMaxWidth(),
-            message = { Text(text = error, color = Color.White) },
+            content = { Text(text = error, color = Color.White) },
             action = { TextButton(onClick = onDismiss) { Text("OK") } },
-            dismiss = { onDismiss() },
-            backgroundColor = CampeaoColors.error,
-            duration = SnackbarDuration.Long
+            dismissAction = { TextButton(onClick = onDismiss) { Text("Fechar") } },
+            containerColor = CampeaoColors.error
         )
     }
 }
@@ -203,7 +205,7 @@ fun LoginErrorSnackbar(error: String?, onDismiss: () -> Unit) {
 fun PrimeiroAcessoScreen(
     username: String,
     onConcluido: () -> Unit,
-    viewModel: SantriRankViewModel = hiltViewModel()
+    viewModel: SantriRankViewModel
 ) {
     var novaSenha by remember { mutableStateOf("") }
     var confirmarSenha by remember { mutableStateOf("") }
@@ -227,10 +229,10 @@ fun PrimeiroAcessoScreen(
                 modifier = Modifier
                     .size(64.dp)
                     .background(CampeaoColors.greenDark)
-                    .clip(RoundedShape(16.dp)),
+                    .clip(RoundedCornerShape(16.dp)),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(Icons.Default.Lock, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp))
+                Icon(Icons.Filled.Lock, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp))
             }
             Spacer(modifier = Modifier.height(20.dp))
             Text(
@@ -243,7 +245,7 @@ fun PrimeiroAcessoScreen(
                 text = "Crie sua senha pessoal para ${username}",
                 style = MaterialTheme.typography.bodyMedium,
                 color = CampeaoColors.muted,
-                textAlign = androidx.compose.ui.text.TextAlign.Center
+                textAlign = TextAlign.Center
             )
             Spacer(modifier = Modifier.height(24.dp))
 
@@ -257,14 +259,14 @@ fun PrimeiroAcessoScreen(
                 trailingIcon = {
                     IconButton(onClick = { senhaVisivel = !senhaVisivel }) {
                         Icon(
-                            imageVector = if (senhaVisivel) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                            imageVector = if (senhaVisivel) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
                             contentDescription = null
                         )
                     }
                 },
-                colors = TextFieldDefaults.outlinedTextFieldColors(
-                    focusedIndicatorColor = CampeaoColors.greenDark,
-                    unfocusedIndicatorColor = CampeaoColors.line
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = CampeaoColors.greenDark,
+                    unfocusedBorderColor = CampeaoColors.line
                 )
             )
             Spacer(modifier = Modifier.height(12.dp))
@@ -279,21 +281,21 @@ fun PrimeiroAcessoScreen(
                 trailingIcon = {
                     IconButton(onClick = { confirmarVisivel = !confirmarVisivel }) {
                         Icon(
-                            imageVector = if (confirmarVisivel) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                            imageVector = if (confirmarVisivel) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
                             contentDescription = null
                         )
                     }
                 },
-                colors = TextFieldDefaults.outlinedTextFieldColors(
-                    focusedIndicatorColor = CampeaoColors.greenDark,
-                    unfocusedIndicatorColor = CampeaoColors.line
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = CampeaoColors.greenDark,
+                    unfocusedBorderColor = CampeaoColors.line
                 )
             )
             Spacer(modifier = Modifier.height(8.dp))
 
             if (error != null) {
                 Text(
-                    text = error,
+                    text = error.orEmpty(),
                     style = MaterialTheme.typography.bodySmall,
                     color = CampeaoColors.error
                 )
@@ -303,14 +305,14 @@ fun PrimeiroAcessoScreen(
             Button(
                 onClick = {
                     if (novaSenha != confirmarSenha) {
-                        viewModel.error.value = "As senhas não coincidem"
+                        viewModel.setError("As senhas não coincidem")
                     } else if (novaSenha.length < 4) {
-                        viewModel.error.value = "Senha muito curta (mínimo 4 caracteres)"
+                        viewModel.setError("Senha muito curta (mínimo 4 caracteres)")
                     } else {
                         viewModel.trocarSenhaPrimeiroAcesso(username, novaSenha)
                     }
                 },
-                enabled = loading.not && novaSenha.isNotBlank() && novaSenha == confirmarSenha && novaSenha.length >= 4,
+                enabled = !loading && novaSenha.isNotBlank() && novaSenha == confirmarSenha && novaSenha.length >= 4,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = CampeaoColors.greenDark,
                     contentColor = Color.White
@@ -331,7 +333,7 @@ fun PrimeiroAcessoScreen(
                     viewModel.concluirPrimeiroAcesso(username)
                     onConcluido()
                 },
-                colors = TextButtonDefaults.textButtonColors(containerColor = CampeaoColors.transparent)
+                colors = ButtonDefaults.textButtonColors(containerColor = CampeaoColors.transparent)
             ) {
                 Text(text = "Fazer depois", style = MaterialTheme.typography.labelSmall, color = CampeaoColors.muted)
             }

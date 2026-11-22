@@ -6,7 +6,6 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
 import com.aistudio.santrirank.mcdfbx.model.NotaSantri
-import java.util.List
 
 @Dao
 interface NotaSantriDao {
