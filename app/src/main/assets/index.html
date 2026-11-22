@@ -1,0 +1,2803 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>SantriRank Pro — Campeão da Construção (Brasília-DF)</title>
+  <link href="tailwind.css" rel="stylesheet" />
+
+  <style>
+    @font-face {
+      font-family: 'Inter';
+      font-style: normal;
+      font-weight: 400 700;
+      font-display: swap;
+      src: url('./fonts/inter-latin.woff2') format('woff2');
+    }
+
+    @font-face {
+      font-family: 'Plus Jakarta Sans';
+      font-style: normal;
+      font-weight: 500 700;
+      font-display: swap;
+      src: url('./fonts/plus-jakarta-sans-latin.woff2') format('woff2');
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #F7F8FA;
+      color: #111827;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .hairline-card {
+      background: #FFFFFF;
+      border: 1px solid #E6E8EC;
+      box-shadow: 0 2px 10px -4px rgba(17, 24, 39, 0.04);
+    }
+
+    .podio-gold {
+      background: linear-gradient(180deg, #FFFDF7 0%, #FFFBEB 100%);
+      border: 1px solid #FDE68A;
+      box-shadow: 0 4px 14px -6px rgba(180, 83, 9, 0.14);
+    }
+
+    .podio-crown {
+      background: linear-gradient(180deg, #F9FEFB 0%, #F0FDF4 100%);
+      border: 1px solid #BBF7D0;
+      box-shadow: 0 4px 14px -6px rgba(21, 128, 61, 0.12);
+    }
+
+    .podio-bronze {
+      background: linear-gradient(180deg, #FFFDFB 0%, #FFF7ED 100%);
+      border: 1px solid #FED7AA;
+      box-shadow: 0 4px 14px -6px rgba(194, 65, 12, 0.10);
+    }
+
+    .btn-primary {
+      background: #166534;
+      color: #FFFFFF;
+      border: 1px solid #14532D;
+      transition: background-color 150ms ease, transform 120ms ease, box-shadow 150ms ease;
+      box-shadow: 0 2px 6px rgba(22, 101, 52, 0.18);
+    }
+    .btn-primary:hover {
+      background: #15803D;
+    }
+    .btn-primary:active {
+      transform: scale(0.99);
+    }
+
+    .btn-ghost {
+      background: #FFFFFF;
+      color: #374151;
+      border: 1px solid #E6E8EC;
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }
+    .btn-ghost:hover {
+      background: #F9FAFB;
+      border-color: #D1D5DB;
+    }
+
+    .phone-shell {
+      background: #18181B;
+      border: 3px solid #27272A;
+      box-shadow: 0 24px 54px -16px rgba(17, 24, 39, 0.18);
+    }
+
+    .phone-viewport {
+      background: #F7F8FA;
+      scrollbar-width: thin;
+      scrollbar-color: #E5E7EB transparent;
+    }
+    .phone-viewport::-webkit-scrollbar {
+      width: 4px;
+    }
+    .phone-viewport::-webkit-scrollbar-thumb {
+      background: #E5E7EB;
+      border-radius: 9999px;
+    }
+
+    @keyframes scanLine {
+      0%, 100% { transform: translateY(8px); opacity: 0.35; }
+      50% { transform: translateY(108px); opacity: 0.95; }
+    }
+    .scan-laser {
+      animation: scanLine 2.6s ease-in-out infinite;
+    }
+
+    .thin-track {
+      height: 6px;
+      background: #EEF0F4;
+      border-radius: 9999px;
+      overflow: hidden;
+    }
+    .thin-fill {
+      height: 100%;
+      border-radius: 9999px;
+      transition: width 400ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .login-brand-panel {
+      background:
+        radial-gradient(circle at 85% 12%, rgba(245, 194, 66, 0.18), transparent 34%),
+        linear-gradient(145deg, #123f27 0%, #166534 58%, #1b7a3f 100%);
+    }
+
+    .login-brand-logo {
+      filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.13));
+    }
+
+    .min-h-full { min-height: 100%; }
+    .max-w-md { max-width: 28rem; }
+    .rounded-\[2rem\] { border-radius: 2rem; }
+    .w-40 { width: 10rem; }
+    .h-40 { height: 10rem; }
+    .h-36 { height: 9rem; }
+    .max-w-8 { max-width: 2rem; }
+    .object-contain { object-fit: contain; }
+    .p-2 { padding: 0.5rem; }
+    .pt-4 { padding-top: 1rem; }
+    .pr-16 { padding-right: 4rem; }
+    .mt-3 { margin-top: 0.75rem; }
+    .mt-4 { margin-top: 1rem; }
+    .flex-wrap { flex-wrap: wrap; }
+    .gap-x-3 { column-gap: 0.75rem; }
+    .gap-y-1 { row-gap: 0.25rem; }
+    .tracking-\[0\.2em\] { letter-spacing: 0.2em; }
+    .text-white\/75 { color: rgb(255 255 255 / 75%); }
+    .text-white\/80 { color: rgb(255 255 255 / 80%); }
+    .bg-green-50 { background-color: #f0fdf4; }
+    .text-green-800 { color: #166534; }
+    .bg-red-50 { background-color: #fef2f2; }
+    .text-red-700 { color: #b91c1c; }
+    .text-red-900 { color: #7f1d1d; }
+    .bg-slate-100 { background-color: #f1f5f9; }
+    .text-slate-700 { color: #334155; }
+    .text-amber-700 { color: #b45309; }
+    .bg-campeao-greenDark\/90 { background-color: rgb(22 101 52 / 90%); }
+    .top-1\/2 { top: 50%; }
+    .-translate-y-1\/2 { transform: translateY(-50%); }
+    .cursor-wait { cursor: wait; }
+    .opacity-60 { opacity: 0.6; }
+
+    html, body {
+      height: 100%;
+    }
+
+    body.android-app {
+      min-height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    body.android-app > header {
+      display: none;
+    }
+
+    body.android-app > main {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      max-width: none;
+      padding: 0;
+      align-items: stretch;
+      justify-content: stretch;
+    }
+
+    body.android-app #showcaseContainer,
+    body.android-app .android-app-frame {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+    }
+
+    body.android-app .android-app-frame {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: #F7F8FA;
+    }
+
+    body.android-app .phone-viewport {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 10px 14px;
+    }
+
+    body.android-app #toastBanner {
+      right: 12px;
+      bottom: 12px;
+    }
+
+    @media print {
+      body.android-app .android-app-frame > div:last-child {
+        display: none !important;
+      }
+
+      body.android-app .phone-viewport {
+        overflow: visible !important;
+        height: auto !important;
+        padding: 0 !important;
+      }
+
+      body.android-app .android-app-frame {
+        overflow: visible !important;
+        height: auto !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Barra Superior Minimalista -->
+  <header class="w-full bg-white/90 backdrop-blur border-b border-campeao-line sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-xl bg-campeao-greenSoft border border-campeao-green/20 flex items-center justify-center text-campeao-greenDark shrink-0">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+            <path d="M4 22h16" />
+            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <span class="font-semibold text-sm text-campeao-ink">SantriRank Pro</span>
+          <span class="hidden sm:inline text-xs text-campeao-muted ml-2">Campeão da Construção • Brasília-DF</span>
+        </div>
+      </div>
+
+      <!-- Seletor de Telas (Desktop) -->
+      <nav aria-label="Telas do aplicativo" class="hidden md:flex items-center gap-1 bg-campeao-surface p-1 rounded-xl border border-campeao-line">
+        <button data-screen-tab="login" onclick="selectScreen('login')" class="screen-tab px-3 py-1 rounded-lg text-xs font-medium transition cursor-pointer"></button>
+        <button data-screen-tab="ranking" onclick="selectScreen('ranking')" class="screen-tab px-3 py-1 rounded-lg text-xs font-medium transition cursor-pointer"></button>
+        <button data-screen-tab="scanner" onclick="selectScreen('scanner')" class="screen-tab px-3 py-1 rounded-lg text-xs font-medium transition cursor-pointer"></button>
+        <button data-screen-tab="equipe" onclick="selectScreen('equipe')" class="screen-tab px-3 py-1 rounded-lg text-xs font-medium transition cursor-pointer"></button>
+        <button data-screen-tab="relatorios" onclick="selectScreen('relatorios')" class="screen-tab px-3 py-1 rounded-lg text-xs font-medium transition cursor-pointer"></button>
+      </nav>
+
+      <!-- Modo de Visualização & Perfil ADM/Operador -->
+      <div class="flex items-center gap-2">
+        <div class="flex items-center bg-campeao-surface p-0.5 rounded-xl border border-campeao-line">
+          <button
+            id="roleAdmBtn"
+            onclick="setUserRole('adm')"
+            class="px-2.5 py-1 rounded-lg text-xs font-medium bg-campeao-greenDark text-white transition cursor-pointer"
+          >
+            ADM
+          </button>
+          <button
+            id="roleOpBtn"
+            onclick="setUserRole('operador')"
+            class="px-2.5 py-1 rounded-lg text-xs font-medium text-campeao-muted hover:text-campeao-ink transition cursor-pointer"
+          >
+            Operador
+          </button>
+        </div>
+
+        <div class="hidden sm:flex items-center bg-campeao-surface p-0.5 rounded-xl border border-campeao-line">
+          <button
+            id="modeSingleBtn"
+            onclick="setViewMode('single')"
+            class="px-2.5 py-1 rounded-lg text-xs font-medium bg-white text-campeao-ink shadow-2xs transition cursor-pointer"
+          >
+            Foco
+          </button>
+          <button
+            id="modeSideBtn"
+            onclick="setViewMode('side')"
+            class="px-2.5 py-1 rounded-lg text-xs font-medium text-campeao-muted hover:text-campeao-ink transition cursor-pointer"
+          >
+            Lado a Lado
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Seletor de Telas (Mobile) -->
+    <nav aria-label="Telas mobile" class="md:hidden px-4 pb-2.5 flex items-center gap-1.5 overflow-x-auto">
+      <button data-screen-tab="login" onclick="selectScreen('login')" class="screen-tab shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer"></button>
+      <button data-screen-tab="ranking" onclick="selectScreen('ranking')" class="screen-tab shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer"></button>
+      <button data-screen-tab="scanner" onclick="selectScreen('scanner')" class="screen-tab shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer"></button>
+      <button data-screen-tab="equipe" onclick="selectScreen('equipe')" class="screen-tab shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer"></button>
+      <button data-screen-tab="relatorios" onclick="selectScreen('relatorios')" class="screen-tab shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer"></button>
+    </nav>
+  </header>
+
+  <!-- Toast Discreto -->
+  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden max-w-xs">
+    <div id="toastInner" class="rounded-2xl px-4 py-2.5 text-white font-medium text-xs shadow-lg flex items-center gap-2 bg-campeao-ink">
+      <span id="toastDot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+      <span id="toastText">Atualizado.</span>
+    </div>
+  </div>
+
+  <!-- Área Central -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col items-center justify-center">
+    <div id="showcaseContainer" class="w-full flex flex-col items-center justify-center"></div>
+  </main>
+
+  <!-- Bottom Sheet / Modal Minimalista de Perfil -->
+  <div id="profileModal" class="fixed inset-0 z-50 hidden bg-black/35 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeProfileModal()">
+    <div class="bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-3xl border border-campeao-line shadow-xl overflow-hidden" onclick="event.stopPropagation()">
+      <div id="profileModalContent"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // ÍCONES VETORIAIS (ICONS) & RÓTULOS
+    // =========================================================================
+
+    const SCREEN_LABELS = {
+      login: 'Login',
+      ranking: 'Ranking',
+      scanner: 'Scanner',
+      equipe: 'Equipe',
+      relatorios: 'Relatórios'
+    };
+
+    const ICONS = {
+      trophy: `
+        <svg class="w-3.5 h-3.5 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+          <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+          <path d="M4 22h16" />
+          <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+          <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+          <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+        </svg>
+      `,
+      crown: `
+        <svg class="w-4 h-4 text-emerald-700" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M3 18h18v2H3v-2zm1.5-10 4.5 4.5L12 6l3 6.5L19.5 8 18 16H6L4.5 8z" />
+        </svg>
+      `,
+      medal: `
+        <svg class="w-3.5 h-3.5 text-orange-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="14" r="6" />
+          <path d="M8.21 8.89 7 3h10l-1.21 5.89" />
+        </svg>
+      `,
+      chevron: `
+        <svg class="w-4 h-4 text-campeao-subtle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="m9 18 6-6-6-6" />
+        </svg>
+      `,
+      lock: `
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+        </svg>
+      `,
+      shield: `
+        <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
+        </svg>
+      `,
+      camera: `
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+          <circle cx="12" cy="13" r="3.5" />
+        </svg>
+      `,
+      paperclip: `
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+        </svg>
+      `,
+      navRanking: `
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+          <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+          <path d="M4 22h16" />
+          <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+          <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+          <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+        </svg>
+      `,
+      navScanner: `
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+          <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+          <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+          <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+          <circle cx="12" cy="12" r="3" />
+        </svg>
+      `,
+      navEquipe: `
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+          <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+        </svg>
+      `,
+      navRelatorios: `
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 3v18h18" />
+          <path d="m19 9-5 5-4-4-3 3" />
+        </svg>
+      `
+    };
+
+    // =========================================================================
+    // DADOS E ESTADO DO PROTÓTIPO
+    // =========================================================================
+
+    const PERIODS = {
+      hoje: { label: 'Hoje' },
+      semana: { label: 'Semana' },
+      mes: { label: 'Mês' }
+    };
+
+    const INITIAL_EMPLOYEES = [
+      {
+        id: 'emp-1',
+        matricula: 'CC-104',
+        nome: 'Rafael Souza',
+        cargo: 'Conferente de Madeira',
+        setor: 'Pátio SIA • Brasília-DF',
+        tier: 'Mestre',
+        pontosSemana: 2840,
+        volumeM3: 148.5,
+        pesoKg: 64200,
+        notas: 46,
+        metaPct: 94
+      },
+      {
+        id: 'emp-2',
+        matricula: 'CC-112',
+        nome: 'Camila Ferreira',
+        cargo: 'Operadora de Empilhadeira',
+        setor: 'Carga & Descarga • Brasília-DF',
+        tier: 'Ouro',
+        pontosSemana: 2690,
+        volumeM3: 162.0,
+        pesoKg: 71800,
+        notas: 41,
+        metaPct: 89
+      },
+      {
+        id: 'emp-3',
+        matricula: 'CC-108',
+        nome: 'Lucas Mendes',
+        cargo: 'Almoxarife',
+        setor: 'Estoque de Chapas • Brasília-DF',
+        tier: 'Ouro',
+        pontosSemana: 2410,
+        volumeM3: 119.2,
+        pesoKg: 49500,
+        notas: 38,
+        metaPct: 82
+      },
+      {
+        id: 'emp-4',
+        matricula: 'CC-119',
+        nome: 'Juliana Rocha',
+        cargo: 'Separadora de Carga',
+        setor: 'Separação • Brasília-DF',
+        tier: 'Prata',
+        pontosSemana: 2085,
+        volumeM3: 96.4,
+        pesoKg: 38900,
+        notas: 33,
+        metaPct: 74
+      },
+      {
+        id: 'emp-5',
+        matricula: 'CC-125',
+        nome: 'Bruno Almeida',
+        cargo: 'Expedição',
+        setor: 'Logística • Brasília-DF',
+        tier: 'Prata',
+        pontosSemana: 1860,
+        volumeM3: 88.0,
+        pesoKg: 41200,
+        notas: 29,
+        metaPct: 68
+      },
+      {
+        id: 'emp-6',
+        matricula: 'CC-131',
+        nome: 'Patrícia Lima',
+        cargo: 'Conferente de Madeira',
+        setor: 'Beneficiamento • Brasília-DF',
+        tier: 'Bronze',
+        pontosSemana: 1620,
+        volumeM3: 74.8,
+        pesoKg: 31400,
+        notas: 25,
+        metaPct: 61
+      },
+      {
+        id: 'emp-7',
+        matricula: 'CC-138',
+        nome: 'Diego Costa',
+        cargo: 'Operador de Empilhadeira',
+        setor: 'Pátio Taguatinga • DF',
+        tier: 'Bronze',
+        pontosSemana: 1445,
+        volumeM3: 69.5,
+        pesoKg: 33700,
+        notas: 22,
+        metaPct: 55
+      }
+    ];
+
+    const OCR_PRESETS = [
+      { id: 'n1', code: 'NF-e 48.912', desc: 'Vigas e Caibros Itaúba', volumeM3: 14.5, pesoKg: 6250 },
+      { id: 'n2', code: 'Romaneio 9.304', desc: 'Compensado Naval 18mm', volumeM3: 11.2, pesoKg: 4180 },
+      { id: 'n3', code: 'Pedido 7.185', desc: 'Eucalipto Tratado', volumeM3: 18.0, pesoKg: 7900 }
+    ];
+
+    const INITIAL_NOTES = [
+      {
+        id: 'note-1',
+        autor: 'Rafael Souza',
+        titulo: 'Lote de vigas 6x12 conferido',
+        detalhe: 'Fardo separado para entrega em Águas Claras.',
+        tempo: '15:40'
+      },
+      {
+        id: 'note-2',
+        autor: 'Camila Ferreira',
+        titulo: 'Descarga doca 02 liberada',
+        detalhe: 'Carreta de chapas concluída no pátio SIA.',
+        tempo: '14:15'
+      },
+      {
+        id: 'note-3',
+        autor: 'Lucas Mendes',
+        titulo: 'Inventário OSB 15mm atualizado',
+        detalhe: 'Conferência semanal sem divergências.',
+        tempo: 'Ontem'
+      }
+    ];
+
+    const REPORT_DATASETS = {
+      geral: {
+        label: 'Geral Madeireira',
+        months: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun'],
+        seriesA: [6.2, 5.0, 4.6, 2.3, 9.3, 6.7],
+        seriesB: [0.9, 3.4, 6.7, 11.0, 7.1, 9.3],
+        seriesC: [3.0, 1.7, 0.9, 5.0, 0.9, 5.0],
+        ocrEfficiency: '98,4%',
+        auditedReceipts: 234
+      },
+      patio: {
+        label: 'Pátio & Corte',
+        months: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun'],
+        seriesA: [5.4, 6.1, 5.8, 4.1, 8.8, 7.4],
+        seriesB: [1.8, 4.2, 7.5, 10.4, 8.2, 9.8],
+        seriesC: [2.6, 2.2, 1.5, 4.6, 2.1, 4.8],
+        ocrEfficiency: '97,9%',
+        auditedReceipts: 112
+      },
+      expedicao: {
+        label: 'Expedição',
+        months: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun'],
+        seriesA: [7.0, 5.6, 5.1, 3.5, 9.8, 8.1],
+        seriesB: [1.4, 3.9, 6.1, 11.4, 7.9, 10.2],
+        seriesC: [3.5, 2.5, 1.8, 5.4, 1.9, 5.6],
+        ocrEfficiency: '99,1%',
+        auditedReceipts: 78
+      },
+      balcao: {
+        label: 'Balcão Brasília',
+        months: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun'],
+        seriesA: [4.8, 4.4, 5.2, 3.9, 7.9, 6.9],
+        seriesB: [2.1, 3.8, 5.9, 9.6, 6.8, 8.7],
+        seriesC: [2.2, 1.9, 1.4, 4.1, 1.6, 4.3],
+        ocrEfficiency: '98,0%',
+        auditedReceipts: 44
+      }
+    };
+
+    const IS_ANDROID_APP = new URLSearchParams(window.location.search).get('app') === '1';
+    let appState = {
+      activeScreen: IS_ANDROID_APP ? 'login' : 'ranking',
+      userRole: 'adm',
+      viewMode: 'single',
+      rankingPeriod: 'semana',
+      loginId: '',
+      loginPin: '',
+      loginPinVisible: false,
+      employees: JSON.parse(JSON.stringify(INITIAL_EMPLOYEES)),
+      notes: JSON.parse(JSON.stringify(INITIAL_NOTES)),
+      observations: [],
+      employeeSearch: '',
+      employeeForm: null,
+      noteForm: null,
+      noteCancelId: '',
+      noteCancelReason: '',
+      scanPhotoSource: '',
+      scanPhotoName: '',
+      scanObservation: '',
+      equipeTab: 'equipe',
+      reportSector: 'geral',
+      reportWindow: '6m',
+      noteStatusFilter: 'all',
+      visibleSeries: { A: true, B: true, C: true },
+      selectedChartPoint: { series: 'B', index: 3 },
+      admFilterEmployeeId: 'all',
+      admMetaSemanal: 2200,
+      scanEmployeeId: '',
+      admAuditStatus: {
+        'emp-1': 'Aprovado',
+        'emp-2': 'Aprovado',
+        'emp-3': 'Pendente'
+      },
+      exportedFormat: '',
+      exportedAt: ''
+    };
+    let selectedPhotoFile = null;
+    let loginError = '';
+    let nativeBootstrapReady = !IS_ANDROID_APP;
+
+    document.body.classList.toggle('android-app', IS_ANDROID_APP);
+
+    try {
+      const savedState = window.localStorage.getItem('santriRankPrototypeState');
+      if (savedState) {
+        const saved = JSON.parse(savedState);
+        appState = {
+          ...appState,
+          ...saved,
+          loginPin: '',
+          scanPhotoSource: '',
+          scanPhotoName: '',
+          scanObservation: '',
+          employeeForm: saved.employeeForm
+            ? { ...saved.employeeForm, password: '' }
+            : null
+        };
+      }
+    } catch (error) {
+      console.warn('Não foi possível restaurar os dados locais do app.', error);
+    }
+
+    function saveAppState() {
+      try {
+        const saved = {
+          ...appState,
+          loginPin: '',
+          scanPhotoSource: '',
+          scanPhotoName: '',
+          scanObservation: '',
+          employeeForm: appState.employeeForm
+            ? { ...appState.employeeForm, password: '' }
+            : null
+        };
+        window.localStorage.setItem('santriRankPrototypeState', JSON.stringify(saved));
+      } catch (error) {
+        console.warn('Não foi possível salvar os dados locais do app.', error);
+      }
+    }
+
+    function applyNativeBootstrap() {
+      if (!IS_ANDROID_APP || !window.AndroidApp) return;
+      try {
+        window.AndroidApp.bootstrap();
+      } catch (error) {
+        console.error('Não foi possível carregar os dados do aplicativo.', error);
+        nativeBootstrapReady = true;
+        loginError = 'Não foi possível carregar os dados. Feche e abra o aplicativo novamente.';
+        renderApp();
+      }
+    }
+
+    window.applyNativeBootstrapResult = function (resultJson) {
+      nativeBootstrapReady = true;
+      try {
+        const data = JSON.parse(resultJson);
+        if (data.error) throw new Error(data.error);
+        if (Array.isArray(data.employees)) {
+          appState.employees = data.employees;
+        }
+        if (Array.isArray(data.notes)) {
+          appState.notes = data.notes;
+        }
+        if (Array.isArray(data.observations)) {
+          appState.observations = data.observations;
+        }
+        if (data.auditStatus && typeof data.auditStatus === 'object') {
+          appState.admAuditStatus = data.auditStatus;
+        }
+        if (Number.isFinite(data.weeklyGoal)) {
+          appState.admMetaSemanal = data.weeklyGoal;
+        }
+        if (data.authenticated) {
+          appState.userRole = data.role === 'ADMIN' ? 'adm' : 'operador';
+          if (appState.activeScreen === 'login') {
+            appState.activeScreen = appState.userRole === 'adm' ? 'relatorios' : 'ranking';
+          }
+        } else {
+          appState.userRole = 'operador';
+          appState.activeScreen = 'login';
+        }
+      } catch (error) {
+        console.error('Não foi possível carregar os dados do aplicativo.', error);
+        loginError = 'Não foi possível carregar os dados. Feche e abra o aplicativo novamente.';
+      }
+      renderApp();
+    };
+
+    // =========================================================================
+    // FUNÇÕES AUXILIARES E CONTROLE DE NAVEGAÇÃO
+    // =========================================================================
+
+    function calcularPontuacao(volumeM3, pesoKg) {
+      const vol = Number(volumeM3) || 0;
+      const peso = Number(pesoKg) || 0;
+      return Math.max(10, Math.round(vol * 12 + peso * 0.025));
+    }
+
+    function getPeriodStart() {
+      const start = new Date();
+      start.setHours(0, 0, 0, 0);
+      if (appState.rankingPeriod === 'semana') {
+        start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
+      } else if (appState.rankingPeriod === 'mes') {
+        start.setDate(1);
+      }
+      return start.getTime();
+    }
+
+    function getEmployeePeriodStats(employee) {
+      if (IS_ANDROID_APP) {
+        const start = getPeriodStart();
+        const approvedNotes = appState.notes.filter((note) =>
+          note.employeeId === String(employee.id) &&
+          note.status === 'APROVADO' &&
+          Number(note.createdAt) >= start
+        );
+        return {
+          points: approvedNotes.reduce((total, note) => total + (Number(note.points) || 0), 0) +
+            (Number(employee.pontosAjusteAdm) || 0),
+          volumeM3: approvedNotes.reduce((total, note) => total + (Number(note.volumeM3) || 0), 0),
+          notes: approvedNotes.length
+        };
+      }
+      const factor = appState.rankingPeriod === 'hoje' ? 0.22 :
+        appState.rankingPeriod === 'mes' ? 3.85 : 1;
+      return {
+        points: Math.round((Number(employee.pontosSemana) || 0) * factor),
+        volumeM3: Number(employee.volumeM3) || 0,
+        notes: Number(employee.notas) || 0
+      };
+    }
+
+    function getSortedEmployees() {
+      return appState.employees.filter((employee) => employee.ativo !== false).sort(
+        (a, b) => getEmployeePeriodStats(b).points - getEmployeePeriodStats(a).points
+      );
+    }
+
+    function getInitials(nome) {
+      const parts = String(nome || '').trim().split(/\s+/).filter(Boolean);
+      if (parts.length === 0) return 'CC';
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      const text = document.getElementById('toastText');
+      if (!banner || !text) return;
+      text.textContent = msg;
+      banner.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 2800);
+    }
+
+    function selectScreen(screenKey) {
+      appState.activeScreen = screenKey;
+      if (appState.viewMode !== 'single') {
+        setViewMode('single');
+        return;
+      }
+      renderApp();
+    }
+
+    function setUserRole(role) {
+      appState.userRole = role === 'adm' ? 'adm' : 'operador';
+      appState.loginId = appState.userRole === 'adm' ? 'ADM-001' : 'MAT-104';
+      loginError = '';
+
+      const admBtn = document.getElementById('roleAdmBtn');
+      const opBtn = document.getElementById('roleOpBtn');
+      if (admBtn && opBtn) {
+        if (appState.userRole === 'adm') {
+          admBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-medium bg-campeao-greenDark text-white transition cursor-pointer';
+          opBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-medium text-campeao-muted hover:text-campeao-ink transition cursor-pointer';
+        } else {
+          opBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-medium bg-campeao-ink text-white transition cursor-pointer';
+          admBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-medium text-campeao-muted hover:text-campeao-ink transition cursor-pointer';
+        }
+      }
+
+      renderApp();
+      showToast(
+        appState.userRole === 'adm'
+          ? 'Modo Administrador (ADM) ativado.'
+          : 'Modo Operador ativado.'
+      );
+    }
+
+    function toggleLoginPassword() {
+      appState.loginPinVisible = !appState.loginPinVisible;
+      renderApp();
+      document.getElementById('loginPassword')?.focus();
+    }
+
+    function setViewMode(mode) {
+      appState.viewMode = mode === 'side' ? 'side' : 'single';
+      const singleBtn = document.getElementById('modeSingleBtn');
+      const sideBtn = document.getElementById('modeSideBtn');
+      if (singleBtn && sideBtn) {
+        if (appState.viewMode === 'single') {
+          singleBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-medium bg-white text-campeao-ink shadow-2xs transition cursor-pointer';
+          sideBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-medium text-campeao-muted hover:text-campeao-ink transition cursor-pointer';
+        } else {
+          sideBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-medium bg-white text-campeao-ink shadow-2xs transition cursor-pointer';
+          singleBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-medium text-campeao-muted hover:text-campeao-ink transition cursor-pointer';
+        }
+      }
+      renderApp();
+    }
+
+    // =========================================================================
+    // 1. LOGIN — IDENTIDADE VISUAL BRASÍLIA & PERFIL DE ACESSO (ADM / OPERADOR)
+    // =========================================================================
+
+    function renderLoginScreen() {
+      return `
+        <div class="max-w-md mx-auto min-h-full flex flex-col justify-center py-4">
+          <div class="login-brand-panel rounded-[2rem] p-5 text-center text-white overflow-hidden relative">
+            <div class="absolute inset-0 opacity-20" aria-hidden="true"></div>
+            <img
+              src="logo.jpg"
+              alt="Campeão da Construção"
+              class="login-brand-logo relative mx-auto w-40 h-40 rounded-3xl object-contain bg-white p-2"
+            />
+            <div class="relative mt-3">
+              <p class="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/75">Brasília · DF</p>
+              <h1 class="text-xl font-bold tracking-tight mt-1">SantriRank</h1>
+              <p class="text-xs text-white/80 mt-1">Desempenho, equipe e resultados</p>
+            </div>
+          </div>
+
+          <div class="hairline-card rounded-3xl p-5 mt-4 space-y-4">
+            <div>
+              <h2 class="text-lg font-bold text-campeao-ink">Acesse sua conta</h2>
+              <p class="text-xs text-campeao-muted mt-1">Entre com sua matrícula e senha.</p>
+            </div>
+            <div>
+              <label for="loginId" class="block text-xs font-semibold text-campeao-ink mb-1.5">Matrícula ou usuário</label>
+              <input
+                id="loginId"
+                type="text"
+                value="${escapeHtml(appState.loginId)}"
+                oninput="appState.loginId = this.value"
+                placeholder="Ex.: ADM-001"
+                autocomplete="username"
+                class="w-full px-4 py-3 rounded-xl border border-campeao-line bg-campeao-surface/60 text-sm font-medium text-campeao-ink focus:outline-none focus:bg-white focus:border-campeao-green transition"
+              />
+            </div>
+            <div>
+              <label for="loginPassword" class="block text-xs font-semibold text-campeao-ink mb-1.5">Senha</label>
+              <div class="relative">
+              <input
+                id="loginPassword"
+                type="${appState.loginPinVisible ? 'text' : 'password'}"
+                value="${escapeHtml(appState.loginPin)}"
+                oninput="appState.loginPin = this.value"
+                placeholder="Digite sua senha"
+                autocomplete="current-password"
+                class="w-full px-4 py-3 pr-16 rounded-xl border border-campeao-line bg-campeao-surface/60 text-sm font-medium text-campeao-ink focus:outline-none focus:bg-white focus:border-campeao-green transition"
+              />
+              <button type="button" onclick="toggleLoginPassword()" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-campeao-greenDark">
+                ${appState.loginPinVisible ? 'Ocultar' : 'Mostrar'}
+              </button>
+              </div>
+            </div>
+            <button
+              onclick="handleLogin()"
+              ${nativeBootstrapReady ? '' : 'disabled'}
+              class="btn-primary w-full py-3 rounded-xl text-sm font-semibold ${nativeBootstrapReady ? 'cursor-pointer' : 'cursor-wait opacity-60'}"
+            >
+              ${nativeBootstrapReady
+                ? 'Entrar com segurança'
+                : 'Carregando dados...'}
+            </button>
+            ${loginError ? `<p role="alert" class="text-[11px] font-medium text-red-600">${escapeHtml(loginError)}</p>` : ''}
+          </div>
+
+          <p class="text-center text-[10px] text-campeao-subtle mt-4">
+            Acesso autorizado · Dados salvos neste aparelho
+          </p>
+        </div>
+      `;
+    }
+
+    function handleLogin() {
+      loginError = '';
+      if (IS_ANDROID_APP && window.AndroidApp) {
+        let result;
+        try {
+          result = JSON.parse(window.AndroidApp.login(appState.loginId.trim(), appState.loginPin));
+        } catch (error) {
+          console.error('Falha ao autenticar o usuário.', error);
+          loginError = 'Não foi possível autenticar. Tente novamente.';
+          renderApp();
+          return;
+        }
+        if (!result.success) {
+          loginError = result.message || 'Matrícula ou senha inválida.';
+          renderApp();
+          return;
+        }
+        appState.userRole = result.role === 'ADMIN' ? 'adm' : 'operador';
+      } else if (!appState.loginId.trim() || !appState.loginPin) {
+        loginError = 'Informe a matrícula e a senha.';
+        renderApp();
+        return;
+      }
+
+      appState.loginPin = '';
+      appState.viewMode = 'single';
+      setViewMode('single');
+      appState.activeScreen = appState.userRole === 'adm' ? 'relatorios' : 'ranking';
+      renderApp();
+      showToast(
+        appState.userRole === 'adm'
+          ? 'Sessão ADM iniciada.'
+          : 'Sessão de Operador iniciada.'
+      );
+    }
+
+    // =========================================================================
+    // 2. RANKING — TOP 3 COM COROA NO 2º LUGAR & TABELA DE LINHAS POR PERFIL
+    // =========================================================================
+
+    function renderRankingScreen() {
+      const sorted = getSortedEmployees();
+      const top3 = sorted.slice(0, 3);
+      const rest = sorted.slice(3);
+
+      return `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between pt-1">
+            <div>
+              <h1 class="text-lg font-bold tracking-tight text-campeao-ink">Ranking</h1>
+              <p class="text-[11px] text-campeao-muted">Campeão da Construção • Brasília</p>
+            </div>
+
+            <div class="flex bg-white p-0.5 rounded-xl border border-campeao-line">
+              ${Object.entries(PERIODS).map(([key, info]) => {
+                const active = appState.rankingPeriod === key;
+                return `
+                  <button
+                    onclick="setRankingPeriod('${key}')"
+                    class="px-2.5 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer ${
+                      active ? 'bg-campeao-greenDark text-white' : 'text-campeao-muted hover:text-campeao-ink'
+                    }"
+                  >
+                    ${info.label}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between px-0.5">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-campeao-muted">Destaques</span>
+              <span class="text-[11px] text-campeao-subtle">Top 3</span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 items-end">
+              ${top3[1] ? renderPodiumCard(top3[1], 2) : ''}
+              ${top3[0] ? renderPodiumCard(top3[0], 1) : ''}
+              ${top3[2] ? renderPodiumCard(top3[2], 3) : ''}
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between px-0.5">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-campeao-muted">Perfis</span>
+              <span class="text-[11px] text-campeao-subtle">Pontuação</span>
+            </div>
+
+            <div class="hairline-card rounded-2xl divide-y divide-campeao-line overflow-hidden">
+              ${rest.map((emp, idx) => renderProfileRow(emp, idx + 4)).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPodiumCard(emp, pos) {
+      const stats = getEmployeePeriodStats(emp);
+      const pts = stats.points;
+      const firstName = emp.nome.split(' ')[0];
+
+      if (pos === 1) {
+        return `
+          <button
+            onclick="openProfileModal('${emp.id}')"
+            class="podio-gold relative rounded-2xl p-2.5 pt-3.5 min-h-[162px] flex flex-col items-center justify-between text-center ring-1 ring-amber-400/50 transition hover:brightness-[0.99] cursor-pointer"
+          >
+            <div class="w-full flex items-center justify-between">
+              <span class="px-1.5 py-0.5 rounded-md bg-amber-500 text-white text-[9px] font-bold tracking-wide">1º LÍDER</span>
+              ${ICONS.trophy}
+            </div>
+
+            <div class="my-1.5 flex flex-col items-center">
+              <div class="relative mt-2 mb-1.5">
+                <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 text-amber-500 drop-shadow-xs">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M3 18h18v2H3v-2zm1.5-10 4.5 4.5L12 6l3 6.5L19.5 8 18 16H6L4.5 8z" />
+                  </svg>
+                </div>
+                <div class="w-11 h-11 rounded-full bg-white border-2 border-amber-400 flex items-center justify-center text-xs font-bold text-campeao-ink shadow-xs">
+                  ${getInitials(emp.nome)}
+                </div>
+              </div>
+              <p class="text-xs font-bold text-campeao-ink truncate max-w-[88px]">${firstName}</p>
+              <p class="text-[10px] text-campeao-amber font-medium truncate max-w-[88px]">${emp.cargo.split(' ')[0]}</p>
+            </div>
+
+            <span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-xs font-bold text-campeao-amber tabular-nums">
+              ${pts.toLocaleString('pt-BR')} pts
+            </span>
+          </button>
+        `;
+      }
+
+      const cfg =
+        pos === 2
+          ? {
+              cardClass: 'podio-crown min-h-[132px]',
+              icon: `<span class="text-[10px] font-semibold text-campeao-greenDark">Prata</span>`,
+              badgeText: '2º',
+              ptsClass: 'text-campeao-greenDark'
+            }
+          : {
+              cardClass: 'podio-bronze min-h-[124px]',
+              icon: ICONS.medal,
+              badgeText: '3º',
+              ptsClass: 'text-orange-700'
+            };
+
+      return `
+        <button
+          onclick="openProfileModal('${emp.id}')"
+          class="${cfg.cardClass} rounded-2xl p-2.5 flex flex-col items-center justify-between text-center transition hover:brightness-[0.99] cursor-pointer"
+        >
+          <div class="w-full flex items-center justify-between">
+            <span class="text-[10px] font-semibold text-campeao-muted">${cfg.badgeText}</span>
+            ${cfg.icon}
+          </div>
+
+          <div class="my-1.5 flex flex-col items-center">
+            <div class="w-8 h-8 rounded-full bg-white border border-campeao-line flex items-center justify-center text-[11px] font-bold text-campeao-ink mb-1.5">
+              ${getInitials(emp.nome)}
+            </div>
+            <p class="text-xs font-semibold text-campeao-ink truncate max-w-[84px]">${firstName}</p>
+            <p class="text-[10px] text-campeao-muted truncate max-w-[84px]">${emp.cargo.split(' ')[0]}</p>
+          </div>
+
+          <span class="text-xs font-bold ${cfg.ptsClass} tabular-nums">${pts.toLocaleString('pt-BR')}</span>
+        </button>
+      `;
+    }
+
+    function renderProfileRow(emp, pos) {
+      const pts = getEmployeePeriodStats(emp).points;
+      return `
+        <button
+          onclick="openProfileModal('${emp.id}')"
+          class="w-full px-3.5 py-2.5 flex items-center gap-3 text-left hover:bg-campeao-surface/70 transition cursor-pointer"
+        >
+          <span class="w-5 text-xs font-semibold text-campeao-subtle tabular-nums">${pos}</span>
+
+          <div class="w-8 h-8 rounded-full bg-campeao-surface border border-campeao-line flex items-center justify-center text-[11px] font-semibold text-campeao-ink shrink-0">
+            ${getInitials(emp.nome)}
+          </div>
+
+          <div class="min-w-0 flex-1">
+            <p class="text-[13px] font-semibold text-campeao-ink truncate">${emp.nome}</p>
+            <p class="text-[11px] text-campeao-muted truncate">${emp.cargo}</p>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="text-xs font-semibold text-campeao-greenDark tabular-nums">${pts.toLocaleString('pt-BR')}</span>
+            ${ICONS.chevron}
+          </div>
+        </button>
+      `;
+    }
+
+    // =========================================================================
+    // 3. SCANNER — SIMPLES E DIRETO (FOTO / ANEXAR FOTO + OBSERVAÇÃO)
+    // =========================================================================
+
+    function renderScannerScreen() {
+      const hasPhoto = Boolean(appState.scanPhotoName);
+
+      return `
+        <div class="space-y-4">
+          <div class="pt-1">
+            <h1 class="text-lg font-bold tracking-tight text-campeao-ink">Scanner</h1>
+            <p class="text-[11px] text-campeao-muted">Envie a foto da nota e adicione uma observação</p>
+          </div>
+
+          <!-- Área Limpa da Foto / Preview -->
+          <div class="hairline-card rounded-3xl p-4 space-y-3">
+            ${hasPhoto ? `
+              <div class="rounded-2xl bg-campeao-greenSoft/70 border border-campeao-green/25 p-4 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-10 h-10 rounded-xl bg-white border border-campeao-green/20 flex items-center justify-center text-campeao-greenDark shrink-0">
+                    ${appState.scanPhotoSource === 'camera' ? ICONS.camera : ICONS.paperclip}
+                  </div>
+                  <div class="min-w-0">
+                    <p class="text-xs font-semibold text-campeao-ink truncate">${escapeHtml(appState.scanPhotoName)}</p>
+                    <p class="text-[10px] text-campeao-greenDark font-medium">
+                      ${appState.scanPhotoSource === 'camera' ? 'Capturada pela câmera' : 'Imagem anexada'}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onclick="clearScanPhoto()"
+                  class="px-2.5 py-1 rounded-lg text-[11px] font-medium text-campeao-muted hover:text-campeao-ink bg-white border border-campeao-line cursor-pointer"
+                >
+                  Trocar
+                </button>
+              </div>
+            ` : `
+              <div class="rounded-2xl border border-dashed border-campeao-line bg-campeao-surface/70 py-7 px-4 text-center space-y-1.5">
+                <div class="mx-auto w-10 h-10 rounded-2xl bg-white border border-campeao-line flex items-center justify-center text-campeao-greenDark">
+                  ${ICONS.camera}
+                </div>
+                <p class="text-xs font-semibold text-campeao-ink">Nenhuma foto selecionada</p>
+                <p class="text-[11px] text-campeao-muted">Tire uma foto da nota ou anexe da galeria</p>
+              </div>
+            `}
+
+            <!-- Dois Botões Principais: Tirar Foto ou Anexar Foto -->
+            <div class="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onclick="triggerScanCapture()"
+                class="btn-primary py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
+              >
+                ${ICONS.camera}
+                <span>Tirar Foto</span>
+              </button>
+
+              <button
+                type="button"
+                onclick="triggerScanAttach()"
+                class="btn-ghost py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
+              >
+                ${ICONS.paperclip}
+                <span>Anexar Foto</span>
+              </button>
+              <input
+                id="scanPhotoInput"
+                type="file"
+                accept="image/*"
+                capture="environment"
+                class="hidden"
+                onchange="handleAttachPhoto(event)"
+              />
+            </div>
+          </div>
+
+          <!-- Observação Abaixo -->
+          <div class="hairline-card rounded-3xl p-4 space-y-3">
+            <div>
+              <label for="scanEmployee" class="block text-xs font-semibold text-campeao-ink mb-1">Colaborador</label>
+              <select
+                id="scanEmployee"
+                onchange="appState.scanEmployeeId = this.value; saveAppState()"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-campeao-line bg-campeao-surface/50 text-xs text-campeao-ink"
+              >
+                <option value="">Selecione o colaborador</option>
+                ${appState.employees.map((employee) => `
+                  <option value="${escapeHtml(employee.id)}" ${appState.scanEmployeeId === employee.id ? 'selected' : ''}>
+                    ${escapeHtml(employee.nome)}
+                  </option>
+                `).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-campeao-ink mb-1">Observação</label>
+              <textarea
+                rows="3"
+                placeholder="Ex.: Carga conferida no pátio SIA, cliente aguardando..."
+                oninput="appState.scanObservation = this.value"
+                class="w-full px-3.5 py-2.5 rounded-2xl border border-campeao-line bg-campeao-surface/50 text-xs text-campeao-ink placeholder:text-campeao-subtle focus:outline-none focus:bg-white focus:border-campeao-green transition resize-none"
+              >${escapeHtml(appState.scanObservation)}</textarea>
+            </div>
+
+            <button
+              type="button"
+              onclick="submitSimpleScan()"
+              class="btn-primary w-full py-2.5 rounded-xl text-xs font-semibold cursor-pointer"
+            >
+              Enviar Nota
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    let pendingPhotoSource = 'camera';
+
+    function triggerScanCapture() {
+      pendingPhotoSource = 'camera';
+      document.getElementById('scanPhotoInput')?.click();
+    }
+
+    function triggerScanAttach() {
+      pendingPhotoSource = 'anexo';
+      document.getElementById('scanPhotoInput')?.click();
+    }
+
+    function handleAttachPhoto(event) {
+      const file = event.target?.files?.[0];
+      if (!file) return;
+      selectedPhotoFile = file;
+      appState.scanPhotoSource = pendingPhotoSource;
+      appState.scanPhotoName = file.name;
+      renderApp();
+      showToast(pendingPhotoSource === 'camera' ? 'Foto capturada.' : 'Foto anexada.');
+    }
+
+    function clearScanPhoto() {
+      selectedPhotoFile = null;
+      appState.scanPhotoSource = '';
+      appState.scanPhotoName = '';
+      renderApp();
+    }
+
+    function submitSimpleScan() {
+      if (!appState.scanPhotoName) {
+        showToast('Tire ou anexe uma foto antes de enviar.');
+        return;
+      }
+
+      if (IS_ANDROID_APP && window.AndroidApp) {
+        if (!appState.scanEmployeeId) {
+          showToast('Selecione o colaborador da nota.');
+          return;
+        }
+        if (!selectedPhotoFile) {
+          showToast('Selecione ou tire a foto novamente.');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const result = JSON.parse(
+              window.AndroidApp.submitScan(
+                appState.scanEmployeeId,
+                appState.scanPhotoName,
+                appState.scanObservation,
+                String(reader.result || '')
+              )
+            );
+            if (!result.success) {
+              showToast(result.message || 'Não foi possível registrar a nota.');
+              return;
+            }
+            appState.scanPhotoSource = '';
+            appState.scanPhotoName = '';
+            appState.scanObservation = '';
+            selectedPhotoFile = null;
+            applyNativeBootstrap();
+            appState.activeScreen = 'equipe';
+            appState.equipeTab = 'notas';
+            renderApp();
+            showToast(result.message);
+          } catch (error) {
+            console.error('Falha ao enviar a nota.', error);
+            showToast('Não foi possível enviar a nota. Tente novamente.');
+          }
+        };
+        reader.onerror = () => showToast('Não foi possível ler a foto selecionada.');
+        reader.readAsDataURL(selectedPhotoFile);
+        return;
+      }
+
+      const leader = getSortedEmployees()[0] || appState.employees[0];
+      const earnedPts = 145;
+      leader.pontosSemana += earnedPts;
+      leader.notas += 1;
+
+      appState.notes.unshift({
+        id: 'note-' + Date.now(),
+        autor: leader.nome,
+        titulo: `${appState.scanPhotoName} (+${earnedPts} pts)`,
+        detalhe: appState.scanObservation.trim() || 'Nota enviada sem observação adicional.',
+        tempo: 'Agora'
+      });
+
+      appState.scanPhotoSource = '';
+      appState.scanPhotoName = '';
+      appState.scanObservation = '';
+      selectedPhotoFile = null;
+      appState.activeScreen = 'ranking';
+      renderApp();
+      showToast(`Nota enviada (+${earnedPts} pts computados).`);
+    }
+
+    function selectOcrPreset(i) {
+      appState.ocrPresetIdx = i;
+      appState.ocrVolume = OCR_PRESETS[i].volumeM3;
+      appState.ocrPeso = OCR_PRESETS[i].pesoKg;
+      renderApp();
+    }
+
+    function confirmOcrPoints() {
+      const pts = calcularPontuacao(appState.ocrVolume, appState.ocrPeso);
+      const emp = appState.employees.find((e) => e.id === appState.ocrEmployeeId) || appState.employees[0];
+      const preset = OCR_PRESETS[appState.ocrPresetIdx];
+
+      emp.pontosSemana += pts;
+      emp.volumeM3 = Number((emp.volumeM3 + Number(appState.ocrVolume || 0)).toFixed(1));
+      emp.pesoKg += Number(appState.ocrPeso || 0);
+      emp.notas += 1;
+
+      appState.notes.unshift({
+        id: 'note-' + Date.now(),
+        autor: emp.nome,
+        titulo: `${preset.code} registrada (+${pts} pts)`,
+        detalhe: `${appState.ocrVolume} m³ • ${Number(appState.ocrPeso).toLocaleString('pt-BR')} kg`,
+        tempo: 'Agora'
+      });
+
+      appState.activeScreen = 'ranking';
+      renderApp();
+      showToast(`+${pts} pts adicionados para ${emp.nome}.`);
+    }
+
+    // =========================================================================
+    // 4. EQUIPE & NOTAS
+    // =========================================================================
+
+    function renderEquipeScreen() {
+      const isEquipe = appState.equipeTab === 'equipe';
+      const isAdmin = appState.userRole === 'adm';
+      const employeeForm = appState.employeeForm;
+      const noteForm = appState.noteForm;
+      const employees = appState.employees.filter((employee) => {
+        const matchesQuery = `${employee.nome} ${employee.matricula} ${employee.cargo} ${employee.setor}`
+          .toLowerCase()
+          .includes(appState.employeeSearch.toLowerCase());
+        return matchesQuery && (isAdmin || employee.ativo !== false);
+      });
+      const notes = appState.notes.filter((note) => {
+        return appState.noteStatusFilter === 'all' ||
+          (note.status || '') === appState.noteStatusFilter;
+      });
+
+      return `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between pt-1">
+            <div>
+              <h1 class="text-lg font-bold tracking-tight text-campeao-ink">Equipe & Notas</h1>
+              <p class="text-[11px] text-campeao-muted">Unidade Brasília-DF</p>
+            </div>
+
+            <div class="flex bg-white p-0.5 rounded-xl border border-campeao-line">
+              <button
+                onclick="appState.equipeTab = 'equipe'; renderApp();"
+                class="px-2.5 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer ${
+                  isEquipe ? 'bg-campeao-greenDark text-white' : 'text-campeao-muted'
+                }"
+              >
+                Equipe
+              </button>
+              <button
+                onclick="appState.equipeTab = 'notas'; renderApp();"
+                class="px-2.5 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer ${
+                  !isEquipe ? 'bg-campeao-greenDark text-white' : 'text-campeao-muted'
+                }"
+              >
+                Notas
+              </button>
+            </div>
+          </div>
+
+          ${isEquipe ? `
+            ${isAdmin ? `
+              <button onclick="startEmployeeEdit()" class="btn-primary w-full py-3 rounded-xl text-sm font-semibold">
+                + Cadastrar funcionário
+              </button>
+              ${employeeForm ? `
+                <form class="hairline-card rounded-2xl p-4 space-y-3" onsubmit="saveEmployeeFromForm(event)">
+                  <div class="flex items-center justify-between">
+                    <h2 class="text-sm font-bold text-campeao-ink">${employeeForm.id ? 'Editar funcionário' : 'Novo funcionário'}</h2>
+                    <button type="button" onclick="cancelEmployeeEdit()" class="text-xs font-semibold text-campeao-muted">Cancelar</button>
+                  </div>
+                  <label class="block text-xs font-semibold text-campeao-ink">Matrícula
+                    <input id="employeeCode" required maxlength="32" value="${escapeHtml(employeeForm.code)}"
+                      ${employeeForm.id ? 'readonly' : ''}
+                      oninput="appState.employeeForm.code=this.value"
+                      class="mt-1 w-full px-3 py-2.5 rounded-xl border border-campeao-line bg-white text-sm" />
+                  </label>
+                  <label class="block text-xs font-semibold text-campeao-ink">Nome completo
+                    <input id="employeeName" required maxlength="100" value="${escapeHtml(employeeForm.name)}"
+                      oninput="appState.employeeForm.name=this.value"
+                      class="mt-1 w-full px-3 py-2.5 rounded-xl border border-campeao-line bg-white text-sm" />
+                  </label>
+                  <div class="grid grid-cols-2 gap-2">
+                    <label class="block text-xs font-semibold text-campeao-ink">Cargo
+                      <input id="employeeJob" required maxlength="60" value="${escapeHtml(employeeForm.job)}"
+                        oninput="appState.employeeForm.job=this.value"
+                        class="mt-1 w-full px-3 py-2.5 rounded-xl border border-campeao-line bg-white text-sm" />
+                    </label>
+                    <label class="block text-xs font-semibold text-campeao-ink">Setor
+                      <input id="employeeSector" required maxlength="60" value="${escapeHtml(employeeForm.sector)}"
+                        oninput="appState.employeeForm.sector=this.value"
+                        class="mt-1 w-full px-3 py-2.5 rounded-xl border border-campeao-line bg-white text-sm" />
+                    </label>
+                  </div>
+                  <label class="block text-xs font-semibold text-campeao-ink">Situação
+                    <select id="employeeSituation" onchange="appState.employeeForm.situation=this.value"
+                      class="mt-1 w-full px-3 py-2.5 rounded-xl border border-campeao-line bg-white text-sm">
+                      ${['ATIVO', 'FERIAS', 'FOLGA', 'AFASTADO'].map((status) => `
+                        <option value="${status}" ${employeeForm.situation === status ? 'selected' : ''}>
+                          ${{ ATIVO: 'Ativo', FERIAS: 'Férias', FOLGA: 'Folga', AFASTADO: 'Afastado' }[status]}
+                        </option>
+                      `).join('')}
+                    </select>
+                  </label>
+                  <label class="block text-xs font-semibold text-campeao-ink">
+                    ${employeeForm.id ? 'Nova senha (opcional)' : 'Senha inicial'}
+                    <input id="employeePassword" type="password" minlength="6" ${employeeForm.id ? '' : 'required'}
+                      autocomplete="new-password" placeholder="Mínimo de 6 caracteres"
+                      oninput="appState.employeeForm.password=this.value"
+                      class="mt-1 w-full px-3 py-2.5 rounded-xl border border-campeao-line bg-white text-sm" />
+                  </label>
+                  <button type="submit" class="btn-primary w-full py-2.5 rounded-xl text-sm font-semibold">
+                    Salvar cadastro
+                  </button>
+                </form>
+              ` : ''}
+            ` : ''}
+            <label class="block text-xs font-semibold text-campeao-ink">Buscar na equipe
+              <input id="employeeSearch" value="${escapeHtml(appState.employeeSearch)}" oninput="updateEmployeeSearch(this.value)"
+                placeholder="Nome, matrícula, cargo ou setor"
+                class="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-campeao-line bg-white text-sm" />
+            </label>
+            <div class="hairline-card rounded-2xl divide-y divide-campeao-line overflow-hidden">
+              ${employees.length ? employees.map((emp) => `
+                <div class="px-3.5 py-3 flex items-center gap-3">
+                  <button type="button" onclick="openProfileModal('${emp.id}')"
+                    class="w-9 h-9 rounded-full bg-campeao-greenSoft border border-campeao-green/20 flex items-center justify-center text-[11px] font-semibold text-campeao-greenDark shrink-0">
+                    ${getInitials(emp.nome)}
+                  </button>
+                  <button type="button" onclick="openProfileModal('${emp.id}')" class="min-w-0 flex-1 text-left">
+                    <p class="text-[13px] font-semibold text-campeao-ink truncate">${escapeHtml(emp.nome)}</p>
+                    <p class="text-[11px] text-campeao-muted truncate">${escapeHtml(emp.matricula || '')} · ${escapeHtml(emp.cargo)} · ${escapeHtml(emp.setor)}</p>
+                  </button>
+                  <span class="text-[10px] font-semibold ${emp.ativo === false ? 'text-red-600' : 'text-campeao-greenDark'}">
+                    ${emp.ativo === false ? 'Inativo' : escapeHtml(emp.tier)}
+                  </span>
+                  ${isAdmin ? `
+                    <div class="flex flex-col gap-1">
+                      <button type="button" onclick="startEmployeeEdit('${emp.id}')" class="text-[10px] font-semibold text-campeao-greenDark">Editar</button>
+                      <button type="button" onclick="setEmployeeActive('${emp.id}', ${emp.ativo === false})"
+                        class="text-[10px] font-semibold ${emp.ativo === false ? 'text-campeao-greenDark' : 'text-red-600'}">
+                        ${emp.ativo === false ? 'Reativar' : 'Desativar'}
+                      </button>
+                    </div>
+                  ` : ''}
+                </div>
+              `).join('') : `
+                <p class="p-5 text-center text-sm text-campeao-muted">Nenhum funcionário encontrado.</p>
+              `}
+            </div>
+          ` : `
+            ${isAdmin ? `
+              <button type="button" onclick="startNoteEdit()" class="btn-primary w-full py-3 rounded-xl text-sm font-semibold">
+                + Cadastrar nota manualmente
+              </button>
+              ${noteForm ? `
+                <form class="hairline-card rounded-2xl p-4 space-y-3" onsubmit="saveNoteFromForm(event)">
+                  <div class="flex items-center justify-between">
+                    <h2 class="text-sm font-bold text-campeao-ink">${noteForm.id ? 'Editar nota' : 'Nova nota'}</h2>
+                    <button type="button" onclick="cancelNoteEdit()" class="text-xs font-semibold text-campeao-muted">Cancelar</button>
+                  </div>
+                  <label class="block text-xs font-semibold text-campeao-ink">Funcionário
+                    <select id="noteEmployee" required onchange="appState.noteForm.employeeId=this.value"
+                      class="mt-1 w-full px-3 py-2.5 rounded-xl border border-campeao-line bg-white text-sm">
+                      <option value="">Selecione</option>
+                      ${appState.employees.filter((employee) => employee.ativo !== false).map((employee) => `
+                        <option value="${escapeHtml(employee.id)}" ${noteForm.employeeId === employee.id ? 'selected' : ''}>
+                          ${escapeHtml(employee.nome)}
+                        </option>
+                      `).join('')}
+                    </select>
+                  </label>
+                  <label class="block text-xs font-semibold text-campeao-ink">Número da nota
+                    <input id="noteNumber" required maxlength="80" value="${escapeHtml(noteForm.number)}"
+                      oninput="appState.noteForm.number=this.value"
+                      class="mt-1 w-full px-3 py-2.5 rounded-xl border border-campeao-line bg-white text-sm" />
+                  </label>
+                  <div class="grid grid-cols-2 gap-2">
+                    ${[
+                      ['noteItemCount', 'Itens / SKUs', noteForm.itemCount, '1'],
+                      ['noteUnitCount', 'Unidades', noteForm.unitCount, '0.1'],
+                      ['noteVolumeM3', 'Volume (m³)', noteForm.volumeM3, '0.01'],
+                      ['noteAreaM2', 'Área (m²)', noteForm.areaM2, '0.01'],
+                      ['noteLinearMeters', 'Metros lineares', noteForm.linearMeters, '0.01'],
+                      ['noteBagCount', 'Sacos / volumes', noteForm.bagCount, '0.1'],
+                      ['noteExecutionMinutes', 'Tempo (min)', noteForm.executionMinutes, '1'],
+                      ['noteErrorCount', 'Erros', noteForm.errorCount, '1']
+                    ].map(([id, label, value, step]) => `
+                      <label class="block text-xs font-semibold text-campeao-ink">${label}
+                        <input id="${id}" type="number" min="0" step="${step}" value="${escapeHtml(value)}"
+                          class="mt-1 w-full px-3 py-2.5 rounded-xl border border-campeao-line bg-white text-sm" />
+                      </label>
+                    `).join('')}
+                  </div>
+                  <label class="block text-xs font-semibold text-campeao-ink">Observação
+                    <textarea id="noteObservation" rows="2" maxlength="500"
+                      class="mt-1 w-full px-3 py-2.5 rounded-xl border border-campeao-line bg-white text-sm">${escapeHtml(noteForm.observation)}</textarea>
+                  </label>
+                  <p class="text-[11px] text-campeao-muted">A pontuação será calculada e a nota aguardará aprovação do administrador.</p>
+                  <button type="submit" class="btn-primary w-full py-2.5 rounded-xl text-sm font-semibold">Salvar nota</button>
+                </form>
+              ` : ''}
+            ` : `
+              <div class="hairline-card rounded-2xl p-3 space-y-2">
+                <label class="block text-xs font-semibold text-campeao-ink">Funcionário
+                  <select id="observationEmployeeId" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-campeao-line bg-white text-sm">
+                    <option value="">Selecione</option>
+                    ${appState.employees.filter((employee) => employee.ativo !== false).map((employee) => `
+                      <option value="${escapeHtml(employee.id)}">${escapeHtml(employee.nome)}</option>
+                    `).join('')}
+                  </select>
+                </label>
+                <div class="flex gap-2">
+                  <input id="newNoteField" type="text" maxlength="160" placeholder="Adicionar observação..."
+                    class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-campeao-line bg-white text-sm" />
+                  <button onclick="addNote()" class="btn-primary px-3 rounded-xl text-xs font-semibold">Salvar</button>
+                </div>
+              </div>
+            `}
+            <label class="block text-xs font-semibold text-campeao-ink">Filtrar notas
+              <select onchange="appState.noteStatusFilter=this.value; renderApp()"
+                class="mt-1 w-full px-3 py-2.5 rounded-xl border border-campeao-line bg-white text-sm">
+                <option value="all" ${appState.noteStatusFilter === 'all' ? 'selected' : ''}>Todos os status</option>
+                ${[['PENDENTE', 'Pendente'], ['APROVADO', 'Aprovada'], ['REVISAR', 'Em revisão'], ['ESTORNADA', 'Estornada']].map(([value, label]) => `
+                  <option value="${value}" ${appState.noteStatusFilter === value ? 'selected' : ''}>${label}</option>
+                `).join('')}
+              </select>
+            </label>
+            <div class="space-y-2.5">
+              ${notes.length ? notes.map((note) => {
+                const noteId = note.noteId || String(note.id || '').replace('nota-', '');
+                const status = note.status || 'PENDENTE';
+                const statusLabel = {
+                  PENDENTE: 'Pendente',
+                  APROVADO: 'Aprovada',
+                  REVISAR: 'Em revisão',
+                  ESTORNADA: 'Estornada'
+                }[status] || status;
+                return `
+                  <article class="hairline-card rounded-2xl p-3.5 space-y-2">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="min-w-0">
+                        <p class="text-xs font-bold text-campeao-ink truncate">${escapeHtml(note.titulo)}</p>
+                        <p class="text-[11px] text-campeao-muted mt-0.5">${escapeHtml(note.autor)} · ${escapeHtml(note.tempo)}</p>
+                      </div>
+                      <span class="shrink-0 rounded-full px-2 py-1 text-[10px] font-semibold ${
+                        status === 'APROVADO' ? 'bg-green-50 text-green-800' :
+                        status === 'ESTORNADA' ? 'bg-red-50 text-red-700' :
+                        status === 'REVISAR' ? 'bg-amber-50 text-amber-800' :
+                        'bg-slate-100 text-slate-700'
+                      }">${escapeHtml(statusLabel)}</span>
+                    </div>
+                    <p class="text-[11px] text-campeao-muted">${escapeHtml(note.detalhe)}</p>
+                    ${note.noteId ? `
+                      <div class="flex flex-wrap gap-x-3 gap-y-1 text-[10px] font-medium text-campeao-muted">
+                        <span>${Number(note.points || 0).toLocaleString('pt-BR')} pts</span>
+                        <span>${Number(note.volumeM3 || 0).toLocaleString('pt-BR')} m³</span>
+                        <span>${Number(note.itemCount || 0)} itens</span>
+                      </div>
+                    ` : ''}
+                    ${isAdmin && note.noteId ? `
+                      <div class="flex flex-wrap gap-2 pt-1">
+                        <button onclick="startNoteEdit('${note.noteId}')" class="btn-ghost px-2.5 py-1.5 rounded-lg text-[10px] font-semibold">Editar</button>
+                        ${status !== 'APROVADO' && status !== 'ESTORNADA' ? `
+                          <button onclick="setNoteStatus('${note.noteId}', 'Aprovado')" class="btn-primary px-2.5 py-1.5 rounded-lg text-[10px] font-semibold">Aprovar</button>
+                        ` : ''}
+                        ${status === 'PENDENTE' || status === 'APROVADO' ? `
+                          <button onclick="setNoteStatus('${note.noteId}', 'Revisar')" class="btn-ghost px-2.5 py-1.5 rounded-lg text-[10px] font-semibold">Pedir revisão</button>
+                        ` : ''}
+                        ${status !== 'ESTORNADA' ? `
+                          <button onclick="beginCancelNote('${note.noteId}')" class="text-red-700 px-2 py-1.5 rounded-lg text-[10px] font-semibold">Estornar</button>
+                        ` : ''}
+                      </div>
+                      ${appState.noteCancelId === note.noteId ? `
+                        <div class="rounded-xl bg-red-50 border border-red-100 p-2.5 space-y-2">
+                          <label class="block text-[10px] font-semibold text-red-900">Motivo do estorno
+                            <input id="noteCancelReason" value="${escapeHtml(appState.noteCancelReason)}"
+                              oninput="appState.noteCancelReason=this.value" maxlength="250" required
+                              class="mt-1 w-full px-3 py-2 rounded-lg border border-red-200 bg-white text-xs" />
+                          </label>
+                          <div class="flex gap-2">
+                            <button onclick="cancelNoteFromForm('${note.noteId}')" class="bg-red-700 text-white px-3 py-1.5 rounded-lg text-[10px] font-semibold">Confirmar estorno</button>
+                            <button onclick="appState.noteCancelId=''; appState.noteCancelReason=''; renderApp()" class="text-xs text-campeao-muted">Voltar</button>
+                          </div>
+                        </div>
+                      ` : ''}
+                    ` : ''}
+                  </article>
+                `;
+              }).join('') : `
+                <div class="hairline-card rounded-2xl p-5 text-center text-sm text-campeao-muted">
+                  Nenhuma nota encontrada para este filtro.
+                </div>
+              `}
+            </div>
+            ${appState.observations.length ? `
+              <div class="space-y-2">
+                <h2 class="text-xs font-bold text-campeao-ink">Observações da equipe</h2>
+                ${appState.observations.slice(0, 20).map((observation) => `
+                  <div class="hairline-card rounded-xl p-3">
+                    <p class="text-xs font-semibold text-campeao-ink">${escapeHtml(observation.titulo)}</p>
+                    <p class="text-[11px] text-campeao-muted">${escapeHtml(observation.autor)} · ${escapeHtml(observation.tempo)}</p>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+          `}
+        </div>
+      `;
+    }
+
+    function startEmployeeEdit(employeeId = '') {
+      const employee = appState.employees.find((item) => item.id === employeeId);
+      appState.employeeForm = employee ? {
+        id: employee.id,
+        code: employee.matricula,
+        name: employee.nome,
+        job: employee.cargo,
+        sector: employee.setor,
+        situation: employee.situacao || (employee.ativo === false ? 'AFASTADO' : 'ATIVO'),
+        password: ''
+      } : {
+        id: '',
+        code: '',
+        name: '',
+        job: '',
+        sector: '',
+        situation: 'ATIVO',
+        password: ''
+      };
+      renderApp();
+    }
+
+    function cancelEmployeeEdit() {
+      appState.employeeForm = null;
+      renderApp();
+    }
+
+    function updateEmployeeSearch(value) {
+      const input = document.getElementById('employeeSearch');
+      const cursor = input?.selectionStart ?? value.length;
+      appState.employeeSearch = value;
+      renderApp();
+      const refreshedInput = document.getElementById('employeeSearch');
+      refreshedInput?.focus();
+      refreshedInput?.setSelectionRange(cursor, cursor);
+    }
+
+    function saveEmployeeFromForm(event) {
+      event.preventDefault();
+      const form = appState.employeeForm;
+      if (!form) return;
+      if (IS_ANDROID_APP && window.AndroidApp) {
+        try {
+          const result = JSON.parse(window.AndroidApp.saveEmployee(
+            form.id,
+            form.code,
+            form.name,
+            form.job,
+            form.sector,
+            form.situation,
+            form.password
+          ));
+          if (!result.success) {
+            showToast(result.message || 'Não foi possível salvar o cadastro.');
+            return;
+          }
+          appState.employeeForm = null;
+          applyNativeBootstrap();
+          renderApp();
+          showToast(result.message);
+        } catch (error) {
+          console.error('Falha ao salvar funcionário.', error);
+          showToast('Não foi possível salvar o cadastro do funcionário.');
+        }
+        return;
+      }
+      const employee = {
+        ...form,
+        id: form.id || `emp-${Date.now()}`,
+        matricula: form.code,
+        nome: form.name,
+        cargo: form.job,
+        setor: form.sector,
+        ativo: form.situation !== 'AFASTADO',
+        pontosSemana: 0,
+        volumeM3: 0,
+        notas: 0,
+        tier: 'Bronze'
+      };
+      const index = appState.employees.findIndex((item) => item.id === form.id);
+      if (index >= 0) appState.employees[index] = { ...appState.employees[index], ...employee };
+      else appState.employees.push(employee);
+      appState.employeeForm = null;
+      renderApp();
+      showToast('Cadastro salvo.');
+    }
+
+    function setEmployeeActive(employeeId, active) {
+      if (IS_ANDROID_APP && window.AndroidApp) {
+        try {
+          const result = JSON.parse(window.AndroidApp.setEmployeeActive(employeeId, active));
+          if (!result.success) {
+            showToast(result.message || 'Não foi possível atualizar o funcionário.');
+            return;
+          }
+          applyNativeBootstrap();
+          renderApp();
+          showToast(result.message);
+        } catch (error) {
+          console.error('Falha ao atualizar situação do funcionário.', error);
+          showToast('Não foi possível atualizar a situação do funcionário.');
+        }
+        return;
+      }
+      const employee = appState.employees.find((item) => item.id === employeeId);
+      if (employee) {
+        employee.ativo = active;
+        employee.situacao = active ? 'ATIVO' : 'AFASTADO';
+        renderApp();
+      }
+    }
+
+    function startNoteEdit(noteId = '') {
+      const note = appState.notes.find((item) => item.noteId === noteId);
+      appState.noteForm = note ? {
+        id: note.noteId,
+        employeeId: note.employeeId,
+        number: note.titulo,
+        itemCount: note.itemCount || 0,
+        unitCount: note.unitCount || 0,
+        volumeM3: note.volumeM3 || 0,
+        areaM2: note.areaM2 || 0,
+        linearMeters: note.linearMeters || 0,
+        bagCount: note.bagCount || 0,
+        executionMinutes: note.executionMinutes || 0,
+        errorCount: note.errorCount || 0,
+        observation: note.observation || note.detalhe || ''
+      } : {
+        id: '',
+        employeeId: '',
+        number: '',
+        itemCount: 0,
+        unitCount: 0,
+        volumeM3: 0,
+        areaM2: 0,
+        linearMeters: 0,
+        bagCount: 0,
+        executionMinutes: 0,
+        errorCount: 0,
+        observation: ''
+      };
+      renderApp();
+    }
+
+    function cancelNoteEdit() {
+      appState.noteForm = null;
+      renderApp();
+    }
+
+    function saveNoteFromForm(event) {
+      event.preventDefault();
+      const form = appState.noteForm;
+      if (!form) return;
+      const values = [
+        Number(document.getElementById('noteItemCount').value),
+        Number(document.getElementById('noteUnitCount').value),
+        Number(document.getElementById('noteVolumeM3').value),
+        Number(document.getElementById('noteAreaM2').value),
+        Number(document.getElementById('noteLinearMeters').value),
+        Number(document.getElementById('noteBagCount').value),
+        Number(document.getElementById('noteExecutionMinutes').value),
+        Number(document.getElementById('noteErrorCount').value)
+      ];
+      if (values.some((value) => !Number.isFinite(value) || value < 0)) {
+        showToast('Informe valores numéricos válidos, iguais ou maiores que zero.');
+        return;
+      }
+      if (IS_ANDROID_APP && window.AndroidApp) {
+        try {
+          const result = JSON.parse(window.AndroidApp.saveManualNote(
+            form.id,
+            form.employeeId,
+            form.number,
+            values[0],
+            values[1],
+            values[2],
+            values[3],
+            values[4],
+            values[5],
+            values[6],
+            values[7],
+            document.getElementById('noteObservation').value
+          ));
+          if (!result.success) {
+            showToast(result.message || 'Não foi possível salvar a nota.');
+            return;
+          }
+          appState.noteForm = null;
+          appState.noteStatusFilter = 'all';
+          applyNativeBootstrap();
+          renderApp();
+          showToast(result.message);
+        } catch (error) {
+          console.error('Falha ao salvar nota.', error);
+          showToast('Não foi possível salvar a nota.');
+        }
+        return;
+      }
+      showToast('O cadastro manual de notas está disponível no aplicativo.');
+    }
+
+    function setNoteStatus(noteId, status) {
+      if (!IS_ANDROID_APP || !window.AndroidApp) return;
+      try {
+        const result = JSON.parse(window.AndroidApp.setNotaAuditStatus(noteId, status));
+        if (!result.success) {
+          showToast(result.message || 'Não foi possível atualizar a auditoria.');
+          return;
+        }
+        applyNativeBootstrap();
+        renderApp();
+        showToast(result.message);
+      } catch (error) {
+        console.error('Falha na auditoria da nota.', error);
+        showToast('Não foi possível atualizar a auditoria da nota.');
+      }
+    }
+
+    function beginCancelNote(noteId) {
+      appState.noteCancelId = noteId;
+      appState.noteCancelReason = '';
+      renderApp();
+    }
+
+    function cancelNoteFromForm(noteId) {
+      if (!appState.noteCancelReason.trim()) {
+        showToast('Informe o motivo do estorno.');
+        return;
+      }
+      try {
+        const result = JSON.parse(window.AndroidApp.cancelNote(noteId, appState.noteCancelReason));
+        if (!result.success) {
+          showToast(result.message || 'Não foi possível estornar a nota.');
+          return;
+        }
+        appState.noteCancelId = '';
+        appState.noteCancelReason = '';
+        appState.noteStatusFilter = 'all';
+        applyNativeBootstrap();
+        renderApp();
+        showToast(result.message);
+      } catch (error) {
+        console.error('Falha ao estornar nota.', error);
+        showToast('Não foi possível estornar a nota.');
+      }
+    }
+
+    function addNote() {
+      const el = document.getElementById('newNoteField');
+      if (!el || !el.value.trim()) return;
+      if (IS_ANDROID_APP && window.AndroidApp) {
+        const employeeId = document.getElementById('observationEmployeeId')?.value;
+        const employee = appState.employees.find((item) => item.id === employeeId);
+        if (!employee) {
+          showToast('Selecione o funcionário relacionado à observação.');
+          return;
+        }
+        try {
+          const result = JSON.parse(window.AndroidApp.addObservation(employee.id, el.value.trim()));
+          if (!result.success) {
+            showToast(result.message || 'Não foi possível salvar a observação.');
+            return;
+          }
+          el.value = '';
+          applyNativeBootstrap();
+          renderApp();
+          showToast(result.message);
+        } catch (error) {
+          console.error('Falha ao salvar observação.', error);
+          showToast('Não foi possível salvar a observação.');
+        }
+        return;
+      }
+      appState.notes.unshift({
+        id: 'note-' + Date.now(),
+        autor: 'Equipe Brasília',
+        titulo: el.value.trim(),
+        detalhe: 'Registro operacional.',
+        tempo: 'Agora'
+      });
+      renderApp();
+      showToast('Observação adicionada.');
+    }
+
+    // =========================================================================
+    // 5. RELATÓRIOS — EXCLUSIVO ADM + GRÁFICO COMPARATIVO MULTI-SÉRIE
+    // =========================================================================
+
+    function getReportData() {
+      const monthCount = appState.reportWindow === '3m' ? 3 : 6;
+      const start = new Date();
+      start.setDate(1);
+      start.setHours(0, 0, 0, 0);
+      start.setMonth(start.getMonth() - monthCount + 1);
+      const employees = appState.employees.filter((employee) =>
+        appState.reportSector === 'geral' || employee.setor === appState.reportSector
+      );
+      const employeeIds = new Set(employees.map((employee) => String(employee.id)));
+      const notes = appState.notes.filter((note) => {
+        const time = Number(note.createdAt);
+        return note.noteId &&
+          Number.isFinite(time) &&
+          time >= start.getTime() &&
+          (appState.reportSector === 'geral' || employeeIds.has(String(note.employeeId)));
+      });
+      return { employees, notes, start, monthCount };
+    }
+
+    function renderMonthlyPerformanceChart(notes, monthCount) {
+      const months = [];
+      const start = new Date();
+      start.setDate(1);
+      start.setHours(0, 0, 0, 0);
+      start.setMonth(start.getMonth() - monthCount + 1);
+      for (let index = 0; index < monthCount; index += 1) {
+        const date = new Date(start);
+        date.setMonth(start.getMonth() + index);
+        months.push({
+          date,
+          label: date.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', ''),
+          points: 0,
+          count: 0
+        });
+      }
+      notes.filter((note) => note.status === 'APROVADO').forEach((note) => {
+        const date = new Date(Number(note.createdAt));
+        const month = months.find((entry) =>
+          entry.date.getMonth() === date.getMonth() &&
+          entry.date.getFullYear() === date.getFullYear()
+        );
+        if (month) {
+          month.points += Number(note.points) || 0;
+          month.count += 1;
+        }
+      });
+      const max = Math.max(1, ...months.map((month) => month.points));
+      return `
+        <div class="grid gap-2 items-end h-36 pt-4" style="grid-template-columns:repeat(${monthCount},minmax(0,1fr))">
+          ${months.map((month) => `
+            <div class="h-full flex flex-col items-center justify-end gap-1.5">
+              <span class="text-[9px] font-semibold text-campeao-muted">${month.points.toLocaleString('pt-BR')}</span>
+              <div class="w-full max-w-8 rounded-t-lg bg-campeao-greenDark/90" style="height:${Math.max(3, month.points / max * 78)}%"></div>
+              <span class="text-[9px] text-campeao-muted">${month.label}</span>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderRelatoriosScreen() {
+      if (appState.userRole !== 'adm') {
+        return `
+          <div class="pt-10 pb-6 px-2 text-center space-y-4">
+            <div class="mx-auto w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-campeao-amber">
+              ${ICONS.lock}
+            </div>
+            <h2 class="text-base font-bold text-campeao-ink">Área exclusiva do administrador</h2>
+          </div>
+        `;
+      }
+      const { employees, notes, start, monthCount } = getReportData();
+      const approved = notes.filter((note) => note.status === 'APROVADO');
+      const pendingCount = notes.filter((note) =>
+        note.status === 'PENDENTE' || note.status === 'REVISAR'
+      ).length;
+      const points = approved.reduce((total, note) => total + (Number(note.points) || 0), 0);
+      const volume = approved.reduce((total, note) => total + (Number(note.volumeM3) || 0), 0);
+      const sectors = [...new Set(appState.employees.map((employee) => employee.setor).filter(Boolean))].sort();
+      const perEmployee = employees.map((employee) => {
+        const employeeNotes = approved.filter((note) => note.employeeId === String(employee.id));
+        return {
+          ...employee,
+          approvedPoints: employeeNotes.reduce((total, note) => total + (Number(note.points) || 0), 0),
+          approvedNotes: employeeNotes.length,
+          approvedVolume: employeeNotes.reduce((total, note) => total + (Number(note.volumeM3) || 0), 0)
+        };
+      }).sort((a, b) =>
+        (b.approvedPoints + (Number(b.pontosAjusteAdm) || 0)) -
+        (a.approvedPoints + (Number(a.pontosAjusteAdm) || 0))
+      );
+      const pendingNotes = notes.filter((note) =>
+        note.status === 'PENDENTE' || note.status === 'REVISAR'
+      );
+
+      return `
+        <div class="space-y-4 pb-2">
+          <div class="flex items-start justify-between gap-2 pt-1">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <h1 class="text-lg font-bold tracking-tight text-campeao-ink">Painel gerencial</h1>
+                <span class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase bg-campeao-greenSoft text-campeao-greenDark">ADM</span>
+              </div>
+              <p class="text-[11px] text-campeao-muted">Dados salvos neste aparelho · desde ${start.toLocaleDateString('pt-BR')}</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="setReportWindow('3m')" class="py-2 rounded-xl text-xs font-semibold border ${appState.reportWindow === '3m' ? 'bg-campeao-greenDark text-white border-campeao-greenDark' : 'bg-white text-campeao-muted border-campeao-line'}">Últimos 3 meses</button>
+            <button onclick="setReportWindow('6m')" class="py-2 rounded-xl text-xs font-semibold border ${appState.reportWindow === '6m' ? 'bg-campeao-greenDark text-white border-campeao-greenDark' : 'bg-white text-campeao-muted border-campeao-line'}">Últimos 6 meses</button>
+          </div>
+
+          <div class="flex gap-2 overflow-x-auto pb-1">
+            ${[['geral', 'Todos os setores'], ...sectors.map((sector) => [sector, sector])].map(([value, label]) => `
+              <button onclick="setReportSector('${escapeHtml(value)}')"
+                class="shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-semibold border ${appState.reportSector === value ? 'bg-campeao-ink text-white border-campeao-ink' : 'bg-white text-campeao-muted border-campeao-line'}">
+                ${escapeHtml(label)}
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div class="hairline-card rounded-2xl p-3">
+              <p class="text-[10px] text-campeao-muted">Pontos aprovados</p>
+              <p class="text-base font-bold text-campeao-greenDark mt-1">${points.toLocaleString('pt-BR')}</p>
+            </div>
+            <div class="hairline-card rounded-2xl p-3">
+              <p class="text-[10px] text-campeao-muted">Volume aprovado</p>
+              <p class="text-base font-bold text-campeao-amber mt-1">${volume.toLocaleString('pt-BR', { maximumFractionDigits: 2 })} m³</p>
+            </div>
+            <div class="hairline-card rounded-2xl p-3">
+              <p class="text-[10px] text-campeao-muted">Notas aprovadas</p>
+              <p class="text-base font-bold text-campeao-ink mt-1">${approved.length}</p>
+            </div>
+            <div class="hairline-card rounded-2xl p-3">
+              <p class="text-[10px] text-campeao-muted">Aguardando auditoria</p>
+              <p class="text-base font-bold ${pendingCount ? 'text-amber-700' : 'text-campeao-greenDark'} mt-1">${pendingCount}</p>
+            </div>
+          </div>
+
+          <section class="hairline-card rounded-2xl p-3.5">
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <h2 class="text-xs font-bold text-campeao-ink">Meta semanal da unidade</h2>
+                <p class="text-[10px] text-campeao-muted mt-0.5">Ajuste em blocos de 200 pontos.</p>
+              </div>
+              <span class="text-sm font-bold text-campeao-greenDark whitespace-nowrap">
+                ${Number(appState.admMetaSemanal || 0).toLocaleString('pt-BR')} pts
+              </span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 mt-3">
+              <button onclick="updateAdmMeta(-200)" class="btn-ghost py-2 rounded-xl text-xs font-semibold">− 200 pts</button>
+              <button onclick="updateAdmMeta(200)" class="btn-primary py-2 rounded-xl text-xs font-semibold">+ 200 pts</button>
+            </div>
+          </section>
+
+          <section class="hairline-card rounded-2xl p-3.5">
+            <h2 class="text-xs font-bold text-campeao-ink">Pontos aprovados por mês</h2>
+            <p class="text-[10px] text-campeao-muted mt-0.5">Somente notas aprovadas no período selecionado.</p>
+            ${renderMonthlyPerformanceChart(notes, monthCount)}
+          </section>
+
+          <section class="hairline-card rounded-2xl overflow-hidden">
+            <div class="px-3.5 py-3 bg-campeao-surface/60">
+              <h2 class="text-xs font-bold text-campeao-ink">Desempenho por funcionário</h2>
+              <p class="text-[10px] text-campeao-muted mt-0.5">Inclui pontos de ajuste concedidos pela administração.</p>
+            </div>
+            ${perEmployee.length ? perEmployee.map((employee, index) => `
+              <div class="px-3.5 py-3 border-t border-campeao-line flex items-center gap-3">
+                <span class="w-7 text-xs font-bold text-campeao-muted">${index + 1}º</span>
+                <div class="min-w-0 flex-1">
+                  <p class="text-xs font-semibold text-campeao-ink truncate">${escapeHtml(employee.nome)}</p>
+                  <p class="text-[10px] text-campeao-muted">${employee.approvedNotes} notas · ${employee.approvedVolume.toLocaleString('pt-BR', { maximumFractionDigits: 2 })} m³</p>
+                  ${Number(employee.pontosAjusteAdm) > 0 ? `<p class="text-[10px] text-campeao-muted">Ajustes ADM: +${Number(employee.pontosAjusteAdm).toLocaleString('pt-BR')} pts</p>` : ''}
+                </div>
+                <div class="flex flex-col items-end gap-1">
+                  <span class="text-xs font-bold text-campeao-greenDark">${(employee.approvedPoints + (Number(employee.pontosAjusteAdm) || 0)).toLocaleString('pt-BR')} pts</span>
+                  <button onclick="adjustAdmBonus('${employee.id}', 50)" class="btn-ghost px-2 py-1 rounded-lg text-[10px] font-semibold whitespace-nowrap">+50 pts</button>
+                </div>
+              </div>
+            `).join('') : '<p class="p-4 text-xs text-campeao-muted">Nenhum funcionário cadastrado.</p>'}
+          </section>
+
+          <section class="space-y-2">
+            <div>
+              <h2 class="text-sm font-bold text-campeao-ink">Auditoria de notas</h2>
+              <p class="text-[10px] text-campeao-muted">Aprovações e revisões atualizam o ranking imediatamente.</p>
+            </div>
+            ${pendingNotes.length ? pendingNotes.map((note) => `
+              <article class="hairline-card rounded-xl p-3 space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <p class="text-xs font-bold text-campeao-ink truncate">${escapeHtml(note.titulo)}</p>
+                    <p class="text-[10px] text-campeao-muted">${escapeHtml(note.autor)} · ${new Date(Number(note.createdAt)).toLocaleDateString('pt-BR')}</p>
+                  </div>
+                  <span class="text-[10px] font-semibold ${note.status === 'REVISAR' ? 'text-amber-700' : 'text-campeao-muted'}">${note.status === 'REVISAR' ? 'Em revisão' : 'Pendente'}</span>
+                </div>
+                <p class="text-[10px] text-campeao-muted">${Number(note.points || 0).toLocaleString('pt-BR')} pts calculados · ${Number(note.volumeM3 || 0).toLocaleString('pt-BR')} m³</p>
+                <div class="flex gap-2">
+                  <button onclick="setNoteStatus('${note.noteId}', 'Aprovado')" class="btn-primary px-3 py-1.5 rounded-lg text-[10px] font-semibold">Aprovar</button>
+                  <button onclick="setNoteStatus('${note.noteId}', 'Revisar')" class="btn-ghost px-3 py-1.5 rounded-lg text-[10px] font-semibold">Manter em revisão</button>
+                  <button onclick="selectScreen('equipe'); appState.equipeTab='notas'; startNoteEdit('${note.noteId}')" class="btn-ghost px-3 py-1.5 rounded-lg text-[10px] font-semibold">Editar</button>
+                </div>
+              </article>
+            `).join('') : `
+              <div class="hairline-card rounded-xl p-4 text-center text-xs text-campeao-muted">
+                Todas as notas do período estão auditadas.
+              </div>
+            `}
+          </section>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="exportReport('CSV')" class="btn-ghost py-2.5 rounded-xl text-xs font-semibold">Baixar CSV</button>
+            <button onclick="exportReport('PDF')" class="btn-primary py-2.5 rounded-xl text-xs font-semibold">Imprimir relatório</button>
+          </div>
+          ${appState.exportedAt ? `<p class="text-center text-[11px] font-medium text-campeao-greenDark">Relatório ${appState.exportedFormat} gerado às ${appState.exportedAt}</p>` : ''}
+        </div>
+      `;
+    }
+
+    function renderLegendToggle(seriesKey, label, styleType) {
+      const visible = appState.visibleSeries[seriesKey];
+      let iconSvg = '';
+      if (styleType === 'solid-blue') {
+        iconSvg = `
+          <svg class="w-6 h-3 shrink-0" viewBox="0 0 28 12">
+            <line x1="5" y1="6" x2="23" y2="6" stroke="#60A5FA" stroke-width="2"/>
+            <circle cx="5" cy="6" r="4.5" fill="#60A5FA"/>
+            <circle cx="23" cy="6" r="4.5" fill="#60A5FA"/>
+          </svg>
+        `;
+      } else if (styleType === 'hollow-red') {
+        iconSvg = `
+          <svg class="w-6 h-3 shrink-0" viewBox="0 0 28 12">
+            <line x1="5" y1="6" x2="23" y2="6" stroke="#DC2626" stroke-width="2"/>
+            <circle cx="5" cy="6" r="4" fill="#FFFFFF" stroke="#DC2626" stroke-width="2"/>
+            <circle cx="23" cy="6" r="4" fill="#FFFFFF" stroke="#DC2626" stroke-width="2"/>
+          </svg>
+        `;
+      } else {
+        iconSvg = `
+          <svg class="w-6 h-3 shrink-0" viewBox="0 0 28 12">
+            <line x1="5" y1="6" x2="23" y2="6" stroke="#FACC15" stroke-width="2"/>
+            <circle cx="5" cy="6" r="4.5" fill="#FACC15"/>
+            <circle cx="23" cy="6" r="4.5" fill="#FACC15"/>
+          </svg>
+        `;
+      }
+
+      return `
+        <button
+          type="button"
+          onclick="toggleReportSeries('${seriesKey}')"
+          class="flex items-center justify-center gap-1.5 px-2 py-1 rounded-xl border text-[10px] font-semibold transition cursor-pointer ${
+            visible
+              ? 'bg-campeao-surface/80 border-campeao-line text-campeao-ink'
+              : 'bg-white border-dashed border-campeao-line text-campeao-subtle opacity-55'
+          }"
+        >
+          ${iconSvg}
+          <span>${label}</span>
+        </button>
+      `;
+    }
+
+    function getSelectedPointSummary(months, sA, sB, sC) {
+      const idx = Math.min(appState.selectedChartPoint.index, months.length - 1);
+      const ser = appState.selectedChartPoint.series;
+      const month = months[idx] || months[0];
+      if (ser === 'A') return { badge: `${month} • Vol: ${sA[idx].toFixed(1)}k` };
+      if (ser === 'C') return { badge: `${month} • Ent: ${sC[idx].toFixed(1)}k` };
+      return { badge: `${month} • Meta: ${sB[idx].toFixed(1)}k` };
+    }
+
+    function renderReferenceLineChartSvg(months, sA, sB, sC) {
+      const W = 316;
+      const H = 198;
+      const padL = 26;
+      const padR = 22;
+      const padT = 16;
+      const padB = 26;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const maxY = 12;
+
+      const xFor = (i) => {
+        if (months.length === 1) return padL + plotW / 2;
+        return padL + 14 + (i * (plotW - 24)) / (months.length - 1);
+      };
+      const yFor = (v) => padT + plotH - (v / maxY) * plotH;
+
+      const yTicks = [0, 2, 4, 6, 8, 10, 12];
+
+      const peakBIdx = sB.indexOf(Math.max(...sB));
+      const peakAIdx = sA.indexOf(Math.max(...sA));
+      const peakCIdx = sC.indexOf(Math.max(...sC));
+
+      const polyPoints = (arr) =>
+        arr.map((v, i) => `${xFor(i).toFixed(1)},${yFor(v).toFixed(1)}`).join(' ');
+
+      return `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto select-none">
+          <defs>
+            <marker id="axisArrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+              <path d="M0,0 L6,3 L0,6 Z" fill="#1F2937" />
+            </marker>
+          </defs>
+
+          ${yTicks.map((tick) => {
+            const y = yFor(tick).toFixed(1);
+            return `
+              ${tick > 0 ? `<line x1="${padL}" y1="${y}" x2="${W - 10}" y2="${y}" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="2,2.5" />` : ''}
+              <text x="${padL - 5}" y="${Number(y) + 3}" text-anchor="end" font-size="8.5" fill="#4B5563" font-weight="500">${tick}</text>
+            `;
+          }).join('')}
+
+          ${months.map((m, i) => {
+            const x = xFor(i).toFixed(1);
+            return `
+              <line x1="${x}" y1="${padT - 4}" x2="${x}" y2="${padT + plotH}" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="2,2.5" />
+              <text x="${x}" y="${H - 8}" text-anchor="middle" font-size="8.5" fill="#374151" font-weight="500">${m}</text>
+            `;
+          }).join('')}
+
+          <line x1="${padL}" y1="${padT + plotH}" x2="${padL}" y2="${padT - 8}" stroke="#1F2937" stroke-width="1.4" marker-end="url(#axisArrow)" />
+          <line x1="${padL}" y1="${padT + plotH}" x2="${W - 8}" y2="${padT + plotH}" stroke="#1F2937" stroke-width="1.4" marker-end="url(#axisArrow)" />
+          <text x="${W - 6}" y="${H - 8}" text-anchor="end" font-size="8" fill="#4B5563" font-weight="600">Mês</text>
+
+          ${appState.visibleSeries.B ? `
+            <line x1="${padL}" y1="${yFor(sB[peakBIdx]).toFixed(1)}" x2="${xFor(peakBIdx).toFixed(1)}" y2="${yFor(sB[peakBIdx]).toFixed(1)}" stroke="#DC2626" stroke-width="1.2" stroke-dasharray="2,2.5" />
+          ` : ''}
+          ${appState.visibleSeries.A ? `
+            <line x1="${padL}" y1="${yFor(sA[peakAIdx]).toFixed(1)}" x2="${xFor(peakAIdx).toFixed(1)}" y2="${yFor(sA[peakAIdx]).toFixed(1)}" stroke="#60A5FA" stroke-width="1.2" stroke-dasharray="2,2.5" />
+          ` : ''}
+          ${appState.visibleSeries.C ? `
+            <line x1="${padL}" y1="${yFor(sC[peakCIdx]).toFixed(1)}" x2="${xFor(peakCIdx).toFixed(1)}" y2="${yFor(sC[peakCIdx]).toFixed(1)}" stroke="#EAB308" stroke-width="1.2" stroke-dasharray="2,2.5" />
+          ` : ''}
+
+          ${appState.visibleSeries.C ? `
+            <polyline fill="none" stroke="#FACC15" stroke-width="2" points="${polyPoints(sC)}" />
+            ${sC.map((v, i) => {
+              const isSel = appState.selectedChartPoint.series === 'C' && appState.selectedChartPoint.index === i;
+              return `
+                <circle
+                  cx="${xFor(i).toFixed(1)}"
+                  cy="${yFor(v).toFixed(1)}"
+                  r="${isSel ? 6 : 4.8}"
+                  fill="#FACC15"
+                  stroke="${isSel ? '#854D0E' : 'none'}"
+                  stroke-width="${isSel ? 1.5 : 0}"
+                  class="cursor-pointer"
+                  onclick="selectChartPoint('C', ${i})"
+                />
+              `;
+            }).join('')}
+          ` : ''}
+
+          ${appState.visibleSeries.A ? `
+            <polyline fill="none" stroke="#60A5FA" stroke-width="2" points="${polyPoints(sA)}" />
+            ${sA.map((v, i) => {
+              const isSel = appState.selectedChartPoint.series === 'A' && appState.selectedChartPoint.index === i;
+              return `
+                <circle
+                  cx="${xFor(i).toFixed(1)}"
+                  cy="${yFor(v).toFixed(1)}"
+                  r="${isSel ? 6 : 4.8}"
+                  fill="#60A5FA"
+                  stroke="${isSel ? '#1E40AF' : 'none'}"
+                  stroke-width="${isSel ? 1.5 : 0}"
+                  class="cursor-pointer"
+                  onclick="selectChartPoint('A', ${i})"
+                />
+              `;
+            }).join('')}
+          ` : ''}
+
+          ${appState.visibleSeries.B ? `
+            <polyline fill="none" stroke="#DC2626" stroke-width="2" points="${polyPoints(sB)}" />
+            ${sB.map((v, i) => {
+              const isSel = appState.selectedChartPoint.series === 'B' && appState.selectedChartPoint.index === i;
+              return `
+                <circle
+                  cx="${xFor(i).toFixed(1)}"
+                  cy="${yFor(v).toFixed(1)}"
+                  r="${isSel ? 5.6 : 4.5}"
+                  fill="#FFFFFF"
+                  stroke="#DC2626"
+                  stroke-width="${isSel ? 2.6 : 2}"
+                  class="cursor-pointer"
+                  onclick="selectChartPoint('B', ${i})"
+                />
+              `;
+            }).join('')}
+          ` : ''}
+        </svg>
+      `;
+    }
+
+    function setReportSector(sector) {
+      appState.reportSector = sector;
+      renderApp();
+    }
+
+    function setReportWindow(win) {
+      appState.reportWindow = win === '3m' ? '3m' : '6m';
+      renderApp();
+    }
+
+    function toggleReportSeries(key) {
+      const next = { ...appState.visibleSeries, [key]: !appState.visibleSeries[key] };
+      if (!next.A && !next.B && !next.C) return;
+      appState.visibleSeries = next;
+      renderApp();
+    }
+
+    function selectChartPoint(series, index) {
+      appState.selectedChartPoint = { series, index };
+      renderApp();
+    }
+
+    function exportReport(format = 'PDF') {
+      if (format === 'CSV') {
+        const { employees, notes, start } = getReportData();
+        const escapeCsv = (value) => `"${String(value ?? '').replace(/"/g, '""')}"`;
+        const approved = notes.filter((note) => note.status === 'APROVADO');
+        const pending = notes.filter((note) => note.status === 'PENDENTE' || note.status === 'REVISAR');
+        const approvedPoints = approved.reduce((total, note) => total + (Number(note.points) || 0), 0);
+        const approvedVolume = approved.reduce((total, note) => total + (Number(note.volumeM3) || 0), 0);
+        const employeeSummary = employees.map((employee) => {
+          const employeeNotes = approved.filter((note) => note.employeeId === String(employee.id));
+          const points = employeeNotes.reduce((total, note) => total + (Number(note.points) || 0), 0);
+          const adjustment = Number(employee.pontosAjusteAdm) || 0;
+          return [
+            employee.matricula,
+            employee.nome,
+            employee.setor,
+            employeeNotes.length,
+            points,
+            adjustment,
+            points + adjustment,
+            employeeNotes.reduce((total, note) => total + (Number(note.volumeM3) || 0), 0)
+          ];
+        }).sort((a, b) => b[6] - a[6]);
+        const rows = [
+          ['Relatório gerencial SantriRank'],
+          ['Período inicial', start.toLocaleDateString('pt-BR')],
+          ['Setor', appState.reportSector === 'geral' ? 'Todos os setores' : appState.reportSector],
+          ['Gerado em', new Date().toLocaleString('pt-BR')],
+          [],
+          ['Resumo'],
+          ['Funcionários', employees.length],
+          ['Notas aprovadas', approved.length],
+          ['Notas pendentes / em revisão', pending.length],
+          ['Pontos aprovados', approvedPoints],
+          ['Volume aprovado (m³)', approvedVolume],
+          [],
+          ['Desempenho por funcionário'],
+          ['Matrícula', 'Funcionário', 'Setor', 'Notas aprovadas', 'Pontos aprovados', 'Ajustes ADM', 'Total no ranking', 'Volume aprovado (m³)'],
+          ...employeeSummary,
+          [],
+          ['Detalhamento das notas'],
+          ['Número da nota', 'Data', 'Matrícula', 'Colaborador', 'Setor', 'Status', 'Pontos', 'Itens', 'Unidades', 'Volume m³', 'Área m²', 'Metros lineares', 'Sacos', 'Erros', 'Observação'],
+          ...notes.map((note) => {
+            const employee = appState.employees.find((item) => item.id === note.employeeId);
+            return [
+              note.titulo,
+              new Date(Number(note.createdAt)).toLocaleDateString('pt-BR'),
+              employee?.matricula || '',
+              note.autor,
+              employee?.setor || '',
+              note.status,
+              note.points,
+              note.itemCount,
+              note.unitCount,
+              note.volumeM3,
+              note.areaM2,
+              note.linearMeters,
+              note.bagCount,
+              note.errorCount,
+              note.observation
+            ];
+          })
+        ];
+        const csv = '\ufeff' + rows.map((row) => row.map(escapeCsv).join(';')).join('\r\n');
+        if (IS_ANDROID_APP && window.AndroidApp) {
+          try {
+            const result = JSON.parse(window.AndroidApp.saveCsv(csv));
+            if (!result.success) {
+              showToast(result.message || 'Não foi possível exportar o CSV.');
+              return;
+            }
+            appState.exportedFormat = format;
+            appState.exportedAt = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+            renderApp();
+            showToast(result.message);
+            return;
+          } catch (error) {
+            console.error('Falha ao exportar CSV.', error);
+            showToast('Não foi possível exportar o CSV.');
+            return;
+          }
+        }
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+        link.download = 'relatorio_santrirank.csv';
+        link.click();
+        URL.revokeObjectURL(link.href);
+      } else {
+        appState.exportedFormat = format;
+        appState.exportedAt = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        if (IS_ANDROID_APP && window.AndroidApp) {
+          window.AndroidApp.printReport();
+        } else {
+          window.print();
+        }
+      }
+      renderApp();
+      showToast(`Relatório ADM (${format}) gerado com os dados do período.`);
+    }
+
+    function toggleAdmAudit(empId) {
+      const current = appState.admAuditStatus[empId] || 'Aprovado';
+      const next = current === 'Aprovado' ? 'Pendente' : 'Aprovado';
+      if (IS_ANDROID_APP && window.AndroidApp) {
+        try {
+          const result = JSON.parse(window.AndroidApp.setAuditStatus(empId, next));
+          if (!result.success) {
+            showToast(result.message || 'Não foi possível atualizar a auditoria.');
+            return;
+          }
+          applyNativeBootstrap();
+          renderApp();
+          showToast(result.message);
+        } catch (error) {
+          console.error('Falha ao atualizar auditoria.', error);
+          showToast('Não foi possível atualizar a auditoria.');
+        }
+        return;
+      }
+      appState.admAuditStatus[empId] = next;
+      renderApp();
+      showToast(`Status de auditoria atualizado para ${appState.admAuditStatus[empId]}.`);
+    }
+
+    function adjustAdmBonus(empId, bonusPts) {
+      const emp = appState.employees.find((e) => e.id === empId);
+      if (!emp) return;
+      if (IS_ANDROID_APP && window.AndroidApp) {
+        try {
+          const result = JSON.parse(window.AndroidApp.adjustBonus(empId, bonusPts));
+          if (!result.success) {
+            showToast(result.message || 'Não foi possível aplicar o bônus.');
+            return;
+          }
+          applyNativeBootstrap();
+          renderApp();
+          showToast(result.message);
+        } catch (error) {
+          console.error('Falha ao aplicar bônus.', error);
+          showToast('Não foi possível aplicar o bônus.');
+        }
+        return;
+      }
+      emp.pontosAjusteAdm = (Number(emp.pontosAjusteAdm) || 0) + bonusPts;
+      renderApp();
+      showToast(`Bônus ADM de +${bonusPts} pts aplicado a ${emp.nome}.`);
+    }
+
+    function updateAdmMeta(delta) {
+      const newGoal = Math.max(500, appState.admMetaSemanal + delta);
+      if (IS_ANDROID_APP && window.AndroidApp) {
+        try {
+          const result = JSON.parse(window.AndroidApp.updateWeeklyGoal(newGoal));
+          if (!result.success) {
+            showToast(result.message || 'Não foi possível atualizar a meta.');
+            return;
+          }
+          applyNativeBootstrap();
+          renderApp();
+          showToast(result.message);
+        } catch (error) {
+          console.error('Falha ao atualizar meta.', error);
+          showToast('Não foi possível atualizar a meta.');
+        }
+        return;
+      }
+      appState.admMetaSemanal = newGoal;
+      renderApp();
+      showToast(`Meta semanal ajustada para ${appState.admMetaSemanal.toLocaleString('pt-BR')} pts.`);
+    }
+
+    function setRankingPeriod(p) {
+      appState.rankingPeriod = p;
+      renderApp();
+    }
+
+    function logoutApp() {
+      if (window.AndroidApp) window.AndroidApp.logout();
+      appState.activeScreen = 'login';
+      appState.loginPin = '';
+      loginError = '';
+      renderApp();
+    }
+
+    window.handleAndroidBack = function () {
+      if (!IS_ANDROID_APP || appState.activeScreen === 'login') return false;
+      logoutApp();
+      return true;
+    };
+
+    // =========================================================================
+    // MODAL DE DETALHES DO FUNCIONÁRIO
+    // =========================================================================
+
+    function openProfileModal(empId) {
+      const sorted = getSortedEmployees();
+      const index = sorted.findIndex((e) => e.id === empId);
+      const emp = appState.employees.find((employee) => employee.id === empId);
+      if (!emp) return;
+
+      const pos = index >= 0 ? index + 1 : '—';
+      const stats = getEmployeePeriodStats(emp);
+      const pts = stats.points;
+
+      document.getElementById('profileModalContent').innerHTML = `
+        <div class="p-5 space-y-4">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-full bg-campeao-greenSoft border border-campeao-green/25 flex items-center justify-center text-sm font-bold text-campeao-greenDark">
+                ${getInitials(emp.nome)}
+              </div>
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <h3 class="text-base font-bold text-campeao-ink">${emp.nome}</h3>
+                  ${pos === 1 ? '<span class="text-amber-500">👑</span>' : ''}
+                </div>
+                <p class="text-xs text-campeao-muted">${emp.cargo} • #${pos}</p>
+              </div>
+            </div>
+            <button onclick="closeProfileModal()" class="w-7 h-7 rounded-lg text-campeao-muted hover:bg-campeao-surface flex items-center justify-center cursor-pointer">
+              ✕
+            </button>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="rounded-2xl bg-campeao-surface p-2.5">
+              <p class="text-[10px] text-campeao-muted">Pontos</p>
+              <p class="text-sm font-bold text-campeao-greenDark mt-0.5">${pts.toLocaleString('pt-BR')}</p>
+            </div>
+            <div class="rounded-2xl bg-campeao-surface p-2.5">
+              <p class="text-[10px] text-campeao-muted">Volume</p>
+              <p class="text-sm font-bold text-campeao-ink mt-0.5">${stats.volumeM3.toLocaleString('pt-BR', { maximumFractionDigits: 2 })} m³</p>
+            </div>
+            <div class="rounded-2xl bg-campeao-surface p-2.5">
+              <p class="text-[10px] text-campeao-muted">Notas</p>
+              <p class="text-sm font-bold text-campeao-ink mt-0.5">${stats.notes}</p>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs text-campeao-muted">
+              <span>Nível ${emp.tier} • ${emp.setor}</span>
+              <span class="font-semibold text-campeao-ink">${emp.metaPct}%</span>
+            </div>
+            <div class="thin-track">
+              <div class="thin-fill bg-campeao-green" style="width: ${emp.metaPct}%"></div>
+            </div>
+          </div>
+          ${appState.userRole === 'adm' ? `
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button onclick="closeProfileModal(); startEmployeeEdit('${emp.id}')" class="btn-primary py-2 rounded-xl text-xs font-semibold">Editar cadastro</button>
+              <button onclick="closeProfileModal(); setEmployeeActive('${emp.id}', ${emp.ativo === false})"
+                class="btn-ghost py-2 rounded-xl text-xs font-semibold">
+                ${emp.ativo === false ? 'Reativar' : 'Desativar'}
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      document.getElementById('profileModal').classList.remove('hidden');
+    }
+
+    function closeProfileModal() {
+      document.getElementById('profileModal').classList.add('hidden');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    // =========================================================================
+    // MOLDURA DO SMARTPHONE & RENDERIZAÇÃO GLOBAL
+    // =========================================================================
+
+    function renderScreenContent(screenKey) {
+      switch (screenKey) {
+        case 'login':
+          return renderLoginScreen();
+        case 'ranking':
+          return renderRankingScreen();
+        case 'scanner':
+          return renderScannerScreen();
+        case 'equipe':
+          return renderEquipeScreen();
+        case 'relatorios':
+          return renderRelatoriosScreen();
+        default:
+          return renderRankingScreen();
+      }
+    }
+
+    function renderBottomNav(screenKey) {
+      const isAdm = appState.userRole === 'adm';
+      const items = [
+        { key: 'ranking', label: 'Ranking', icon: ICONS.navRanking },
+        { key: 'scanner', label: 'Scanner', icon: ICONS.navScanner },
+        { key: 'equipe', label: 'Equipe', icon: ICONS.navEquipe },
+        ...(isAdm ? [{ key: 'relatorios', label: 'Relatórios', icon: ICONS.navRelatorios }] : [])
+      ];
+
+      return `
+        <div class="bg-white/95 backdrop-blur border-t border-campeao-line px-2 py-1.5 flex items-center justify-around">
+          ${items.map((item) => {
+            const active = screenKey === item.key;
+            return `
+              <button
+                type="button"
+                onclick="selectScreen('${item.key}')"
+                class="flex flex-col items-center justify-center gap-0.5 px-3 py-1 rounded-2xl text-[10px] font-semibold transition cursor-pointer ${
+                  active
+                    ? 'bg-campeao-greenSoft text-campeao-greenDark'
+                    : 'text-campeao-muted hover:text-campeao-ink'
+                }"
+              >
+                <span class="${active ? 'text-campeao-greenDark' : 'text-campeao-muted'}">${item.icon}</span>
+                <span>${item.label}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderPhoneFrame(screenKey) {
+      if (IS_ANDROID_APP) {
+        return `
+          <div class="android-app-frame">
+            <div class="phone-viewport">
+              ${renderScreenContent(screenKey)}
+            </div>
+            ${screenKey !== 'login' ? renderBottomNav(screenKey) : ''}
+          </div>
+        `;
+      }
+      return `
+        <div class="phone-shell w-[360px] max-w-full rounded-[44px] p-2.5">
+          <div class="rounded-[34px] overflow-hidden bg-campeao-surface flex flex-col h-[700px] max-h-[82vh]">
+            <div class="bg-white px-5 pt-2.5 pb-1.5 flex items-center justify-between text-[11px] font-semibold text-campeao-ink border-b border-campeao-line/60">
+              <span>09:41</span>
+              <span class="w-16 h-3.5 rounded-full bg-zinc-900"></span>
+              <span class="text-[10px] text-campeao-muted">${appState.userRole === 'adm' ? 'ADM' : 'OP'}</span>
+            </div>
+
+            <div class="phone-viewport flex-1 overflow-y-auto px-3.5 py-2.5">
+              ${renderScreenContent(screenKey)}
+            </div>
+
+            ${screenKey !== 'login' ? renderBottomNav(screenKey) : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTabs() {
+      const isAdm = appState.userRole === 'adm';
+      document.querySelectorAll('.screen-tab').forEach((btn) => {
+        const key = btn.getAttribute('data-screen-tab');
+        const active = appState.viewMode === 'single' && appState.activeScreen === key;
+        const locked = key === 'relatorios' && !isAdm;
+        btn.textContent = locked ? 'Relatórios (ADM)' : SCREEN_LABELS[key];
+        if (btn.closest('.md\\:hidden')) {
+          btn.className = `screen-tab shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer ${
+            active
+              ? 'bg-campeao-greenDark text-white border-campeao-greenDark'
+              : locked
+                ? 'bg-campeao-surface text-campeao-subtle border-campeao-line'
+                : 'bg-white text-campeao-muted border-campeao-line'
+          }`;
+        } else {
+          btn.className = `screen-tab px-3 py-1 rounded-lg text-xs font-medium transition cursor-pointer ${
+            active
+              ? 'bg-white text-campeao-ink shadow-2xs'
+              : locked
+                ? 'text-campeao-subtle hover:text-campeao-muted'
+                : 'text-campeao-muted hover:text-campeao-ink'
+          }`;
+        }
+      });
+    }
+
+    function renderApp() {
+      renderTabs();
+      saveAppState();
+      const container = document.getElementById('showcaseContainer');
+
+      if (appState.viewMode === 'side') {
+        container.innerHTML = `
+          <div class="w-full grid grid-cols-1 lg:grid-cols-2 gap-8 place-items-center">
+            <div class="flex flex-col items-center gap-2.5">
+              <span class="text-xs font-medium text-campeao-muted">Ranking • Destaques & Perfis</span>
+              ${renderPhoneFrame('ranking')}
+            </div>
+            <div class="flex flex-col items-center gap-2.5">
+              <span class="text-xs font-medium text-campeao-muted">Relatórios • Exclusivo ADM</span>
+              ${renderPhoneFrame('relatorios')}
+            </div>
+          </div>
+        `;
+      } else {
+        container.innerHTML = renderPhoneFrame(appState.activeScreen);
+      }
+    }
+
+    renderApp();
+    applyNativeBootstrap();
+  </script>
+</body>
+</html>

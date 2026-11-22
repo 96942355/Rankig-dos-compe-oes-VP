@@ -56,6 +56,9 @@ class SantriRepository private constructor(
 
     suspend fun getColaboradorById(id: Long): Colaborador? = colaboradorDao.findById(id)
 
+    suspend fun getColaboradorByCodigo(codigo: String): Colaborador? =
+        colaboradorDao.findByCodigo(codigo)
+
     suspend fun insertColaborador(colaborador: Colaborador): Long =
         colaboradorDao.insert(colaborador)
 
@@ -76,6 +79,8 @@ class SantriRepository private constructor(
     suspend fun getNotasByStatus(status: String): List<NotaSantri> =
         notaSantriDao.getByStatus(status)
 
+    suspend fun getNotaById(id: Long): NotaSantri? = notaSantriDao.findById(id)
+
     suspend fun getNotasByDateRange(start: Long, end: Long): List<NotaSantri> =
         notaSantriDao.getByDateRange(start, end)
 
@@ -83,13 +88,19 @@ class SantriRepository private constructor(
 
     suspend fun updateNota(nota: NotaSantri): Int = notaSantriDao.update(nota)
 
-    suspend fun getNotaById(id: Long): NotaSantri? = notaSantriDao.findById(id)
-
     /** Verifica anti-duplicidade antes de salvar uma nova nota. */
-    suspend fun isNotaDuplicata(numeroNota: String, fotoHash: String): Boolean {
+    suspend fun isNotaDuplicata(
+        numeroNota: String,
+        fotoHash: String,
+        excludingId: Long? = null
+    ): Boolean {
         val existentes = notaSantriDao.getAll()
-        return existentes.any { it.numeroNotaSantri == numeroNota } ||
-            existentes.any { it.fotoHashSha256.isNotEmpty() && it.fotoHashSha256 == fotoHash }
+        return existentes.any {
+            it.id != excludingId && it.numeroNotaSantri.equals(numeroNota, ignoreCase = true)
+        } || existentes.any {
+            it.id != excludingId && it.fotoHashSha256.isNotEmpty() &&
+                it.fotoHashSha256 == fotoHash
+        }
     }
 
     // =========================================================================
@@ -101,6 +112,9 @@ class SantriRepository private constructor(
 
     suspend fun insertObservacao(obs: ObservacaoEquipe): Long =
         observacaoEquipeDao.insert(obs)
+
+    suspend fun getRecentObservacoes(limit: Int = 50): List<ObservacaoEquipe> =
+        observacaoEquipeDao.getRecent(limit)
 
     // =========================================================================
     // AUDIT LOG
@@ -151,7 +165,24 @@ class SantriRepository private constructor(
     // =========================================================================
 
     suspend fun authenticate(username: String, password: String): com.aistudio.santrirank.mcdfbx.model.AuthResult {
-        val user = appUserDao.findByUsername(username) ?: return com.aistudio.santrirank.mcdfbx.model.AuthResult.Error("Usuário não encontrado")
+        val user = appUserDao.findByUsername(username) ?: run {
+            val employee = colaboradorDao.findByCodigo(username)
+                ?.takeIf { it.ativo && PasswordHasher.verify(password, it.senhaHash) }
+                ?: return com.aistudio.santrirank.mcdfbx.model.AuthResult.Error(
+                    "Matrícula ou senha inválida."
+                )
+            val migratedUser = AppUser(
+                username = employee.codigoSantri,
+                passwordHash = employee.senhaHash,
+                role = UsuarioRole.OPERADOR.name
+            )
+            appUserDao.insert(migratedUser)
+            return com.aistudio.santrirank.mcdfbx.model.AuthResult.Success(
+                migratedUser.username,
+                UsuarioRole.OPERADOR,
+                migratedUser.primeiroAcesso
+            )
+        }
 
         val lockSeconds = LoginGuard().isLocked(user)
         if (lockSeconds != null) {
@@ -166,6 +197,13 @@ class SantriRepository private constructor(
         }
 
         val role = UsuarioRole.valueOf(user.role)
+        if (role == UsuarioRole.OPERADOR &&
+            colaboradorDao.findByCodigo(username)?.ativo == false
+        ) {
+            return com.aistudio.santrirank.mcdfbx.model.AuthResult.Error(
+                "Acesso desativado. Procure o administrador."
+            )
+        }
         val resetado = LoginGuard().reset(user)
         appUserDao.update(resetado)
         return com.aistudio.santrirank.mcdfbx.model.AuthResult.Success(username, role, user.primeiroAcesso)
@@ -176,12 +214,40 @@ class SantriRepository private constructor(
         return if (user != null) UsuarioRole.valueOf(user.role) else null
     }
 
+    suspend fun findAppUser(username: String): AppUser? =
+        appUserDao.findByUsername(username)
+
+    suspend fun saveAppUser(user: AppUser) {
+        appUserDao.insert(user)
+    }
+
     // =========================================================================
     // SEED INICIAL (primeira execução)
     // =========================================================================
 
     suspend fun seedIfEmpty() {
-        if (colaboradorDao.getAll().isNotEmpty()) return
+        if (colaboradorDao.getAll().isNotEmpty()) {
+            val weights = scoringWeightsDao.getLatest() ?: ScoringWeights()
+            notaSantriDao.getAll()
+                .filter {
+                    it.pontuacaoTotal == 0.0 &&
+                        it.textoOcrBruto.startsWith("Texto OCR bruto da nota ")
+                }
+                .forEach { note ->
+                    val points = SantriScoreCalculator.calculate(
+                        qtdItens = note.qtdItens,
+                        qtdUnidades = note.qtdUnidades,
+                        volumeM3 = note.volumeM3,
+                        areaM2 = note.areaM2,
+                        metrosLineares = note.metrosLineares,
+                        qtdSacos = note.qtdSacos,
+                        weights = weights,
+                        qtdErros = note.qtdErros
+                    ).total
+                    notaSantriDao.update(note.copy(pontuacaoTotal = points))
+                }
+            return
+        }
 
         val pesos = ScoringWeights(
             ptsNota = 10.0, ptsItemSku = 2.0, ptsUnidade = 1.0, ptsM3 = 50.0,
@@ -248,6 +314,23 @@ class SantriRepository private constructor(
         val notas = mutableListOf<NotaSantri>()
         for (i in colaboradores.indices) {
             for (j in 0 until 3) {
+                val qtdItens = 8 + (i * 2) + j
+                val qtdUnidades = 15.0 + i * 3.0 + j
+                val volumeM3 = 1.5 + i * 0.5 + j * 0.3
+                val areaM2 = 20.0 + i * 5.0
+                val metrosLineares = 10.0 + i * 2.0
+                val qtdSacos = 5.0 + i
+                val qtdErros = if (i == 6) 2 else 0
+                val pontuacao = SantriScoreCalculator.calculate(
+                    qtdItens = qtdItens,
+                    qtdUnidades = qtdUnidades,
+                    volumeM3 = volumeM3,
+                    areaM2 = areaM2,
+                    metrosLineares = metrosLineares,
+                    qtdSacos = qtdSacos,
+                    weights = pesos,
+                    qtdErros = qtdErros
+                ).total
                 notas.add(NotaSantri(
                     userId = codigos[i],
                     numeroNotaSantri = "NF-${codigos[i]}-${j + 1}00",
@@ -255,17 +338,17 @@ class SantriRepository private constructor(
                     colaboradorId = colaboradores[i].id,
                     colaboradorNome = nomes[i],
                     dataEmissao = Date(agora - (j * 86400000)),
-                    qtdItens = 8 + (i * 2) + j,
-                    qtdUnidades = (15.0 + i * 3.0 + j),
-                    volumeM3 = (1.5 + i * 0.5 + j * 0.3),
-                    areaM2 = (20.0 + i * 5.0),
-                    metrosLineares = (10.0 + i * 2.0),
-                    qtdSacos = (5.0 + i * 1.0),
+                    qtdItens = qtdItens,
+                    qtdUnidades = qtdUnidades,
+                    volumeM3 = volumeM3,
+                    areaM2 = areaM2,
+                    metrosLineares = metrosLineares,
+                    qtdSacos = qtdSacos,
                     tempoExecucaoMin = (120 + i * 10),
-                    qtdErros = if (i == 6) 2 else 0,
+                    qtdErros = qtdErros,
                     observacaoQualidade = "Nota de exemplo $j",
                     origemRegistro = "OCR_FOTO",
-                    pontuacaoTotal = 0.0, // será recalculado
+                    pontuacaoTotal = pontuacao,
                     textoOcrBruto = "Texto OCR bruto da nota $j",
                     fotoUri = "",
                     fotoHashSha256 = "",
@@ -298,24 +381,13 @@ class SantriRepository private constructor(
         val anteriorStatus = nota.statusAuditoria
         val anteriorPontos = nota.pontuacaoTotal
 
-        // Marca nota como estornada e zera pontuação
+        // A pontuação aprovada é derivada das notas, então não altera o ajuste ADM.
         val estornada = nota.copy(
-            statusAuditoria = com.aistudio.santrirank.mcdfbx.model.StatusAuditoria.REVISAR.name,
+            statusAuditoria = com.aistudio.santrirank.mcdfbx.model.StatusAuditoria.ESTORNADA.name,
             pontuacaoTotal = 0.0,
             updatedAt = Date()
         )
         notaSantriDao.update(estornada)
-
-        // Desconta os pontos do colaborador (ajuste ADM negativo)
-        val c = colaboradorDao.findById(nota.colaboradorId)
-        if (c != null) {
-            val pontosAntes = c.pontosAjusteAdm
-            val atualizado = c.copy(
-                pontosAjusteAdm = (c.pontosAjusteAdm - anteriorPontos).coerceAtLeast(0.0),
-                updatedAt = Date()
-            )
-            colaboradorDao.update(atualizado)
-        }
 
         // Auditoria
         auditLogDao.insert(

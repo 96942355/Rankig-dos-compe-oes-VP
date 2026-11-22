@@ -1,0 +1,710 @@
+package com.aistudio.santrirank.mcdfbx
+
+import android.app.Activity
+import android.content.ContentValues
+import android.content.Context
+import android.os.Build
+import android.os.Environment
+import android.provider.MediaStore
+import android.util.Base64
+import android.util.Log
+import android.print.PrintAttributes
+import android.print.PrintManager
+import android.webkit.JavascriptInterface
+import android.webkit.WebView
+import org.json.JSONObject
+import com.aistudio.santrirank.mcdfbx.data.SantriRepository
+import com.aistudio.santrirank.mcdfbx.model.AuthResult
+import com.aistudio.santrirank.mcdfbx.model.AppUser
+import com.aistudio.santrirank.mcdfbx.model.SantriScoreCalculator
+import com.aistudio.santrirank.mcdfbx.model.NotaSantri
+import com.aistudio.santrirank.mcdfbx.model.ObservacaoEquipe
+import com.aistudio.santrirank.mcdfbx.model.StatusAuditoria
+import com.aistudio.santrirank.mcdfbx.model.SituacaoColaborador
+import com.aistudio.santrirank.mcdfbx.model.TipoAcaoAuditoria
+import com.aistudio.santrirank.mcdfbx.model.UsuarioRole
+import com.aistudio.santrirank.mcdfbx.security.AuthSession
+import com.aistudio.santrirank.mcdfbx.security.PasswordHasher
+import com.aistudio.santrirank.mcdfbx.security.ReceiptIntegrityValidator
+import com.google.gson.Gson
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+class AndroidAppBridge(
+    private val context: Context,
+    private val repository: SantriRepository,
+    private val webView: WebView
+) {
+    private val authSession = AuthSession(context)
+    private val gson = Gson()
+    private val bootstrapScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    @JavascriptInterface
+    fun bootstrap() {
+        bootstrapScope.launch {
+            val result = loadBootstrapData()
+            if (!webView.post {
+                    webView.evaluateJavascript(
+                        "window.applyNativeBootstrapResult(${JSONObject.quote(result)})",
+                        null
+                    )
+                }
+            ) {
+                Log.w(TAG, "WebView is no longer available to receive app data.")
+            }
+        }
+    }
+
+    fun dispose() {
+        bootstrapScope.cancel()
+    }
+
+    private suspend fun loadBootstrapData(): String {
+        return try {
+            if (!authSession.isAuthenticated()) {
+                return gson.toJson(mapOf("authenticated" to false))
+            }
+            repository.seedIfEmpty()
+            val isAdmin = authSession.currentRole() == UsuarioRole.ADMIN
+            val colaboradores = if (isAdmin) {
+                repository.getAllColaboradores()
+            } else {
+                repository.getActiveColaboradores()
+            }
+            val notas = repository.getAllNotas()
+            val observations = repository.getRecentObservacoes(50)
+            val workspace = repository.getUserWorkspace()
+            val employees = colaboradores.map { colaborador ->
+                val approvedNotes = notas.filter {
+                    it.colaboradorId == colaborador.id &&
+                        it.statusAuditoria == StatusAuditoria.APROVADO.name
+                }
+                val points = colaborador.pontosAjusteAdm +
+                    approvedNotes.sumOf { it.pontuacaoTotal }
+                val tier = when {
+                    points >= 5000.0 -> "Mestre"
+                    points >= 3000.0 -> "Ouro"
+                    points >= 1500.0 -> "Prata"
+                    else -> "Bronze"
+                }
+                mapOf(
+                    "id" to colaborador.id.toString(),
+                    "matricula" to colaborador.codigoSantri,
+                    "nome" to colaborador.nome,
+                    "cargo" to colaborador.cargo,
+                    "setor" to colaborador.setor,
+                    "situacao" to colaborador.situacao,
+                    "ativo" to colaborador.ativo,
+                    "tier" to tier,
+                    "pontosSemana" to points,
+                    "pontosAjusteAdm" to colaborador.pontosAjusteAdm,
+                    "volumeM3" to approvedNotes.sumOf { it.volumeM3 },
+                    "pesoKg" to 0,
+                    "notas" to approvedNotes.size,
+                    "metaPct" to if (workspace.metaSemanalUnidade > 0) {
+                        (points / workspace.metaSemanalUnidade * 100).toInt().coerceIn(0, 100)
+                    } else {
+                        0
+                    }
+                )
+            }
+            val noteItems = notas.map { note ->
+                note.toDisplayNote(
+                    author = note.colaboradorNome,
+                    title = note.numeroNotaSantri,
+                    detail = note.observacaoQualidade.ifBlank { note.statusAuditoria },
+                    includeDetails = true
+                )
+            }
+            val auditStatus = notas.groupBy { it.colaboradorId.toString() }
+                .mapValues { (_, employeeNotes) ->
+                    employeeNotes.maxByOrNull { it.createdAt.time }?.statusAuditoria
+                        ?.let { if (it == StatusAuditoria.APROVADO.name) "Aprovado" else "Pendente" }
+                        ?: "Pendente"
+                }
+
+            gson.toJson(
+                mapOf(
+                    "employees" to employees,
+                    "notes" to noteItems.sortedByDescending {
+                        (it["createdAt"] as? Number)?.toLong() ?: 0L
+                    },
+                    "observations" to observations.map { observation ->
+                        mapOf(
+                            "id" to "observacao-${observation.id}",
+                            "autor" to observation.autorNome,
+                            "titulo" to observation.titulo,
+                            "detalhe" to observation.detalhe,
+                            "tempo" to formatTime(observation.createdAt),
+                            "createdAt" to observation.createdAt.time
+                        )
+                    },
+                    "auditStatus" to auditStatus,
+                    "weeklyGoal" to workspace.metaSemanalUnidade,
+                    "authenticated" to authSession.isAuthenticated(),
+                    "role" to authSession.currentRole()?.name
+                )
+            )
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            Log.e(TAG, "Failed to load app data.", error)
+            gson.toJson(mapOf("error" to "Não foi possível carregar os dados do aplicativo."))
+        }
+    }
+
+    @JavascriptInterface
+    fun login(username: String, password: String): String = runCatching {
+        runBlocking(Dispatchers.IO) {
+            repository.seedIfEmpty()
+            when (val result = repository.authenticate(username.trim(), password)) {
+                is AuthResult.Success -> {
+                    authSession.start(
+                        result.username,
+                        result.role,
+                        "token_${System.currentTimeMillis()}"
+                    )
+                    gson.toJson(mapOf("success" to true, "role" to result.role.name))
+                }
+                is AuthResult.Error -> gson.toJson(
+                    mapOf("success" to false, "message" to result.message)
+                )
+                is AuthResult.Locked -> gson.toJson(
+                    mapOf(
+                        "success" to false,
+                        "message" to "Conta bloqueada. Tente novamente em ${result.secondsRemaining}s."
+                    )
+                )
+            }
+        }
+    }.getOrElse { error ->
+        Log.e(TAG, "Login failed.", error)
+        gson.toJson(mapOf("success" to false, "message" to "Falha ao entrar. Tente novamente."))
+    }
+
+    @JavascriptInterface
+    fun logout() {
+        authSession.clear()
+    }
+
+    @JavascriptInterface
+    fun saveEmployee(
+        employeeId: String,
+        employeeCode: String,
+        name: String,
+        job: String,
+        sector: String,
+        situation: String,
+        password: String
+    ): String = runCatching {
+        runBlocking(Dispatchers.IO) {
+            if (authSession.currentRole() != UsuarioRole.ADMIN) {
+                return@runBlocking failure("Somente o administrador pode gerenciar funcionários.")
+            }
+            val code = employeeCode.trim().uppercase(Locale.ROOT)
+            val cleanName = name.trim()
+            val cleanJob = job.trim()
+            val cleanSector = sector.trim()
+            if (code.isBlank() || cleanName.isBlank() || cleanJob.isBlank() || cleanSector.isBlank()) {
+                return@runBlocking failure("Preencha matrícula, nome, cargo e setor.")
+            }
+            val selectedSituation = runCatching {
+                SituacaoColaborador.valueOf(situation)
+            }.getOrNull() ?: return@runBlocking failure("Selecione uma situação válida.")
+
+            val existing = employeeId.toLongOrNull()?.let { repository.getColaboradorById(it) }
+            if (employeeId.isNotBlank() && existing == null) {
+                return@runBlocking failure("Funcionário não encontrado.")
+            }
+            if (existing != null && existing.codigoSantri != code) {
+                return@runBlocking failure("A matrícula não pode ser alterada após o cadastro.")
+            }
+            val duplicate = repository.getColaboradorByCodigo(code)
+            if (duplicate != null && duplicate.id != existing?.id) {
+                return@runBlocking failure("Essa matrícula já está cadastrada.")
+            }
+            if (existing == null && password.length < 6) {
+                return@runBlocking failure("A senha inicial deve ter pelo menos 6 caracteres.")
+            }
+
+            val now = Date()
+            val newPasswordHash = if (password.isNotBlank()) PasswordHasher.hash(password)
+                else existing?.senhaHash.orEmpty()
+            val employee = (existing ?: com.aistudio.santrirank.mcdfbx.model.Colaborador()).copy(
+                userId = code,
+                nome = cleanName,
+                codigoSantri = code,
+                senhaHash = newPasswordHash,
+                cargo = cleanJob,
+                setor = cleanSector,
+                situacao = selectedSituation.name,
+                ativo = selectedSituation != SituacaoColaborador.AFASTADO,
+                updatedAt = now
+            )
+            val savedId = if (existing == null) {
+                repository.insertColaborador(employee.copy(createdAt = now))
+            } else {
+                repository.updateColaborador(employee)
+                existing.id
+            }
+            val storedUser = repository.findAppUser(code)
+            if (storedUser == null || password.isNotBlank()) {
+                repository.saveAppUser(
+                    AppUser(
+                        username = code,
+                        passwordHash = newPasswordHash,
+                        role = UsuarioRole.OPERADOR.name
+                    )
+                )
+            }
+            repository.insertAuditLog(
+                actor = authSession.currentUsername() ?: "sistema",
+                action = if (existing == null) TipoAcaoAuditoria.CADASTRO_COLABORADOR
+                else TipoAcaoAuditoria.EDICAO_COLABORADOR,
+                targetId = savedId,
+                previous = existing?.let { "${it.nome}|${it.cargo}|${it.setor}|${it.situacao}" }.orEmpty(),
+                novo = "$cleanName|$cleanJob|$cleanSector|${selectedSituation.name}",
+                reason = "Cadastro/edição pelo painel administrativo"
+            )
+            success(if (existing == null) "Funcionário cadastrado." else "Cadastro atualizado.")
+        }
+    }.getOrElse { error ->
+        Log.e(TAG, "Failed to save employee.", error)
+        failure("Não foi possível salvar o cadastro do funcionário.")
+    }
+
+    @JavascriptInterface
+    fun setEmployeeActive(employeeId: String, active: Boolean): String = runCatching {
+        runBlocking(Dispatchers.IO) {
+            if (authSession.currentRole() != UsuarioRole.ADMIN) {
+                return@runBlocking failure("Somente o administrador pode gerenciar funcionários.")
+            }
+            val employee = employeeId.toLongOrNull()?.let { repository.getColaboradorById(it) }
+                ?: return@runBlocking failure("Funcionário não encontrado.")
+            if (employee.codigoSantri == authSession.currentUsername() && !active) {
+                return@runBlocking failure("Não é possível desativar a própria conta.")
+            }
+            repository.updateColaborador(
+                employee.copy(
+                    ativo = active,
+                    situacao = if (active) SituacaoColaborador.ATIVO.name
+                    else SituacaoColaborador.AFASTADO.name,
+                    updatedAt = Date()
+                )
+            )
+            repository.insertAuditLog(
+                actor = authSession.currentUsername() ?: "sistema",
+                action = TipoAcaoAuditoria.REMOCAO_COLABORADOR,
+                targetId = employee.id,
+                previous = employee.situacao,
+                novo = if (active) SituacaoColaborador.ATIVO.name
+                else SituacaoColaborador.AFASTADO.name,
+                reason = if (active) "Reativação pelo painel administrativo"
+                else "Desativação lógica pelo painel administrativo"
+            )
+            success(if (active) "Funcionário reativado." else "Funcionário desativado.")
+        }
+    }.getOrElse { error ->
+        Log.e(TAG, "Failed to update employee status.", error)
+        failure("Não foi possível atualizar a situação do funcionário.")
+    }
+
+    @JavascriptInterface
+    fun saveManualNote(
+        noteId: String,
+        employeeId: String,
+        noteNumber: String,
+        itemCount: Int,
+        unitCount: Double,
+        volumeM3: Double,
+        areaM2: Double,
+        linearMeters: Double,
+        bagCount: Double,
+        executionMinutes: Int,
+        errorCount: Int,
+        observation: String
+    ): String = runCatching {
+        runBlocking(Dispatchers.IO) {
+            if (authSession.currentRole() != UsuarioRole.ADMIN) {
+                return@runBlocking failure("Somente o administrador pode cadastrar ou editar notas.")
+            }
+            val cleanNumber = noteNumber.trim()
+            if (cleanNumber.isBlank()) return@runBlocking failure("Informe o número da nota.")
+            if (itemCount < 0 || executionMinutes < 0 || errorCount < 0 ||
+                listOf(unitCount, volumeM3, areaM2, linearMeters, bagCount)
+                    .any { !it.isFinite() || it < 0.0 }
+            ) {
+                return@runBlocking failure("Os valores da nota devem ser números iguais ou maiores que zero.")
+            }
+            val employee = employeeId.toLongOrNull()?.let { repository.getColaboradorById(it) }
+                ?.takeIf { it.ativo }
+                ?: return@runBlocking failure("Selecione um funcionário ativo.")
+            val existing = noteId.toLongOrNull()?.let { repository.getNotaById(it) }
+            if (noteId.isNotBlank() && existing == null) {
+                return@runBlocking failure("Nota não encontrada.")
+            }
+            if (repository.isNotaDuplicata(cleanNumber, "", existing?.id)) {
+                return@runBlocking failure("Já existe uma nota com esse número.")
+            }
+            val score = SantriScoreCalculator.calculate(
+                qtdItens = itemCount,
+                qtdUnidades = unitCount,
+                volumeM3 = volumeM3,
+                areaM2 = areaM2,
+                metrosLineares = linearMeters,
+                qtdSacos = bagCount,
+                weights = repository.getScoringWeights(),
+                qtdErros = errorCount
+            ).total
+            val now = Date()
+            val note = (existing ?: NotaSantri()).copy(
+                userId = employee.userId,
+                numeroNotaSantri = cleanNumber,
+                mesReferencia = SimpleDateFormat("MM/yyyy", Locale("pt", "BR")).format(now),
+                colaboradorId = employee.id,
+                colaboradorNome = employee.nome,
+                dataEmissao = existing?.dataEmissao ?: now,
+                qtdItens = itemCount,
+                qtdUnidades = unitCount,
+                volumeM3 = volumeM3,
+                areaM2 = areaM2,
+                metrosLineares = linearMeters,
+                qtdSacos = bagCount,
+                tempoExecucaoMin = executionMinutes,
+                qtdErros = errorCount,
+                observacaoQualidade = observation.trim(),
+                origemRegistro = existing?.origemRegistro ?: "CADASTRO_MANUAL",
+                pontuacaoTotal = score,
+                statusAuditoria = StatusAuditoria.PENDENTE.name,
+                createdAt = existing?.createdAt ?: now,
+                updatedAt = now
+            )
+            val savedId = if (existing == null) {
+                repository.insertNota(note)
+            } else {
+                repository.updateNota(note)
+                existing.id
+            }
+            repository.insertAuditLog(
+                actor = authSession.currentUsername() ?: "sistema",
+                action = TipoAcaoAuditoria.REVISAO_NOTA,
+                targetId = savedId,
+                previous = existing?.let { "status=${it.statusAuditoria}; pontos=${it.pontuacaoTotal}" }.orEmpty(),
+                novo = "status=PENDENTE; pontos=$score",
+                reason = if (existing == null) "Cadastro manual de nota"
+                else "Nota editada e enviada para nova auditoria"
+            )
+            success(if (existing == null) "Nota cadastrada e enviada para auditoria." else "Nota atualizada e enviada para auditoria.")
+        }
+    }.getOrElse { error ->
+        Log.e(TAG, "Failed to save manual note.", error)
+        failure("Não foi possível salvar a nota.")
+    }
+
+    @JavascriptInterface
+    fun setNotaAuditStatus(noteId: String, status: String): String = runCatching {
+        runBlocking(Dispatchers.IO) {
+            if (authSession.currentRole() != UsuarioRole.ADMIN) {
+                return@runBlocking failure("Somente o administrador pode auditar notas.")
+            }
+            val note = noteId.toLongOrNull()?.let { repository.getNotaById(it) }
+                ?: return@runBlocking failure("Nota não encontrada.")
+            val nextStatus = when (status) {
+                "Aprovado", StatusAuditoria.APROVADO.name -> StatusAuditoria.APROVADO
+                "Revisar", StatusAuditoria.REVISAR.name -> StatusAuditoria.REVISAR
+                "Pendente", StatusAuditoria.PENDENTE.name -> StatusAuditoria.PENDENTE
+                else -> return@runBlocking failure("Selecione um status válido.")
+            }
+            if (note.statusAuditoria == StatusAuditoria.ESTORNADA.name) {
+                return@runBlocking failure("Uma nota estornada não pode ser reativada.")
+            }
+            repository.updateNota(note.copy(statusAuditoria = nextStatus.name, updatedAt = Date()))
+            repository.insertAuditLog(
+                actor = authSession.currentUsername() ?: "sistema",
+                action = if (nextStatus == StatusAuditoria.APROVADO) {
+                    TipoAcaoAuditoria.APROVACAO_NOTA
+                } else {
+                    TipoAcaoAuditoria.REVISAO_NOTA
+                },
+                targetId = note.id,
+                previous = note.statusAuditoria,
+                novo = nextStatus.name,
+                reason = "Auditoria individual pelo painel administrativo"
+            )
+            success("Nota marcada como ${nextStatus.name.lowercase(Locale.ROOT)}.")
+        }
+    }.getOrElse { error ->
+        Log.e(TAG, "Failed to update note audit status.", error)
+        failure("Não foi possível atualizar a auditoria da nota.")
+    }
+
+    @JavascriptInterface
+    fun cancelNote(noteId: String, reason: String): String = runCatching {
+        runBlocking(Dispatchers.IO) {
+            if (authSession.currentRole() != UsuarioRole.ADMIN) {
+                return@runBlocking failure("Somente o administrador pode estornar notas.")
+            }
+            if (reason.isBlank()) return@runBlocking failure("Informe o motivo do estorno.")
+            val note = noteId.toLongOrNull()?.let { repository.getNotaById(it) }
+                ?: return@runBlocking failure("Nota não encontrada.")
+            if (note.statusAuditoria == StatusAuditoria.ESTORNADA.name) {
+                return@runBlocking failure("Esta nota já foi estornada.")
+            }
+            repository.updateNota(
+                note.copy(
+                    statusAuditoria = StatusAuditoria.ESTORNADA.name,
+                    pontuacaoTotal = 0.0,
+                    updatedAt = Date()
+                )
+            )
+            repository.insertAuditLog(
+                actor = authSession.currentUsername() ?: "sistema",
+                action = TipoAcaoAuditoria.REVISAO_NOTA,
+                targetId = note.id,
+                previous = "status=${note.statusAuditoria}; pontos=${note.pontuacaoTotal}",
+                novo = "status=ESTORNADA; pontos=0",
+                reason = reason.trim()
+            )
+            success("Nota estornada. Os pontos foram removidos do ranking.")
+        }
+    }.getOrElse { error ->
+        Log.e(TAG, "Failed to cancel note.", error)
+        failure("Não foi possível estornar a nota.")
+    }
+
+    @JavascriptInterface
+    fun submitScan(employeeId: String, photoName: String, observation: String, imageData: String): String =
+        runCatching {
+            runBlocking(Dispatchers.IO) {
+                if (!authSession.isAuthenticated()) {
+                    return@runBlocking failure("Entre na sua conta antes de registrar uma nota.")
+                }
+                val employee = repository.getColaboradorById(employeeId.toLong())
+                    ?: return@runBlocking failure("Colaborador não encontrado.")
+                val encodedImage = imageData.substringAfter(',', imageData)
+                val imageBytes = Base64.decode(encodedImage, Base64.DEFAULT)
+                if (imageBytes.isEmpty()) return@runBlocking failure("A imagem selecionada está vazia.")
+
+                val imageHash = ReceiptIntegrityValidator().hashImageBytes(imageBytes)
+                val noteNumber = "IMG-${System.currentTimeMillis()}"
+                if (repository.isNotaDuplicata(noteNumber, imageHash)) {
+                    return@runBlocking failure("Esta foto já foi registrada.")
+                }
+
+                val photoFile = File(context.filesDir, "notas").apply { mkdirs() }
+                    .resolve("${System.currentTimeMillis()}.jpg")
+                photoFile.writeBytes(imageBytes)
+
+                val now = Date()
+                val note = NotaSantri(
+                    userId = employee.userId,
+                    numeroNotaSantri = noteNumber,
+                    mesReferencia = SimpleDateFormat("MM/yyyy", Locale("pt", "BR")).format(now),
+                    colaboradorId = employee.id,
+                    colaboradorNome = employee.nome,
+                    dataEmissao = now,
+                    observacaoQualidade = observation.ifBlank { photoName },
+                    origemRegistro = "ANEXO_GALERIA",
+                    pontuacaoTotal = 0.0,
+                    fotoUri = photoFile.absolutePath,
+                    fotoHashSha256 = imageHash,
+                    statusAuditoria = StatusAuditoria.PENDENTE.name,
+                    createdAt = now,
+                    updatedAt = now
+                )
+                repository.insertNota(note)
+                success("Foto da nota salva para conferência do administrador.")
+            }
+        }.getOrElse { error ->
+            Log.e(TAG, "Failed to save scanned note.", error)
+            failure("Não foi possível salvar a foto. Tente novamente.")
+        }
+
+    @JavascriptInterface
+    fun addObservation(employeeId: String, title: String): String = runCatching {
+        runBlocking(Dispatchers.IO) {
+            if (!authSession.isAuthenticated()) {
+                return@runBlocking failure("Entre na sua conta antes de salvar uma observação.")
+            }
+            val employee = repository.getColaboradorById(employeeId.toLong())
+                ?: return@runBlocking failure("Colaborador não encontrado.")
+            repository.insertObservacao(
+                ObservacaoEquipe(
+                    colaboradorId = employee.id,
+                    autorNome = authSession.currentUsername() ?: "Equipe Brasília",
+                    titulo = title.trim(),
+                    detalhe = "Registro operacional.",
+                    createdAt = Date()
+                )
+            )
+            success("Observação salva.")
+        }
+    }.getOrElse { error ->
+        Log.e(TAG, "Failed to save team observation.", error)
+        failure("Não foi possível salvar a observação.")
+    }
+
+    @JavascriptInterface
+    fun setAuditStatus(employeeId: String, status: String): String = runCatching {
+        runBlocking(Dispatchers.IO) {
+            if (authSession.currentRole() != UsuarioRole.ADMIN) {
+                return@runBlocking failure("Somente o administrador pode alterar a auditoria.")
+            }
+            val employeeNotes = repository.getNotasByColaborador(employeeId.toLong())
+            val note = employeeNotes.maxByOrNull { it.createdAt.time }
+                ?: return@runBlocking failure("Não há notas para este colaborador.")
+            val newStatus = if (status == "Aprovado") {
+                StatusAuditoria.APROVADO.name
+            } else {
+                StatusAuditoria.REVISAR.name
+            }
+            repository.updateNota(note.copy(statusAuditoria = newStatus, updatedAt = Date()))
+            success("Status da nota atualizado.")
+        }
+    }.getOrElse { error ->
+        Log.e(TAG, "Failed to update note audit status.", error)
+        failure("Não foi possível atualizar a auditoria.")
+    }
+
+    @JavascriptInterface
+    fun adjustBonus(employeeId: String, bonusPoints: Int): String = runCatching {
+        runBlocking(Dispatchers.IO) {
+            if (authSession.currentRole() != UsuarioRole.ADMIN) {
+                return@runBlocking failure("Somente o administrador pode conceder bônus.")
+            }
+            val employee = repository.getColaboradorById(employeeId.toLong())
+                ?: return@runBlocking failure("Colaborador não encontrado.")
+            repository.updateColaborador(
+                employee.copy(
+                    pontosAjusteAdm = employee.pontosAjusteAdm + bonusPoints,
+                    updatedAt = Date()
+                )
+            )
+            repository.insertAuditLog(
+                actor = authSession.currentUsername() ?: "sistema",
+                action = TipoAcaoAuditoria.BONUS_RAPIDO,
+                targetId = employee.id,
+                previous = employee.pontosAjusteAdm.toString(),
+                novo = (employee.pontosAjusteAdm + bonusPoints).toString(),
+                reason = "Bônus de produtividade"
+            )
+            success("Bônus aplicado.")
+        }
+    }.getOrElse { error ->
+        Log.e(TAG, "Failed to adjust employee bonus.", error)
+        failure("Não foi possível aplicar o bônus.")
+    }
+
+    @JavascriptInterface
+    fun updateWeeklyGoal(goal: Double): String = runCatching {
+        runBlocking(Dispatchers.IO) {
+            if (authSession.currentRole() != UsuarioRole.ADMIN) {
+                return@runBlocking failure("Somente o administrador pode alterar a meta.")
+            }
+            val workspace = repository.getUserWorkspace()
+            repository.saveUserWorkspace(workspace.copy(metaSemanalUnidade = goal.coerceAtLeast(500.0)))
+            success("Meta semanal atualizada.")
+        }
+    }.getOrElse { error ->
+        Log.e(TAG, "Failed to update weekly goal.", error)
+        failure("Não foi possível atualizar a meta.")
+    }
+
+    @JavascriptInterface
+    fun saveCsv(csvContent: String): String {
+        if (authSession.currentRole() != UsuarioRole.ADMIN) {
+            return failure("Somente o administrador pode exportar relatórios.")
+        }
+        return runCatching {
+            val fileName = "relatorio_santrirank_${System.currentTimeMillis()}.csv"
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                val values = ContentValues().apply {
+                    put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
+                    put(MediaStore.MediaColumns.MIME_TYPE, "text/csv")
+                    put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+                }
+                val uri = context.contentResolver.insert(
+                    MediaStore.Downloads.EXTERNAL_CONTENT_URI,
+                    values
+                ) ?: return failure("Não foi possível criar o arquivo CSV.")
+                context.contentResolver.openOutputStream(uri)?.bufferedWriter(Charsets.UTF_8)?.use {
+                    it.write(csvContent)
+                } ?: return failure("Não foi possível gravar o arquivo CSV.")
+                success("CSV salvo em Downloads/$fileName.")
+            } else {
+                val directory = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)
+                    ?: return failure("A pasta de Downloads não está disponível.")
+                File(directory, fileName).writeText(csvContent, Charsets.UTF_8)
+                success("CSV salvo em ${File(directory, fileName).absolutePath}.")
+            }
+        }.getOrElse { error ->
+            Log.e(TAG, "Failed to export CSV.", error)
+            failure("Não foi possível exportar o CSV.")
+        }
+    }
+
+    @JavascriptInterface
+    fun printReport() {
+        if (authSession.currentRole() != UsuarioRole.ADMIN) return
+        val activity = context as? Activity ?: return
+        activity.runOnUiThread {
+            val printManager = activity.getSystemService(Context.PRINT_SERVICE) as PrintManager
+            printManager.print(
+                "Relatório SantriRank",
+                webView.createPrintDocumentAdapter("Relatório SantriRank"),
+                PrintAttributes.Builder().build()
+            )
+        }
+    }
+
+    private fun NotaSantri.toDisplayNote(
+        author: String,
+        title: String,
+        detail: String,
+        includeDetails: Boolean = false
+    ): Map<String, Any> = buildMap {
+        put("id", "nota-$id")
+        put("noteId", id.toString())
+        put("autor", author)
+        put("titulo", title)
+        put("detalhe", detail)
+        put("tempo", formatTime(createdAt))
+        put("createdAt", createdAt.time)
+        if (includeDetails) {
+            put("employeeId", colaboradorId.toString())
+            put("status", statusAuditoria)
+            put("points", pontuacaoTotal)
+            put("volumeM3", volumeM3)
+            put("itemCount", qtdItens)
+            put("unitCount", qtdUnidades)
+            put("areaM2", areaM2)
+            put("linearMeters", metrosLineares)
+            put("bagCount", qtdSacos)
+            put("executionMinutes", tempoExecucaoMin)
+            put("errorCount", qtdErros)
+            put("observation", observacaoQualidade)
+        }
+    }
+
+    private fun formatTime(date: Date): String =
+        SimpleDateFormat("HH:mm", Locale("pt", "BR")).format(date)
+
+    private fun success(message: String): String =
+        gson.toJson(mapOf("success" to true, "message" to message))
+
+    private fun failure(message: String): String =
+        gson.toJson(mapOf("success" to false, "message" to message))
+
+    private companion object {
+        const val TAG = "SantriRank"
+    }
+}

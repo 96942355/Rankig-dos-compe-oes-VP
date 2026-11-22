@@ -5,12 +5,9 @@
 # For more details, see
 #   http://developer.android.com/guide/developing/tools/proguard.html
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+-keep class com.aistudio.santrirank.mcdfbx.AndroidAppBridge {
+    @android.webkit.JavascriptInterface <methods>;
+}
 
 # Uncomment this to preserve the line number information for
 # debugging stack traces.
@@ -36,7 +33,7 @@
 -keep class com.squareup.moshi.** { *; }
 -keep @com.squareup.moshi.JsonClass class * { *; }
 -keepclassmembers class * {
-    @com.squareup.moshi.Json ***;
+    @com.squareup.moshi.Json <fields>;
 }
 
 # Kotlinx Serialization
@@ -55,11 +52,11 @@
 -keep class com.google.android.material.** { *; }
 
 # Keep model classes
--keep class com.aistudio.rankingdoscampeoes.mcdfbx.model.** { *; }
--keep class com.aistudio.rankingdoscampeoes.mcdfbx.ai.** { *; }
--keep class com.aistudio.rankingdoscampeoes.mcdfbx.data.** { *; }
--keep class com.aistudio.rankingdoscampeoes.mcdfbx.security.** { *; }
--keep class com.aistudio.rankingdoscampeoes.mcdfbx.export.** { *; }
+-keep class com.aistudio.santrirank.mcdfbx.model.** { *; }
+-keep class com.aistudio.santrirank.mcdfbx.ai.** { *; }
+-keep class com.aistudio.santrirank.mcdfbx.data.** { *; }
+-keep class com.aistudio.santrirank.mcdfbx.security.** { *; }
+-keep class com.aistudio.santrirank.mcdfbx.export.** { *; }
 
 # Keep ViewModel classes
--keep class com.aistudio.rankingdoscampeoes.mcdfbx.ui.**ViewModel { *; }
+-keep class com.aistudio.santrirank.mcdfbx.ui.**ViewModel { *; }

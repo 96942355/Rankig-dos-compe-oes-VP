@@ -30,7 +30,7 @@ enum class UsuarioRole {
 
 /** Status de auditoria de uma nota Santri. */
 enum class StatusAuditoria {
-    PENDENTE, APROVADO, REVISAR
+    PENDENTE, APROVADO, REVISAR, ESTORNADA
 }
 
 /** Origem do registro da nota (foto OCR ou anexo de galeria). */

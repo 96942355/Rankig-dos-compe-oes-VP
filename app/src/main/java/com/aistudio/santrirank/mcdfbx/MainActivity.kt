@@ -1,179 +1,170 @@
 package com.aistudio.santrirank.mcdfbx
 
-import android.os.Bundle
 import android.app.Activity
-import android.view.WindowManager
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import android.provider.MediaStore
+import android.view.View
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.shape.AbsoluteRoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.BarChart
-import androidx.compose.material.icons.filled.CameraAlt
-import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.filled.People
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.runtime.*
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.aistudio.santrirank.mcdfbx.model.UsuarioRole
-import com.aistudio.santrirank.mcdfbx.ui.SantriRankViewModel
-import com.aistudio.santrirank.mcdfbx.ui.santriViewModelFactory
-import com.aistudio.santrirank.mcdfbx.ui.auth.LoginScreen
-import com.aistudio.santrirank.mcdfbx.ui.auth.PrimeiroAcessoScreen
-import com.aistudio.santrirank.mcdfbx.ui.screens.*
-import com.aistudio.santrirank.mcdfbx.ui.theme.SantriRankTheme
-import com.aistudio.santrirank.mcdfbx.ui.theme.CampeaoColors
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.FileProvider
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import com.aistudio.santrirank.mcdfbx.data.SantriRepository
+import java.io.File
 
 class MainActivity : ComponentActivity() {
 
+    private lateinit var uploadLauncher: ActivityResultLauncher<Intent>
+    private lateinit var webView: WebView
+    private lateinit var androidAppBridge: AndroidAppBridge
+    private var filePathCallback: ValueCallback<Array<Uri>>? = null
+    private var cameraPhotoUri: Uri? = null
+    private var cameraPhotoFile: File? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-
-        setContent {
-            SantriRankTheme {
-                MainNavHost()
-            }
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        window.statusBarColor = android.graphics.Color.rgb(247, 248, 250)
+        window.navigationBarColor = android.graphics.Color.rgb(247, 248, 250)
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            isAppearanceLightStatusBars = true
+            isAppearanceLightNavigationBars = true
         }
-    }
-}
 
-/**
- * Ponto de entrada com navegação inferior moderna, proteção de rotas
- * (Relatórios exclusivo ADM) e FLAG_SECURE dinâmico em telas gerenciais.
- */
-@Composable
-fun MainNavHost() {
-    val contexto = LocalContext.current
-    val factory = contexto.santriViewModelFactory()
-    val viewModel: SantriRankViewModel = viewModel(factory = factory)
-
-    val isAuthenticated by viewModel.isAuthenticated.collectAsStateWithLifecycle()
-    val currentRole by viewModel.currentRole.collectAsStateWithLifecycle()
-    val sessionExpired by viewModel.sessionExpired.collectAsStateWithLifecycle()
-    val primeiroAcesso by viewModel.primeiroAcesso.collectAsStateWithLifecycle()
-
-    var selectedIndex by remember { mutableIntStateOf(0) }
-    var mostrarLogin by remember { mutableStateOf(!isAuthenticated) }
-    var usuarioLogado by remember { mutableStateOf<String?>(null) }
-
-    // FLAG_SECURE dinâmico: impede screenshots enquanto Relatório ou gestão ADM estão ativas
-    var telaSensível by remember { mutableStateOf(false) }
-    LaunchedEffect(currentRole, selectedIndex) {
-        val sensível = currentRole == UsuarioRole.ADMIN && selectedIndex == 3
-        if (sensível != telaSensível) {
-            telaSensível = sensível
-            val window = (contexto as Activity).window
-            if (sensível) {
-                window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        uploadLauncher = registerForActivityResult(
+            ActivityResultContracts.StartActivityForResult()
+        ) { result ->
+            val callback = filePathCallback ?: return@registerForActivityResult
+            filePathCallback = null
+            val uri = if (result.resultCode == Activity.RESULT_OK) {
+                result.data?.data ?: cameraPhotoUri?.takeIf { cameraPhotoFile?.exists() == true }
             } else {
-                window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                null
+            }
+            callback.onReceiveValue(uri?.let { arrayOf(it) })
+            cameraPhotoUri = null
+            cameraPhotoFile = null
+        }
+
+        webView = WebView(this).apply {
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            settings.allowFileAccess = true
+            settings.allowContentAccess = true
+            settings.allowFileAccessFromFileURLs = false
+            settings.allowUniversalAccessFromFileURLs = false
+            settings.setSupportZoom(false)
+            overScrollMode = View.OVER_SCROLL_NEVER
+            webViewClient = object : WebViewClient() {
+                override fun shouldOverrideUrlLoading(
+                    view: WebView,
+                    request: WebResourceRequest
+                ): Boolean {
+                    if (!request.isForMainFrame) return false
+                    return !request.url.toString().startsWith("file:///android_asset/")
+                }
+            }
+            webChromeClient = object : WebChromeClient() {
+                override fun onShowFileChooser(
+                    webView: WebView,
+                    callback: ValueCallback<Array<Uri>>,
+                    fileChooserParams: FileChooserParams
+                ): Boolean {
+                    filePathCallback?.onReceiveValue(null)
+                    filePathCallback = callback
+                    return try {
+                        val galleryIntent = Intent(Intent.ACTION_GET_CONTENT).apply {
+                            addCategory(Intent.CATEGORY_OPENABLE)
+                            type = "image/*"
+                        }
+                        val cameraIntent = createCameraIntent()
+                        val chooser = Intent.createChooser(galleryIntent, "Escolha uma foto")
+                        if (cameraIntent != null) {
+                            chooser.putExtra(Intent.EXTRA_INITIAL_INTENTS, arrayOf(cameraIntent))
+                        }
+                        uploadLauncher.launch(chooser)
+                        true
+                    } catch (e: Exception) {
+                        filePathCallback = null
+                        callback.onReceiveValue(null)
+                        android.util.Log.e("SantriRank", "Não foi possível abrir a câmera ou galeria.", e)
+                        false
+                    }
+                }
             }
         }
-    }
+        androidAppBridge = AndroidAppBridge(this, SantriRepository.getInstance(this), webView)
+        webView.addJavascriptInterface(androidAppBridge, "AndroidApp")
 
-    // Sessão expirada -> volta para login
-    if (sessionExpired) {
-        mostrarLogin = true
-    }
-
-    if (mostrarLogin || !isAuthenticated) {
-        LoginScreen(
-            onLoginSuccess = {
-                viewModel.refreshSession()
-                mostrarLogin = false
-                usuarioLogado = viewModel.currentUser.value
-            },
-            viewModel = viewModel
-        )
-        return
-    }
-
-    // Primeiro acesso obrigatório: troca de senha pessoal antes do dashboard
-    if (primeiroAcesso && usuarioLogado != null) {
-        PrimeiroAcessoScreen(
-            username = usuarioLogado!!,
-            onConcluido = {
-                usuarioLogado = null
-            },
-            viewModel = viewModel
-        )
-        return
-    }
-
-    // Navegação inferior
-    val itens = if (currentRole == UsuarioRole.ADMIN) {
-        listOf(
-            NavItem(0, stringResource(com.aistudio.santrirank.mcdfbx.R.string.nav_ranking), Icons.Filled.BarChart),
-            NavItem(1, stringResource(com.aistudio.santrirank.mcdfbx.R.string.nav_scanner), Icons.Filled.CameraAlt),
-            NavItem(2, stringResource(com.aistudio.santrirank.mcdfbx.R.string.nav_team), Icons.Filled.People),
-            NavItem(3, stringResource(com.aistudio.santrirank.mcdfbx.R.string.nav_report), Icons.Filled.Description)
-        )
-    } else {
-        listOf(
-            NavItem(0, stringResource(com.aistudio.santrirank.mcdfbx.R.string.nav_ranking), Icons.Filled.BarChart),
-            NavItem(1, stringResource(com.aistudio.santrirank.mcdfbx.R.string.nav_scanner), Icons.Filled.CameraAlt),
-            NavItem(2, stringResource(com.aistudio.santrirank.mcdfbx.R.string.nav_team), Icons.Filled.People)
-        )
-    }
-
-    Box(modifier = Modifier.fillMaxSize()) {
-        when (selectedIndex) {
-            0 -> RankingScreen(onLogout = { viewModel.logout() }, viewModel = viewModel)
-            1 -> ScanScreen(onLogout = { viewModel.logout() }, viewModel = viewModel)
-            2 -> TeamAndNotesScreen(onLogout = { viewModel.logout() }, viewModel = viewModel)
-            3 -> ReportScreen(onLogout = { viewModel.logout() }, viewModel = viewModel)
-        }
-
-        NavigationBar(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(16.dp)
-                .background(CampeaoColors.card, shape = AbsoluteRoundedCornerShape(20.dp))
-                .border(BorderStroke(1.dp, CampeaoColors.line), AbsoluteRoundedCornerShape(20.dp)),
-            containerColor = Color.Transparent,
-            tonalElevation = 0.dp
-        ) {
-            itens.forEach { item ->
-                NavigationBarItem(
-                    icon = { Icon(imageVector = item.icon, contentDescription = null, tint = if (selectedIndex == item.id) CampeaoColors.greenDark else CampeaoColors.muted) },
-                    label = { Text(text = item.label, style = MaterialTheme.typography.labelSmall, color = if (selectedIndex == item.id) CampeaoColors.greenDark else CampeaoColors.muted) },
-                    selected = selectedIndex == item.id,
-                    onClick = {
-                        selectedIndex = item.id
-                        viewModel.touchSession()
-                    },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = CampeaoColors.greenDark,
-                        selectedTextColor = CampeaoColors.greenDark,
-                        indicatorColor = CampeaoColors.activeCapsule,
-                        unselectedIconColor = CampeaoColors.muted,
-                        unselectedTextColor = CampeaoColors.muted
-                    )
+        val rootView = FrameLayout(this).apply {
+            addView(
+                webView,
+                FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT,
+                    FrameLayout.LayoutParams.MATCH_PARENT
                 )
-            }
+            )
         }
+        ViewCompat.setOnApplyWindowInsetsListener(rootView) { _, insets ->
+            val safeArea = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            (webView.layoutParams as FrameLayout.LayoutParams).apply {
+                setMargins(safeArea.left, safeArea.top, safeArea.right, safeArea.bottom)
+            }.also { webView.layoutParams = it }
+            insets
+        }
+        setContentView(rootView)
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                webView.evaluateJavascript(
+                    "(function(){return window.handleAndroidBack ? window.handleAndroidBack() : false;})()"
+                ) { handled ->
+                    if (handled != "true") {
+                        isEnabled = false
+                        onBackPressedDispatcher.onBackPressed()
+                        isEnabled = true
+                    }
+                }
+            }
+        })
+        webView.loadUrl("file:///android_asset/index.html?app=1")
+    }
+
+    private fun createCameraIntent(): Intent? {
+        val intent = Intent(MediaStore.ACTION_IMAGE_CAPTURE)
+        if (intent.resolveActivity(packageManager) == null) return null
+
+        val imageFile = File.createTempFile("santrirank_", ".jpg", cacheDir)
+        cameraPhotoFile = imageFile
+        cameraPhotoUri = FileProvider.getUriForFile(
+            this,
+            "${applicationContext.packageName}.fileprovider",
+            imageFile
+        )
+        return intent.apply {
+            putExtra(MediaStore.EXTRA_OUTPUT, cameraPhotoUri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+        }
+    }
+
+    override fun onDestroy() {
+        if (::androidAppBridge.isInitialized) {
+            androidAppBridge.dispose()
+        }
+        webView.destroy()
+        super.onDestroy()
     }
 }
-
-private data class NavItem(
-    val id: Int,
-    val label: String,
-    val icon: androidx.compose.ui.graphics.vector.ImageVector
-)

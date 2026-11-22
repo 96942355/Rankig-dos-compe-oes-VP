@@ -15,6 +15,9 @@ interface ObservacaoEquipeDao {
     @Query("SELECT * FROM observacoes_equipe WHERE colaborador_id = :colaboradorId ORDER BY created_at DESC")
     suspend fun getByColaborador(colaboradorId: Long): List<ObservacaoEquipe>
 
+    @Query("SELECT * FROM observacoes_equipe ORDER BY created_at DESC LIMIT :limit")
+    suspend fun getRecent(limit: Int): List<ObservacaoEquipe>
+
     @Query("DELETE FROM observacoes_equipe")
     suspend fun deleteAll()
 }
