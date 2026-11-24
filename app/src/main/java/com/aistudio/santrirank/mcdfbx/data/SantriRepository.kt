@@ -26,6 +26,9 @@ class SantriRepository private constructor(
 
     companion object {
         @Volatile private var INSTANCE: SantriRepository? = null
+        private const val DEMO_ADMIN_USERNAME = "ADM-001"
+        private const val LEGACY_DEMO_ADMIN_PASSWORD = "Campeao@2026"
+        private const val DEMO_ADMIN_PASSWORD = "Campeao8"
 
         fun getInstance(context: Context): SantriRepository {
             return INSTANCE ?: synchronized(this) {
@@ -217,6 +220,12 @@ class SantriRepository private constructor(
     suspend fun findAppUser(username: String): AppUser? =
         appUserDao.findByUsername(username)
 
+    suspend fun getAllAppUsers(): List<AppUser> =
+        appUserDao.getAll()
+
+    suspend fun createAppUserIfAbsent(user: AppUser): Boolean =
+        appUserDao.insertIfAbsent(user) != -1L
+
     suspend fun saveAppUser(user: AppUser) {
         appUserDao.insert(user)
     }
@@ -227,6 +236,12 @@ class SantriRepository private constructor(
 
     suspend fun seedIfEmpty() {
         if (colaboradorDao.getAll().isNotEmpty()) {
+            val demoAdmin = appUserDao.findByUsername(DEMO_ADMIN_USERNAME)
+            if (demoAdmin?.role == UsuarioRole.ADMIN.name &&
+                PasswordHasher.verify(LEGACY_DEMO_ADMIN_PASSWORD, demoAdmin.passwordHash)
+            ) {
+                appUserDao.update(demoAdmin.copy(passwordHash = PasswordHasher.hash(DEMO_ADMIN_PASSWORD)))
+            }
             val weights = scoringWeightsDao.getLatest() ?: ScoringWeights()
             notaSantriDao.getAll()
                 .filter {
@@ -265,10 +280,10 @@ class SantriRepository private constructor(
         )
         userWorkspaceDao.insert(workspace)
 
-        // ADM-001 (ADMIN, senha Campeao@2026)
+        // ADM-001 (ADMIN, senha Campeao8)
         val admin = AppUser(
-            username = "ADM-001",
-            passwordHash = PasswordHasher.hash("Campeao@2026"),
+            username = DEMO_ADMIN_USERNAME,
+            passwordHash = PasswordHasher.hash(DEMO_ADMIN_PASSWORD),
             role = UsuarioRole.ADMIN.name
         )
         appUserDao.insert(admin)
@@ -409,6 +424,7 @@ class SantriRepository private constructor(
 
     /** Altera a senha de um usuário no primeiro acesso e marca o flag como concluído. */
     suspend fun trocarSenhaPrimeiroAcesso(username: String, novaSenha: String) {
+        require(novaSenha.length in 4..8) { "A senha deve ter de 4 a 8 caracteres." }
         val user = appUserDao.findByUsername(username) ?: return
         val atualizado = user.copy(
             passwordHash = PasswordHasher.hash(novaSenha),

@@ -251,8 +251,8 @@ fun PrimeiroAcessoScreen(
 
             OutlinedTextField(
                 value = novaSenha,
-                onValueChange = { novaSenha = it },
-                label = { Text("Nova senha") },
+                onValueChange = { novaSenha = it.take(8) },
+                label = { Text("Nova senha (4 a 8 caracteres)") },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
                 visualTransformation = if (senhaVisivel) VisualTransformation.None else PasswordVisualTransformation(),
@@ -273,7 +273,7 @@ fun PrimeiroAcessoScreen(
 
             OutlinedTextField(
                 value = confirmarSenha,
-                onValueChange = { confirmarSenha = it },
+                onValueChange = { confirmarSenha = it.take(8) },
                 label = { Text("Confirmar senha") },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),

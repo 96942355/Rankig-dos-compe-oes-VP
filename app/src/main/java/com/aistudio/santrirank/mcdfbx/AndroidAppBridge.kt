@@ -3,6 +3,11 @@ package com.aistudio.santrirank.mcdfbx
 import android.app.Activity
 import android.content.ContentValues
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
@@ -101,7 +106,12 @@ class AndroidAppBridge(
     private suspend fun loadBootstrapData(): String {
         return try {
             if (!authSession.isAuthenticated()) {
-                return gson.toJson(mapOf("authenticated" to false))
+                return gson.toJson(
+                    mapOf(
+                        "authenticated" to false,
+                        "rememberedUsername" to rememberedUsername()
+                    )
+                )
             }
             repository.seedIfEmpty()
             val isAdmin = authSession.currentRole() == UsuarioRole.ADMIN
@@ -113,6 +123,13 @@ class AndroidAppBridge(
             val notas = repository.getAllNotas()
             val observations = repository.getRecentObservacoes(50)
             val workspace = repository.getUserWorkspace()
+            val adminUsers = if (isAdmin) {
+                repository.getAllAppUsers()
+                    .filter { it.role == UsuarioRole.ADMIN.name }
+                    .map { mapOf("username" to it.username, "role" to it.role) }
+            } else {
+                emptyList()
+            }
             val employees = colaboradores.map { colaborador ->
                 val approvedNotes = notas.filter {
                     it.colaboradorId == colaborador.id &&
@@ -179,6 +196,7 @@ class AndroidAppBridge(
                         )
                     },
                     "auditStatus" to auditStatus,
+                    "adminUsers" to adminUsers,
                     "weeklyGoal" to workspace.metaSemanalUnidade,
                     "authenticated" to authSession.isAuthenticated(),
                     "role" to authSession.currentRole()?.name
@@ -195,6 +213,9 @@ class AndroidAppBridge(
     @JavascriptInterface
     fun login(username: String, password: String): String = runCatching {
         runBlocking(Dispatchers.IO) {
+            if (password.length > MAX_PASSWORD_LENGTH) {
+                return@runBlocking failure("A senha pode ter no máximo 8 caracteres.")
+            }
             repository.seedIfEmpty()
             when (val result = repository.authenticate(username.trim(), password)) {
                 is AuthResult.Success -> {
@@ -220,6 +241,25 @@ class AndroidAppBridge(
         Log.e(TAG, "Login failed.", error)
         gson.toJson(mapOf("success" to false, "message" to "Falha ao entrar. Tente novamente."))
     }
+
+    @JavascriptInterface
+    fun rememberUsername(username: String): String = runCatching {
+        val cleanUsername = username.trim().take(MAX_USERNAME_LENGTH)
+        if (cleanUsername.isBlank()) return failure("Informe um usuário para salvar.")
+        context.getSharedPreferences(LOGIN_PREFERENCES, Context.MODE_PRIVATE)
+            .edit()
+            .putString(REMEMBERED_USERNAME_KEY, cleanUsername)
+            .apply()
+        success("Usuário salvo neste aparelho.")
+    }.getOrElse { error ->
+        Log.e(TAG, "Failed to save remembered username.", error)
+        failure("Não foi possível salvar o usuário neste aparelho.")
+    }
+
+    private fun rememberedUsername(): String =
+        context.getSharedPreferences(LOGIN_PREFERENCES, Context.MODE_PRIVATE)
+            .getString(REMEMBERED_USERNAME_KEY, "")
+            .orEmpty()
 
     @JavascriptInterface
     fun logout() {
@@ -262,8 +302,11 @@ class AndroidAppBridge(
             if (duplicate != null && duplicate.id != existing?.id) {
                 return@runBlocking failure("Essa matrícula já está cadastrada.")
             }
-            if (existing == null && password.length < 6) {
-                return@runBlocking failure("A senha inicial deve ter pelo menos 6 caracteres.")
+            if (password.isNotBlank() && password.length !in MIN_PASSWORD_LENGTH..MAX_PASSWORD_LENGTH) {
+                return@runBlocking failure("A senha deve ter de 6 a 8 caracteres.")
+            }
+            if (existing == null && password.isBlank()) {
+                return@runBlocking failure("Informe uma senha inicial.")
             }
 
             val now = Date()
@@ -310,6 +353,52 @@ class AndroidAppBridge(
     }.getOrElse { error ->
         Log.e(TAG, "Failed to save employee.", error)
         failure("Não foi possível salvar o cadastro do funcionário.")
+    }
+
+    @JavascriptInterface
+    fun createAdminUser(username: String, password: String): String = runCatching {
+        runBlocking(Dispatchers.IO) {
+            if (authSession.currentRole() != UsuarioRole.ADMIN) {
+                return@runBlocking failure("Somente o administrador pode criar outros acessos.")
+            }
+            val cleanUsername = username.trim().uppercase(Locale.ROOT)
+            if (!ADMIN_USERNAME_REGEX.matches(cleanUsername)) {
+                return@runBlocking failure("Use um usuário de 3 a 32 caracteres: letras, números, ponto, hífen ou sublinhado.")
+            }
+            if (password.length !in MIN_PASSWORD_LENGTH..MAX_PASSWORD_LENGTH) {
+                return@runBlocking failure("A senha deve ter de 6 a 8 caracteres.")
+            }
+            val usernameExists = repository.getAllAppUsers()
+                .any { it.username.equals(cleanUsername, ignoreCase = true) }
+            val employeeCodeExists = repository.getAllColaboradores()
+                .any { it.codigoSantri.equals(cleanUsername, ignoreCase = true) }
+            if (usernameExists || employeeCodeExists) {
+                return@runBlocking failure("Esse usuário já está cadastrado.")
+            }
+
+            val created = repository.createAppUserIfAbsent(
+                AppUser(
+                    username = cleanUsername,
+                    passwordHash = PasswordHasher.hash(password),
+                    role = UsuarioRole.ADMIN.name
+                )
+            )
+            if (!created) {
+                return@runBlocking failure("Esse usuário já está cadastrado.")
+            }
+            repository.insertAuditLog(
+                actor = authSession.currentUsername() ?: "sistema",
+                action = TipoAcaoAuditoria.CRIACAO_USUARIO_ADMIN,
+                targetId = 0,
+                previous = "",
+                novo = cleanUsername,
+                reason = "Criação de acesso administrativo"
+            )
+            success("Acesso administrativo criado.")
+        }
+    }.getOrElse { error ->
+        Log.e(TAG, "Failed to create admin user.", error)
+        failure("Não foi possível criar o acesso administrativo.")
     }
 
     @JavascriptInterface
@@ -382,9 +471,20 @@ class AndroidAppBridge(
             if (noteId.isNotBlank() && existing == null) {
                 return@runBlocking failure("Nota não encontrada.")
             }
+            if (existing?.statusAuditoria == StatusAuditoria.ESTORNADA.name) {
+                return@runBlocking failure("Uma nota estornada não pode ser editada.")
+            }
             if (repository.isNotaDuplicata(cleanNumber, "", existing?.id)) {
                 return@runBlocking failure("Já existe uma nota com esse número.")
             }
+            val itemWeightFactor = existing?.analiseIaJson
+                ?.takeIf { it.isNotBlank() }
+                ?.let { analysisJson ->
+                    runCatching {
+                        gson.fromJson(analysisJson, AiAnalysisSnapshot::class.java)
+                            ?.itemWeightFactor
+                    }.getOrNull()
+                } ?: 1.0
             val score = SantriScoreCalculator.calculate(
                 qtdItens = itemCount,
                 qtdUnidades = unitCount,
@@ -393,7 +493,8 @@ class AndroidAppBridge(
                 metrosLineares = linearMeters,
                 qtdSacos = bagCount,
                 weights = repository.getScoringWeights(),
-                qtdErros = errorCount
+                qtdErros = errorCount,
+                itemWeightFactor = itemWeightFactor
             ).total
             val now = Date()
             val note = (existing ?: NotaSantri()).copy(
@@ -414,7 +515,7 @@ class AndroidAppBridge(
                 observacaoQualidade = observation.trim(),
                 origemRegistro = existing?.origemRegistro ?: "CADASTRO_MANUAL",
                 pontuacaoTotal = score,
-                analiseIaJson = "",
+                analiseIaJson = existing?.analiseIaJson.orEmpty(),
                 statusAuditoria = StatusAuditoria.PENDENTE.name,
                 createdAt = existing?.createdAt ?: now,
                 updatedAt = now
@@ -429,10 +530,12 @@ class AndroidAppBridge(
                 actor = authSession.currentUsername() ?: "sistema",
                 action = TipoAcaoAuditoria.REVISAO_NOTA,
                 targetId = savedId,
-                previous = existing?.let { "status=${it.statusAuditoria}; pontos=${it.pontuacaoTotal}" }.orEmpty(),
+                previous = existing?.let {
+                    "status=${it.statusAuditoria}; pontos=${it.pontuacaoTotal}; erros=${it.qtdErros}"
+                }.orEmpty(),
                 novo = "status=PENDENTE; pontos=$score",
                 reason = if (existing == null) "Cadastro manual de nota"
-                else "Nota editada e enviada para nova auditoria"
+                else "Nota editada e enviada para nova auditoria; erros=$errorCount"
             )
             success(if (existing == null) "Nota cadastrada e enviada para auditoria." else "Nota atualizada e enviada para auditoria.")
         }
@@ -885,32 +988,119 @@ class AndroidAppBridge(
     }
 
     @JavascriptInterface
-    fun adjustBonus(employeeId: String, bonusPoints: Int): String = runCatching {
+    fun adjustBonus(employeeId: String, bonusPoints: Double, reason: String): String = runCatching {
         runBlocking(Dispatchers.IO) {
             if (authSession.currentRole() != UsuarioRole.ADMIN) {
-                return@runBlocking failure("Somente o administrador pode conceder bônus.")
+                return@runBlocking failure("Somente o administrador pode ajustar pontos.")
             }
+            if (!bonusPoints.isFinite() || bonusPoints == 0.0 ||
+                kotlin.math.abs(bonusPoints) > 10000.0
+            ) {
+                return@runBlocking failure("Informe um ajuste diferente de zero, de até 10.000 pontos.")
+            }
+            if (reason.isBlank()) return@runBlocking failure("Informe o motivo do ajuste.")
             val employee = repository.getColaboradorById(employeeId.toLong())
                 ?: return@runBlocking failure("Colaborador não encontrado.")
+            val newTotal = employee.pontosAjusteAdm + bonusPoints
+            if (!newTotal.isFinite()) return@runBlocking failure("O total de pontos informado é inválido.")
             repository.updateColaborador(
                 employee.copy(
-                    pontosAjusteAdm = employee.pontosAjusteAdm + bonusPoints,
+                    pontosAjusteAdm = newTotal,
                     updatedAt = Date()
                 )
             )
             repository.insertAuditLog(
                 actor = authSession.currentUsername() ?: "sistema",
-                action = TipoAcaoAuditoria.BONUS_RAPIDO,
+                action = if (bonusPoints > 0) TipoAcaoAuditoria.BONUS_RAPIDO
+                else TipoAcaoAuditoria.AJUSTE_PONTOS,
                 targetId = employee.id,
                 previous = employee.pontosAjusteAdm.toString(),
-                novo = (employee.pontosAjusteAdm + bonusPoints).toString(),
-                reason = "Bônus de produtividade"
+                novo = newTotal.toString(),
+                reason = reason.trim().take(250)
             )
-            success("Bônus aplicado.")
+            success(
+                "Ajuste de ${if (bonusPoints > 0) "+" else ""}" +
+                    "${bonusPoints} pontos aplicado a ${employee.nome}."
+            )
         }
     }.getOrElse { error ->
-        Log.e(TAG, "Failed to adjust employee bonus.", error)
-        failure("Não foi possível aplicar o bônus.")
+        Log.e(TAG, "Failed to adjust employee points.", error)
+        failure("Não foi possível ajustar os pontos.")
+    }
+
+    @JavascriptInterface
+    fun loadNotePhoto(noteId: String, requestId: String) {
+        val job = bootstrapScope.launch(Dispatchers.IO, start = CoroutineStart.LAZY) {
+            try {
+                val result = try {
+                    if (authSession.currentRole() != UsuarioRole.ADMIN) {
+                        failure("Somente o administrador pode visualizar anexos.")
+                    } else {
+                        val note = noteId.toLongOrNull()?.let { repository.getNotaById(it) }
+                        if (note == null) {
+                            failure("Nota não encontrada.")
+                        } else {
+                            val notesDirectory = File(context.filesDir, "notas").canonicalFile
+                            val photoFile = File(note.fotoUri).canonicalFile
+                            if (!photoFile.path.startsWith(notesDirectory.path + File.separator) ||
+                                !photoFile.isFile
+                            ) {
+                                failure("O arquivo anexado não está disponível.")
+                            } else {
+                                gson.toJson(
+                                    mapOf("success" to true, "dataUrl" to createNotePhotoPreview(photoFile))
+                                )
+                            }
+                        }
+                    }
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (error: Exception) {
+                    Log.e(TAG, "Failed to load note photo for review.", error)
+                    failure("Não foi possível carregar a imagem da nota.")
+                }
+                val script = "if (window.onNotePhotoResult) " +
+                    "window.onNotePhotoResult(${JSONObject.quote(requestId)}, " +
+                    "${JSONObject.quote(result)});"
+                if (!webView.post { webView.evaluateJavascript(script, null) }) {
+                    Log.w(TAG, "WebView is no longer available to receive note photo.")
+                }
+            } finally {
+                kotlin.coroutines.coroutineContext[Job]?.let {
+                    pendingScanJobs.remove("photo-$requestId", it)
+                }
+            }
+        }
+        pendingScanJobs.put("photo-$requestId", job)?.cancel()
+        job.start()
+    }
+
+    private fun createNotePhotoPreview(file: File): String {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(file.absolutePath, bounds)
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
+            throw IllegalStateException("O arquivo anexado não é uma imagem válida.")
+        }
+        var sampleSize = 1
+        while (maxOf(bounds.outWidth, bounds.outHeight) / sampleSize > MAX_NOTE_PREVIEW_DIMENSION) {
+            sampleSize *= 2
+        }
+        val bitmap = BitmapFactory.decodeFile(
+            file.absolutePath,
+            BitmapFactory.Options().apply { inSampleSize = sampleSize }
+        ) ?: throw IllegalStateException("Não foi possível decodificar a imagem da nota.")
+        val rgbBitmap = Bitmap.createBitmap(bitmap.width, bitmap.height, Bitmap.Config.RGB_565)
+        Canvas(rgbBitmap).apply {
+            drawColor(Color.WHITE)
+            drawBitmap(bitmap, 0f, 0f, Paint(Paint.FILTER_BITMAP_FLAG))
+        }
+        bitmap.recycle()
+        val output = java.io.ByteArrayOutputStream()
+        val compressed = rgbBitmap.compress(Bitmap.CompressFormat.JPEG, 78, output)
+        rgbBitmap.recycle()
+        if (!compressed) throw IllegalStateException("Não foi possível preparar a imagem da nota.")
+        return "data:image/jpeg;base64," +
+            Base64.encodeToString(output.toByteArray(), Base64.NO_WRAP)
     }
 
     @JavascriptInterface
@@ -1048,6 +1238,14 @@ class AndroidAppBridge(
         const val MAX_SCAN_IMAGE_BYTES = 15 * 1024 * 1024
         const val MAX_BASE64_IMAGE_LENGTH = MAX_SCAN_IMAGE_BYTES * 4 / 3 + 4
         const val MAX_LEARNING_EXAMPLES = 8
+        const val MAX_NOTE_PREVIEW_DIMENSION = 1280
+        const val MAX_PASSWORD_LENGTH = 8
+        const val MIN_PASSWORD_LENGTH = 6
+        const val MAX_ADMIN_USERNAME_LENGTH = 32
+        const val MAX_USERNAME_LENGTH = 80
+        const val LOGIN_PREFERENCES = "santrirank_login"
+        const val REMEMBERED_USERNAME_KEY = "remembered_username"
+        val ADMIN_USERNAME_REGEX = Regex("^[A-Z0-9][A-Z0-9._-]{2,${MAX_ADMIN_USERNAME_LENGTH - 1}}$")
         val IMAGE_DATA_URI_REGEX = Regex("^data:(image/(?:jpeg|png|webp));base64$")
     }
 }

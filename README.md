@@ -8,7 +8,9 @@ Aplicativo Android de gestão local de notas e pontuação da Madeireira Campeã
 - Para conferir no navegador a tela inicial Android usada pelo APK, abra `app/src/main/assets/index.html?app=1`; o preview não tem acesso ao banco Room nem à ponte nativa.
 - `AndroidAppBridge.kt` conecta a interface às operações Kotlin e ao banco Room.
 - Notas, colaboradores, pontuação e auditoria ficam no aparelho. Não há sincronização de ranking entre aparelhos nem reivindicação de ordem via Firestore.
-- O scanner envia imagens à integração Firebase AI para análise; isso requer configuração Firebase válida, conectividade e revisão humana dos dados reconhecidos.
+- No Android, o scanner envia a imagem à integração Firebase AI, calcula uma prévia e salva a nota como pendente; somente após a conferência e aprovação do ADM os pontos entram no ranking. O ADM pode abrir o anexo, corrigir os dados/erros da nota e registrar ajustes positivos ou negativos de pontos com justificativa. A leitura requer configuração Firebase válida e conectividade.
+- A tela de acesso mantém apenas a matrícula/usuário neste aparelho, nunca a senha; as senhas são limitadas a 8 caracteres. Para a instalação de demonstração, o acesso ADM é `ADM-001` / `Campeao8`; substitua essa credencial antes de usar em produção.
+- O painel ADM destaca primeiro o desempenho da equipe; ao expandir um funcionário, mostra a evolução mensal de pontos, notas aprovadas e volume. Configurações é dedicada às contas administrativas, cujas senhas são armazenadas em hash. Na tela Equipe, o ADM gerencia funcionários, cadastra notas manualmente e revisa anexos antes de aprovar pontos; Relatórios oferece um atalho para essa fila. Contas de operadores continuam ligadas ao cadastro de funcionários.
 - Há também um protótipo web em `web-prototipo/`; ele não substitui nem configura o backend do app Android.
 
 ## Requisitos para desenvolvimento

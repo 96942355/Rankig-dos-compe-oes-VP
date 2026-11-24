@@ -13,6 +13,9 @@ import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.text.ParsePosition
+import java.text.SimpleDateFormat
+import java.util.Locale
 
 data class DetectedNoteItem(
     val description: String,
@@ -77,6 +80,13 @@ data class OcrScanResult(
         analysisJson: String = ""
     ): NotaSantri {
         val now = java.util.Date()
+        val parsedIssueDate = SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).run {
+            isLenient = false
+            parse(dataEmissao, ParsePosition(0))
+        }?.takeIf { dataEmissao.length == 10 }
+        val issueDate = parsedIssueDate ?: now
+        val referenceMonth = SimpleDateFormat("MM/yyyy", Locale("pt", "BR"))
+            .format(issueDate)
         val score = SantriScoreCalculator.calculate(
             qtdItens = qtdItens,
             qtdUnidades = qtdUnidades,
@@ -92,8 +102,8 @@ data class OcrScanResult(
             colaboradorId = colaboradorId,
             colaboradorNome = colaboradorNome,
             numeroNotaSantri = numeroNota,
-            mesReferencia = dataEmissao.take(7),
-            dataEmissao = now,
+            mesReferencia = referenceMonth,
+            dataEmissao = issueDate,
             qtdItens = qtdItens,
             qtdUnidades = qtdUnidades,
             volumeM3 = volumeM3,

@@ -42,7 +42,7 @@ enum class OrigemRegistro {
 enum class TipoAcaoAuditoria {
     CADASTRO_COLABORADOR, EDICAO_COLABORADOR, REMOCAO_COLABORADOR,
     AJUSTE_PONTOS, APROVACAO_NOTA, REVISAO_NOTA, BONUS_RAPIDO,
-    ALTERACAO_META_SEMANAL, EXPORTACAO_RELATORIO
+    ALTERACAO_META_SEMANAL, EXPORTACAO_RELATORIO, CRIACAO_USUARIO_ADMIN
 }
 
 // ============================================================================

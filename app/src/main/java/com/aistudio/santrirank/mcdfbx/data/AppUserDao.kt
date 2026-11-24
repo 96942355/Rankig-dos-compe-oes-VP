@@ -13,6 +13,9 @@ interface AppUserDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(user: AppUser): Long
 
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertIfAbsent(user: AppUser): Long
+
     @Query("SELECT * FROM app_users WHERE username = :username")
     suspend fun findByUsername(username: String): AppUser?
 

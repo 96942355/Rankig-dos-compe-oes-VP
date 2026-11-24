@@ -48,10 +48,10 @@
       box-shadow: 0 4px 14px -6px rgba(180, 83, 9, 0.14);
     }
 
-    .podio-crown {
-      background: linear-gradient(180deg, #F9FEFB 0%, #F0FDF4 100%);
-      border: 1px solid #BBF7D0;
-      box-shadow: 0 4px 14px -6px rgba(21, 128, 61, 0.12);
+    .podio-silver {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F1F5F9 100%);
+      border: 1px solid #CBD5E1;
+      box-shadow: 0 4px 14px -6px rgba(71, 85, 105, 0.12);
     }
 
     .podio-bronze {
@@ -286,6 +286,7 @@
         <button data-screen-tab="scanner" onclick="selectScreen('scanner')" class="screen-tab px-3 py-1 rounded-lg text-xs font-medium transition cursor-pointer"></button>
         <button data-screen-tab="equipe" onclick="selectScreen('equipe')" class="screen-tab px-3 py-1 rounded-lg text-xs font-medium transition cursor-pointer"></button>
         <button data-screen-tab="relatorios" onclick="selectScreen('relatorios')" class="screen-tab px-3 py-1 rounded-lg text-xs font-medium transition cursor-pointer"></button>
+        <button data-screen-tab="configuracoes" onclick="selectScreen('configuracoes')" class="screen-tab px-3 py-1 rounded-lg text-xs font-medium transition cursor-pointer"></button>
       </nav>
 
       <!-- Modo de Visualização & Perfil ADM/Operador -->
@@ -333,6 +334,7 @@
       <button data-screen-tab="scanner" onclick="selectScreen('scanner')" class="screen-tab shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer"></button>
       <button data-screen-tab="equipe" onclick="selectScreen('equipe')" class="screen-tab shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer"></button>
       <button data-screen-tab="relatorios" onclick="selectScreen('relatorios')" class="screen-tab shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer"></button>
+      <button data-screen-tab="configuracoes" onclick="selectScreen('configuracoes')" class="screen-tab shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer"></button>
     </nav>
   </header>
 
@@ -366,7 +368,8 @@
       ranking: 'Ranking',
       scanner: 'Scanner',
       equipe: 'Equipe',
-      relatorios: 'Relatórios'
+      relatorios: 'Relatórios',
+      configuracoes: 'Configurações'
     };
 
     const ICONS = {
@@ -380,15 +383,29 @@
           <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
         </svg>
       `,
+      trophySilver: `
+        <svg class="w-3.5 h-3.5 text-campeao-subtle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+          <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+          <path d="M4 22h16" />
+          <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+          <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+          <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+        </svg>
+      `,
       crown: `
         <svg class="w-4 h-4 text-emerald-700" viewBox="0 0 24 24" fill="currentColor">
           <path d="M3 18h18v2H3v-2zm1.5-10 4.5 4.5L12 6l3 6.5L19.5 8 18 16H6L4.5 8z" />
         </svg>
       `,
-      medal: `
+      trophyBronze: `
         <svg class="w-3.5 h-3.5 text-orange-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="14" r="6" />
-          <path d="M8.21 8.89 7 3h10l-1.21 5.89" />
+          <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+          <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+          <path d="M4 22h16" />
+          <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+          <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+          <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
         </svg>
       `,
       chevron: `
@@ -449,6 +466,12 @@
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M3 3v18h18" />
           <path d="m19 9-5 5-4-4-3 3" />
+        </svg>
+      `,
+      navSettings: `
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.6 2.77-.08-.02a1.7 1.7 0 0 0-1.79.5l-.05.07h-3.2l-.04-.08a1.7 1.7 0 0 0-1.64-1l-.1.01-2.78-1.6.02-.09a1.7 1.7 0 0 0-.5-1.78L8 15.65v-3.2l.08-.04a1.7 1.7 0 0 0 1-1.64l-.01-.1 1.6-2.78.09.02a1.7 1.7 0 0 0 1.78-.5l.05-.07h3.2l.04.08a1.7 1.7 0 0 0 1.64 1l.1-.01 2.78 1.6-.02.09a1.7 1.7 0 0 0 .5 1.78l.07.05v3.2Z" />
         </svg>
       `
     };
@@ -599,11 +622,17 @@
       employees: JSON.parse(JSON.stringify(INITIAL_EMPLOYEES)),
       notes: JSON.parse(JSON.stringify(INITIAL_NOTES)),
       observations: [],
+      adminUsers: [{ username: 'ADM-001', role: 'ADMIN' }],
       employeeSearch: '',
       employeeForm: null,
       noteForm: null,
       noteCancelId: '',
       noteCancelReason: '',
+      pointAdjustmentEmployeeId: '',
+      reviewPhotoNoteId: '',
+      reviewPhotoRequestId: '',
+      reviewPhotoDataUrl: '',
+      reviewPhotoError: '',
       scanPhotoSource: '',
       scanPhotoName: '',
       scanObservation: '',
@@ -613,15 +642,13 @@
       scanAnalysisRequestId: '',
       scanConfirmRequestId: '',
       equipeTab: 'equipe',
-      reportSector: 'geral',
-      reportWindow: '6m',
       noteStatusFilter: 'all',
       visibleSeries: { A: true, B: true, C: true },
       selectedChartPoint: { series: 'B', index: 3 },
       admReportSearch: '',
       admReportSort: 'points',
+      admEmployeeExpandedId: '',
       admFilterEmployeeId: 'all',
-      admMetaSemanal: 2200,
       scanEmployeeId: '',
       admAuditStatus: {
         'emp-1': 'Aprovado',
@@ -662,6 +689,14 @@
       }
     } catch (error) {
       console.warn('Não foi possível restaurar os dados locais do app.', error);
+    }
+
+    if (!IS_ANDROID_APP && !appState.loginId) {
+      try {
+        appState.loginId = window.localStorage.getItem('santriRankRememberedLogin') || '';
+      } catch (error) {
+        console.warn('Não foi possível restaurar a matrícula salva.', error);
+      }
     }
 
     function saveAppState() {
@@ -714,11 +749,11 @@
         if (Array.isArray(data.observations)) {
           appState.observations = data.observations;
         }
+        if (Array.isArray(data.adminUsers)) {
+          appState.adminUsers = data.adminUsers;
+        }
         if (data.auditStatus && typeof data.auditStatus === 'object') {
           appState.admAuditStatus = data.auditStatus;
-        }
-        if (Number.isFinite(data.weeklyGoal)) {
-          appState.admMetaSemanal = data.weeklyGoal;
         }
         if (data.authenticated) {
           appState.userRole = data.role === 'ADMIN' ? 'adm' : 'operador';
@@ -732,6 +767,9 @@
             appState.activeScreen = appState.userRole === 'adm' ? 'relatorios' : 'ranking';
           }
         } else {
+          if (typeof data.rememberedUsername === 'string') {
+            appState.loginId = data.rememberedUsername;
+          }
           appState.userRole = 'operador';
           appState.activeScreen = 'login';
         }
@@ -762,6 +800,7 @@
           applyNativeBootstrap();
           appState.activeScreen = 'equipe';
           appState.equipeTab = 'notas';
+          appState.noteStatusFilter = 'queue';
           showToast(result.message || 'Nota enviada para auditoria.');
         } else {
           showToast(result.message || 'Não foi possível enviar a nota.');
@@ -785,6 +824,26 @@
       } else {
         appState.scanAnalysis = null;
         appState.scanAnalysisError = result.message || 'Não foi possível analisar a nota.';
+      }
+      renderApp();
+    };
+
+    window.onNotePhotoResult = function (requestId, resultJson) {
+      if (requestId !== appState.reviewPhotoRequestId) return;
+      appState.reviewPhotoRequestId = '';
+      try {
+        const result = JSON.parse(resultJson);
+        if (!result.success) {
+          appState.reviewPhotoDataUrl = '';
+          appState.reviewPhotoError = result.message || 'Não foi possível carregar a imagem.';
+        } else {
+          appState.reviewPhotoDataUrl = result.dataUrl || '';
+          appState.reviewPhotoError = '';
+        }
+      } catch (error) {
+        console.error('Resposta inválida ao carregar a imagem da nota.', error);
+        appState.reviewPhotoDataUrl = '';
+        appState.reviewPhotoError = 'A imagem retornou em formato inválido.';
       }
       renderApp();
     };
@@ -922,69 +981,81 @@
 
     function renderLoginScreen() {
       return `
-        <div class="max-w-md mx-auto min-h-full flex flex-col justify-center py-4">
-          <div class="login-brand-panel rounded-[2rem] p-5 text-center text-white overflow-hidden relative">
-            <div class="absolute inset-0 opacity-20" aria-hidden="true"></div>
+        <div class="max-w-md mx-auto min-h-full flex flex-col justify-center py-5 px-1">
+          <div class="login-brand-panel rounded-[2rem] p-5 text-center text-white overflow-hidden relative shadow-xl">
+            <div class="absolute inset-0 opacity-20 pointer-events-none" aria-hidden="true"></div>
             <img
               src="logo.jpg"
               alt="Campeão da Construção"
-              class="login-brand-logo relative mx-auto w-40 h-40 rounded-3xl object-contain bg-white p-2"
+              class="login-brand-logo relative mx-auto w-24 h-24 rounded-2xl object-contain bg-white p-2"
             />
-            <div class="relative mt-3">
-              <p class="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/75">Brasília · DF</p>
-              <h1 class="text-xl font-bold tracking-tight mt-1">SantriRank</h1>
-              <p class="text-xs text-white/80 mt-1">Desempenho, equipe e resultados</p>
+            <div class="relative mt-4">
+              <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/15 px-3 py-1 text-[9px] font-bold uppercase tracking-[0.16em] text-white/80">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span>
+                Acesso corporativo · Brasília
+              </span>
+              <h1 class="text-2xl font-bold tracking-tight mt-2">SantriRank</h1>
+              <p class="text-xs text-white/80 mt-1">Ranking, equipe e resultados em um só lugar</p>
             </div>
           </div>
 
-          <div class="hairline-card rounded-3xl p-5 mt-4 space-y-4">
-            <div>
-              <h2 class="text-lg font-bold text-campeao-ink">Acesse sua conta</h2>
-              <p class="text-xs text-campeao-muted mt-1">Entre com sua matrícula e senha.</p>
+          <div class="hairline-card rounded-3xl p-5 mt-4 space-y-4 shadow-sm">
+            <div class="text-center">
+              <h2 class="text-lg font-bold text-campeao-ink">Que bom ter você de volta</h2>
+              <p class="text-xs text-campeao-muted mt-1">Entre com sua matrícula e sua senha de acesso.</p>
             </div>
-            <div>
+            <div class="space-y-1.5">
               <label for="loginId" class="block text-xs font-semibold text-campeao-ink mb-1.5">Matrícula ou usuário</label>
               <input
                 id="loginId"
                 type="text"
                 value="${escapeHtml(appState.loginId)}"
                 oninput="appState.loginId = this.value"
-                placeholder="Ex.: ADM-001"
+                maxlength="80"
+                placeholder="Digite sua matrícula"
                 autocomplete="username"
-                class="w-full px-4 py-3 rounded-xl border border-campeao-line bg-campeao-surface/60 text-sm font-medium text-campeao-ink focus:outline-none focus:bg-white focus:border-campeao-green transition"
+                autocapitalize="none"
+                spellcheck="false"
+                class="w-full px-4 py-3.5 rounded-2xl border border-campeao-line bg-campeao-surface/60 text-sm font-medium text-campeao-ink focus:outline-none focus:bg-white focus:border-campeao-green transition"
               />
             </div>
-            <div>
+            <div class="space-y-1.5">
               <label for="loginPassword" class="block text-xs font-semibold text-campeao-ink mb-1.5">Senha</label>
               <div class="relative">
               <input
                 id="loginPassword"
                 type="${appState.loginPinVisible ? 'text' : 'password'}"
                 value="${escapeHtml(appState.loginPin)}"
-                oninput="appState.loginPin = this.value"
-                placeholder="Digite sua senha"
+                oninput="appState.loginPin = this.value.slice(0, 8); this.value = appState.loginPin; document.getElementById('loginPasswordCount').textContent = appState.loginPin.length + '/8 caracteres'"
+                maxlength="8"
+                required
+                placeholder="Sua senha (até 8 caracteres)"
                 autocomplete="current-password"
-                class="w-full px-4 py-3 pr-16 rounded-xl border border-campeao-line bg-campeao-surface/60 text-sm font-medium text-campeao-ink focus:outline-none focus:bg-white focus:border-campeao-green transition"
+                class="w-full px-4 py-3.5 pr-16 rounded-2xl border border-campeao-line bg-campeao-surface/60 text-sm font-medium text-campeao-ink focus:outline-none focus:bg-white focus:border-campeao-green transition"
               />
               <button type="button" onclick="toggleLoginPassword()" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-campeao-greenDark">
                 ${appState.loginPinVisible ? 'Ocultar' : 'Mostrar'}
               </button>
               </div>
+              <p id="loginPasswordCount" class="text-right text-[10px] text-campeao-muted">${appState.loginPin.length}/8 caracteres</p>
             </div>
             <button
               onclick="handleLogin()"
               ${nativeBootstrapReady ? '' : 'disabled'}
-              class="btn-primary w-full py-3 rounded-xl text-sm font-semibold ${nativeBootstrapReady ? 'cursor-pointer' : 'cursor-wait opacity-60'}"
+              class="btn-primary w-full py-3.5 rounded-2xl text-sm font-semibold ${nativeBootstrapReady ? 'cursor-pointer' : 'cursor-wait opacity-60'}"
             >
               ${nativeBootstrapReady
-                ? 'Entrar com segurança'
+                ? 'Entrar na minha conta'
                 : 'Carregando dados...'}
             </button>
             ${loginError ? `<p role="alert" class="text-[11px] font-medium text-red-600">${escapeHtml(loginError)}</p>` : ''}
+            <p class="text-center text-[10px] leading-relaxed text-campeao-muted">
+              Sua matrícula fica salva neste aparelho após o acesso. Sua senha não é salva.
+            </p>
           </div>
 
           <p class="text-center text-[10px] text-campeao-subtle mt-4">
-            Acesso autorizado · Dados salvos neste aparelho
+            <span class="inline-flex items-center gap-1.5">🔒 Acesso autorizado · Conexão protegida</span>
           </p>
         </div>
       `;
@@ -992,6 +1063,16 @@
 
     function handleLogin() {
       loginError = '';
+      if (!appState.loginId.trim() || !appState.loginPin) {
+        loginError = 'Informe sua matrícula e senha.';
+        renderApp();
+        return;
+      }
+      if (appState.loginPin.length > 8) {
+        loginError = 'A senha pode ter no máximo 8 caracteres.';
+        renderApp();
+        return;
+      }
       if (IS_ANDROID_APP && window.AndroidApp) {
         let result;
         try {
@@ -1008,10 +1089,20 @@
           return;
         }
         appState.userRole = result.role === 'ADMIN' ? 'adm' : 'operador';
-      } else if (!appState.loginId.trim() || !appState.loginPin) {
-        loginError = 'Informe a matrícula e a senha.';
-        renderApp();
-        return;
+        try {
+          const saveResult = JSON.parse(window.AndroidApp.rememberUsername(appState.loginId.trim()));
+          if (!saveResult.success) {
+            console.warn('Não foi possível salvar a matrícula.', saveResult.message);
+          }
+        } catch (error) {
+          console.error('Não foi possível salvar a matrícula.', error);
+        }
+      } else {
+        try {
+          window.localStorage.setItem('santriRankRememberedLogin', appState.loginId.trim());
+        } catch (error) {
+          console.warn('Não foi possível salvar a matrícula neste navegador.', error);
+        }
       }
 
       appState.loginPin = '';
@@ -1129,14 +1220,14 @@
       const cfg =
         pos === 2
           ? {
-              cardClass: 'podio-crown min-h-[132px]',
-              icon: `<span class="text-[10px] font-semibold text-campeao-greenDark">Prata</span>`,
+              cardClass: 'podio-silver min-h-[132px]',
+              icon: ICONS.trophySilver,
               badgeText: '2º',
-              ptsClass: 'text-campeao-greenDark'
+              ptsClass: 'text-campeao-muted'
             }
           : {
               cardClass: 'podio-bronze min-h-[124px]',
-              icon: ICONS.medal,
+              icon: ICONS.trophyBronze,
               badgeText: '3º',
               ptsClass: 'text-orange-700'
             };
@@ -1585,6 +1676,7 @@
           applyNativeBootstrap();
           appState.activeScreen = 'equipe';
           appState.equipeTab = 'notas';
+          appState.noteStatusFilter = 'queue';
           renderApp();
           showToast(result.message);
         } catch (error) {
@@ -1630,53 +1722,92 @@
     // 4. EQUIPE & NOTAS
     // =========================================================================
 
+    function getEquipeNoteStatus(note) {
+      return note.status || (note.noteId ? 'PENDENTE' : 'REGISTRO');
+    }
+
+    function isNoteAwaitingReview(note) {
+      const status = getEquipeNoteStatus(note);
+      return status === 'PENDENTE' || status === 'REVISAR';
+    }
+
     function renderEquipeScreen() {
       const isEquipe = appState.equipeTab === 'equipe';
       const isAdmin = appState.userRole === 'adm';
       const employeeForm = appState.employeeForm;
       const noteForm = appState.noteForm;
+      const allNotes = appState.notes;
+      const pendingCount = allNotes.filter((note) => getEquipeNoteStatus(note) === 'PENDENTE').length;
+      const reviewCount = allNotes.filter((note) => getEquipeNoteStatus(note) === 'REVISAR').length;
+      const approvedCount = allNotes.filter((note) => getEquipeNoteStatus(note) === 'APROVADO').length;
+      const reviewQueueCount = pendingCount + reviewCount;
+      const noteFilter = isAdmin ? appState.noteStatusFilter : 'all';
       const employees = appState.employees.filter((employee) => {
         const matchesQuery = `${employee.nome} ${employee.matricula} ${employee.cargo} ${employee.setor}`
           .toLowerCase()
           .includes(appState.employeeSearch.toLowerCase());
         return matchesQuery && (isAdmin || employee.ativo !== false);
       });
-      const notes = appState.notes.filter((note) => {
-        return appState.noteStatusFilter === 'all' ||
-          (note.status || '') === appState.noteStatusFilter;
+      const notes = allNotes.filter((note) => {
+        const status = getEquipeNoteStatus(note);
+        if (noteFilter === 'queue') return isNoteAwaitingReview(note);
+        return noteFilter === 'all' || status === noteFilter;
       });
+      const activeEmployees = appState.employees.filter((employee) => employee.ativo !== false).length;
+      const inactiveEmployees = appState.employees.length - activeEmployees;
 
       return `
-        <div class="space-y-4">
-          <div class="flex items-center justify-between pt-1">
-            <div>
-              <h1 class="text-lg font-bold tracking-tight text-campeao-ink">Equipe & Notas</h1>
-              <p class="text-[11px] text-campeao-muted">Unidade Brasília-DF</p>
+        <div class="space-y-4 pb-3">
+          <header class="hairline-card rounded-2xl p-4 space-y-4">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <span class="text-[9px] font-bold uppercase tracking-[0.14em] text-campeao-greenDark">Gestão da unidade</span>
+                <h1 class="mt-1 text-lg font-bold tracking-tight text-campeao-ink">Equipe &amp; Notas</h1>
+                <p class="mt-1 text-[11px] text-campeao-muted">Brasília-DF · cadastros, lançamentos e conferência.</p>
+              </div>
+              <span class="shrink-0 rounded-full bg-campeao-greenSoft px-2.5 py-1 text-[10px] font-bold text-campeao-greenDark">
+                ${appState.employees.length} pessoas
+              </span>
             </div>
-
-            <div class="flex bg-white p-0.5 rounded-xl border border-campeao-line">
+            <div role="tablist" aria-label="Seções da equipe" class="grid grid-cols-2 gap-1 rounded-xl bg-campeao-surface p-1">
               <button
+                type="button" role="tab" aria-selected="${isEquipe}"
                 onclick="appState.equipeTab = 'equipe'; renderApp();"
-                class="px-2.5 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer ${
+                class="rounded-lg px-3 py-2 text-xs font-semibold transition cursor-pointer ${
                   isEquipe ? 'bg-campeao-greenDark text-white' : 'text-campeao-muted'
                 }"
               >
                 Equipe
               </button>
               <button
-                onclick="appState.equipeTab = 'notas'; renderApp();"
-                class="px-2.5 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer ${
+                type="button" role="tab" aria-selected="${!isEquipe}"
+                onclick="appState.equipeTab = 'notas'; appState.noteStatusFilter = appState.userRole === 'adm' ? 'queue' : 'all'; renderApp();"
+                class="rounded-lg px-3 py-2 text-xs font-semibold transition cursor-pointer ${
                   !isEquipe ? 'bg-campeao-greenDark text-white' : 'text-campeao-muted'
                 }"
               >
                 Notas
               </button>
             </div>
-          </div>
+          </header>
 
           ${isEquipe ? `
+            <section class="grid grid-cols-3 gap-2" aria-label="Resumo da equipe">
+              <div class="hairline-card rounded-xl p-3">
+                <p class="text-[9px] font-semibold uppercase tracking-wide text-campeao-muted">Ativos</p>
+                <p class="mt-1 text-lg font-bold text-campeao-greenDark">${activeEmployees}</p>
+              </div>
+              <div class="hairline-card rounded-xl p-3">
+                <p class="text-[9px] font-semibold uppercase tracking-wide text-campeao-muted">Inativos</p>
+                <p class="mt-1 text-lg font-bold text-campeao-ink">${inactiveEmployees}</p>
+              </div>
+              <div class="hairline-card rounded-xl p-3">
+                <p class="text-[9px] font-semibold uppercase tracking-wide text-campeao-muted">Total</p>
+                <p class="mt-1 text-lg font-bold text-campeao-ink">${appState.employees.length}</p>
+              </div>
+            </section>
             ${isAdmin ? `
-              <button onclick="startEmployeeEdit()" class="btn-primary w-full py-3 rounded-xl text-sm font-semibold">
+              <button type="button" onclick="startEmployeeEdit()" class="btn-primary w-full rounded-xl py-3 text-sm font-semibold">
                 + Cadastrar funcionário
               </button>
               ${employeeForm ? `
@@ -1720,9 +1851,9 @@
                   </label>
                   <label class="block text-xs font-semibold text-campeao-ink">
                     ${employeeForm.id ? 'Nova senha (opcional)' : 'Senha inicial'}
-                    <input id="employeePassword" type="password" minlength="6" ${employeeForm.id ? '' : 'required'}
-                      autocomplete="new-password" placeholder="Mínimo de 6 caracteres"
-                      oninput="appState.employeeForm.password=this.value"
+                    <input id="employeePassword" type="password" minlength="6" maxlength="8" ${employeeForm.id ? '' : 'required'}
+                      autocomplete="new-password" placeholder="De 6 a 8 caracteres"
+                      oninput="appState.employeeForm.password=this.value.slice(0, 8); this.value=appState.employeeForm.password"
                       class="mt-1 w-full px-3 py-2.5 rounded-xl border border-campeao-line bg-white text-sm" />
                   </label>
                   <button type="submit" class="btn-primary w-full py-2.5 rounded-xl text-sm font-semibold">
@@ -1731,95 +1862,139 @@
                 </form>
               ` : ''}
             ` : ''}
-            <label class="block text-xs font-semibold text-campeao-ink">Buscar na equipe
+            <label class="block text-xs font-semibold text-campeao-ink">Buscar funcionário
               <input id="employeeSearch" value="${escapeHtml(appState.employeeSearch)}" oninput="updateEmployeeSearch(this.value)"
                 placeholder="Nome, matrícula, cargo ou setor"
-                class="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-campeao-line bg-white text-sm" />
+                class="mt-1 w-full rounded-xl border border-campeao-line bg-white px-3.5 py-3 text-sm" />
             </label>
-            <div class="hairline-card rounded-2xl divide-y divide-campeao-line overflow-hidden">
+            <div class="space-y-2.5">
               ${employees.length ? employees.map((emp) => `
-                <div class="px-3.5 py-3 flex items-center gap-3">
-                  <button type="button" onclick="openProfileModal('${emp.id}')"
-                    class="w-9 h-9 rounded-full bg-campeao-greenSoft border border-campeao-green/20 flex items-center justify-center text-[11px] font-semibold text-campeao-greenDark shrink-0">
-                    ${getInitials(emp.nome)}
-                  </button>
-                  <button type="button" onclick="openProfileModal('${emp.id}')" class="min-w-0 flex-1 text-left">
-                    <p class="text-[13px] font-semibold text-campeao-ink truncate">${escapeHtml(emp.nome)}</p>
-                    <p class="text-[11px] text-campeao-muted truncate">${escapeHtml(emp.matricula || '')} · ${escapeHtml(emp.cargo)} · ${escapeHtml(emp.setor)}</p>
-                  </button>
-                  <span class="text-[10px] font-semibold ${emp.ativo === false ? 'text-red-600' : 'text-campeao-greenDark'}">
-                    ${emp.ativo === false ? 'Inativo' : escapeHtml(emp.tier)}
-                  </span>
+                <article class="hairline-card rounded-2xl p-3.5 space-y-3">
+                  <div class="flex items-center gap-3">
+                    <button type="button" onclick="openProfileModal('${emp.id}')"
+                      aria-label="Abrir perfil de ${escapeHtml(emp.nome)}"
+                      class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-campeao-green/20 bg-campeao-greenSoft text-xs font-bold text-campeao-greenDark">
+                      ${getInitials(emp.nome)}
+                    </button>
+                    <button type="button" onclick="openProfileModal('${emp.id}')" class="min-w-0 flex-1 text-left">
+                      <p class="truncate text-sm font-bold text-campeao-ink">${escapeHtml(emp.nome)}</p>
+                      <p class="mt-0.5 truncate text-[10px] text-campeao-muted">${escapeHtml(emp.matricula || 'Sem matrícula')} · ${escapeHtml(emp.cargo)}</p>
+                      <p class="mt-0.5 truncate text-[10px] text-campeao-muted">${escapeHtml(emp.setor)}</p>
+                    </button>
+                    <span class="shrink-0 rounded-full px-2 py-1 text-[9px] font-bold ${
+                      emp.ativo === false ? 'bg-red-50 text-red-700' : 'bg-campeao-greenSoft text-campeao-greenDark'
+                    }">
+                      ${emp.ativo === false ? 'Inativo' : 'Ativo'}
+                    </span>
+                  </div>
                   ${isAdmin ? `
-                    <div class="flex flex-col gap-1">
-                      <button type="button" onclick="startEmployeeEdit('${emp.id}')" class="text-[10px] font-semibold text-campeao-greenDark">Editar</button>
+                    <div class="grid grid-cols-2 gap-2 border-t border-campeao-line pt-3">
+                      <button type="button" onclick="startEmployeeEdit('${emp.id}')"
+                        class="btn-ghost rounded-lg py-2 text-[10px] font-semibold">Editar cadastro</button>
                       <button type="button" onclick="setEmployeeActive('${emp.id}', ${emp.ativo === false})"
-                        class="text-[10px] font-semibold ${emp.ativo === false ? 'text-campeao-greenDark' : 'text-red-600'}">
+                        class="rounded-lg border py-2 text-[10px] font-semibold ${
+                          emp.ativo === false ? 'border-campeao-green/20 bg-campeao-greenSoft text-campeao-greenDark' : 'border-red-100 bg-red-50 text-red-700'
+                        }">
                         ${emp.ativo === false ? 'Reativar' : 'Desativar'}
                       </button>
                     </div>
                   ` : ''}
-                </div>
+                </article>
               `).join('') : `
-                <p class="p-5 text-center text-sm text-campeao-muted">Nenhum funcionário encontrado.</p>
+                <div class="hairline-card rounded-2xl p-6 text-center">
+                  <p class="text-sm font-semibold text-campeao-ink">Nenhum funcionário encontrado</p>
+                  <p class="mt-1 text-xs text-campeao-muted">Tente outra busca ou cadastre um novo funcionário.</p>
+                </div>
               `}
             </div>
           ` : `
             ${isAdmin ? `
-              <button type="button" onclick="startNoteEdit()" class="btn-primary w-full py-3 rounded-xl text-sm font-semibold">
-                + Cadastrar nota manualmente
-              </button>
-              ${noteForm ? `
-                <form class="hairline-card rounded-2xl p-4 space-y-3" onsubmit="saveNoteFromForm(event)">
-                  <div class="flex items-center justify-between">
-                    <h2 class="text-sm font-bold text-campeao-ink">${noteForm.id ? 'Editar nota' : 'Nova nota'}</h2>
-                    <button type="button" onclick="cancelNoteEdit()" class="text-xs font-semibold text-campeao-muted">Cancelar</button>
+              <section id="teamNoteAuditQueue" aria-label="Fila de revisão de notas" class="hairline-card rounded-2xl p-3.5 space-y-3 scroll-mt-4">
+                <header class="flex items-start justify-between gap-3">
+                  <div class="min-w-0">
+                    <span class="text-[9px] font-bold uppercase tracking-[0.12em] text-campeao-greenDark">Conferência ADM</span>
+                    <h2 class="mt-1 text-sm font-bold text-campeao-ink">Revisão de notas</h2>
+                    <p class="mt-0.5 text-[10px] text-campeao-muted">Confira o anexo e os dados. Os pontos só entram no ranking após a aprovação.</p>
                   </div>
-                  <label class="block text-xs font-semibold text-campeao-ink">Funcionário
-                    <select id="noteEmployee" required onchange="appState.noteForm.employeeId=this.value"
-                      class="mt-1 w-full px-3 py-2.5 rounded-xl border border-campeao-line bg-white text-sm">
-                      <option value="">Selecione</option>
-                      ${appState.employees.filter((employee) => employee.ativo !== false).map((employee) => `
-                        <option value="${escapeHtml(employee.id)}" ${noteForm.employeeId === employee.id ? 'selected' : ''}>
-                          ${escapeHtml(employee.nome)}
-                        </option>
+                  <span class="shrink-0 rounded-full border px-2.5 py-1 text-[10px] font-bold ${
+                    reviewQueueCount ? 'border-amber-200 bg-amber-50 text-amber-800' : 'border-campeao-green/20 bg-campeao-greenSoft text-campeao-greenDark'
+                  }">${reviewQueueCount} na fila</span>
+                </header>
+
+                <div class="grid grid-cols-3 gap-2">
+                  <div class="rounded-xl bg-amber-50 p-2.5">
+                    <p class="text-[9px] font-medium text-amber-800">Pendentes</p>
+                    <p class="mt-1 text-base font-bold text-amber-900">${pendingCount}</p>
+                  </div>
+                  <div class="rounded-xl bg-campeao-surface p-2.5">
+                    <p class="text-[9px] font-medium text-campeao-muted">Em revisão</p>
+                    <p class="mt-1 text-base font-bold text-campeao-ink">${reviewCount}</p>
+                  </div>
+                  <div class="rounded-xl bg-campeao-greenSoft p-2.5">
+                    <p class="text-[9px] font-medium text-campeao-greenDark">Aprovadas</p>
+                    <p class="mt-1 text-base font-bold text-campeao-greenDark">${approvedCount}</p>
+                  </div>
+                </div>
+
+                <button type="button" onclick="${noteForm ? 'cancelNoteEdit()' : 'startNoteEdit()'}" class="btn-primary w-full rounded-xl py-2.5 text-xs font-semibold">
+                  ${noteForm ? 'Fechar formulário' : '+ Cadastrar nota manualmente'}
+                </button>
+                ${noteForm ? `
+                  <form class="rounded-xl border border-campeao-line bg-campeao-surface p-3.5 space-y-3" onsubmit="saveNoteFromForm(event)">
+                    <div class="flex items-center justify-between">
+                      <h3 class="text-sm font-bold text-campeao-ink">${noteForm.id ? 'Editar nota' : 'Nova nota'}</h3>
+                      <button type="button" onclick="cancelNoteEdit()" class="text-xs font-semibold text-campeao-muted">Cancelar</button>
+                    </div>
+                    <label class="block text-xs font-semibold text-campeao-ink">Funcionário
+                      <select id="noteEmployee" required onchange="appState.noteForm.employeeId=this.value"
+                        class="mt-1 w-full rounded-xl border border-campeao-line bg-white px-3 py-2.5 text-sm">
+                        <option value="">Selecione</option>
+                        ${appState.employees.filter((employee) => employee.ativo !== false).map((employee) => `
+                          <option value="${escapeHtml(employee.id)}" ${noteForm.employeeId === employee.id ? 'selected' : ''}>
+                            ${escapeHtml(employee.nome)}
+                          </option>
+                        `).join('')}
+                      </select>
+                    </label>
+                    <label class="block text-xs font-semibold text-campeao-ink">Número da nota
+                      <input id="noteNumber" required maxlength="80" value="${escapeHtml(noteForm.number)}"
+                        oninput="appState.noteForm.number=this.value"
+                        class="mt-1 w-full rounded-xl border border-campeao-line bg-white px-3 py-2.5 text-sm" />
+                    </label>
+                    <div class="grid grid-cols-2 gap-2">
+                      ${[
+                        ['noteItemCount', 'Itens / SKUs', noteForm.itemCount, '1'],
+                        ['noteUnitCount', 'Unidades', noteForm.unitCount, '0.1'],
+                        ['noteVolumeM3', 'Volume (m³)', noteForm.volumeM3, '0.01'],
+                        ['noteAreaM2', 'Área (m²)', noteForm.areaM2, '0.01'],
+                        ['noteLinearMeters', 'Metros lineares', noteForm.linearMeters, '0.01'],
+                        ['noteBagCount', 'Sacos / volumes', noteForm.bagCount, '0.1'],
+                        ['noteExecutionMinutes', 'Tempo (min)', noteForm.executionMinutes, '1'],
+                        ['noteErrorCount', 'Erros', noteForm.errorCount, '1']
+                      ].map(([id, label, value, step]) => `
+                        <label class="block text-xs font-semibold text-campeao-ink">${label}
+                          <input id="${id}" type="number" min="0" step="${step}" value="${escapeHtml(value)}"
+                            class="mt-1 w-full rounded-xl border border-campeao-line bg-white px-3 py-2.5 text-sm" />
+                        </label>
                       `).join('')}
-                    </select>
-                  </label>
-                  <label class="block text-xs font-semibold text-campeao-ink">Número da nota
-                    <input id="noteNumber" required maxlength="80" value="${escapeHtml(noteForm.number)}"
-                      oninput="appState.noteForm.number=this.value"
-                      class="mt-1 w-full px-3 py-2.5 rounded-xl border border-campeao-line bg-white text-sm" />
-                  </label>
-                  <div class="grid grid-cols-2 gap-2">
-                    ${[
-                      ['noteItemCount', 'Itens / SKUs', noteForm.itemCount, '1'],
-                      ['noteUnitCount', 'Unidades', noteForm.unitCount, '0.1'],
-                      ['noteVolumeM3', 'Volume (m³)', noteForm.volumeM3, '0.01'],
-                      ['noteAreaM2', 'Área (m²)', noteForm.areaM2, '0.01'],
-                      ['noteLinearMeters', 'Metros lineares', noteForm.linearMeters, '0.01'],
-                      ['noteBagCount', 'Sacos / volumes', noteForm.bagCount, '0.1'],
-                      ['noteExecutionMinutes', 'Tempo (min)', noteForm.executionMinutes, '1'],
-                      ['noteErrorCount', 'Erros', noteForm.errorCount, '1']
-                    ].map(([id, label, value, step]) => `
-                      <label class="block text-xs font-semibold text-campeao-ink">${label}
-                        <input id="${id}" type="number" min="0" step="${step}" value="${escapeHtml(value)}"
-                          class="mt-1 w-full px-3 py-2.5 rounded-xl border border-campeao-line bg-white text-sm" />
-                      </label>
-                    `).join('')}
-                  </div>
-                  <label class="block text-xs font-semibold text-campeao-ink">Observação
-                    <textarea id="noteObservation" rows="2" maxlength="500"
-                      class="mt-1 w-full px-3 py-2.5 rounded-xl border border-campeao-line bg-white text-sm">${escapeHtml(noteForm.observation)}</textarea>
-                  </label>
-                  <p class="text-[11px] text-campeao-muted">A pontuação será calculada e a nota aguardará aprovação do administrador.</p>
-                  <button type="submit" class="btn-primary w-full py-2.5 rounded-xl text-sm font-semibold">Salvar nota</button>
-                </form>
-              ` : ''}
+                    </div>
+                    <label class="block text-xs font-semibold text-campeao-ink">Observação
+                      <textarea id="noteObservation" rows="2" maxlength="500"
+                        class="mt-1 w-full rounded-xl border border-campeao-line bg-white px-3 py-2.5 text-sm">${escapeHtml(noteForm.observation)}</textarea>
+                    </label>
+                    <p class="text-[10px] text-campeao-muted">A nota será calculada e ficará pendente até a revisão do ADM.</p>
+                    <button type="submit" class="btn-primary w-full rounded-xl py-2.5 text-sm font-semibold">Salvar nota</button>
+                  </form>
+                ` : ''}
+              </section>
             ` : `
-              <div class="hairline-card rounded-2xl p-3 space-y-2">
+              <section aria-label="Registrar observação" class="hairline-card rounded-2xl p-3.5 space-y-3">
+                <div>
+                  <h2 class="text-sm font-bold text-campeao-ink">Registrar observação</h2>
+                  <p class="mt-0.5 text-[10px] text-campeao-muted">Relate uma informação sobre a operação da equipe.</p>
+                </div>
                 <label class="block text-xs font-semibold text-campeao-ink">Funcionário
-                  <select id="observationEmployeeId" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-campeao-line bg-white text-sm">
+                  <select id="observationEmployeeId" class="mt-1 w-full rounded-xl border border-campeao-line bg-white px-3 py-2.5 text-sm">
                     <option value="">Selecione</option>
                     ${appState.employees.filter((employee) => employee.ativo !== false).map((employee) => `
                       <option value="${escapeHtml(employee.id)}">${escapeHtml(employee.nome)}</option>
@@ -1827,98 +2002,171 @@
                   </select>
                 </label>
                 <div class="flex gap-2">
-                  <input id="newNoteField" type="text" maxlength="160" placeholder="Adicionar observação..."
-                    class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-campeao-line bg-white text-sm" />
-                  <button onclick="addNote()" class="btn-primary px-3 rounded-xl text-xs font-semibold">Salvar</button>
+                  <input id="newNoteField" type="text" maxlength="160" placeholder="Escreva a observação..."
+                    class="min-w-0 flex-1 rounded-xl border border-campeao-line bg-white px-3 py-2.5 text-sm" />
+                  <button type="button" onclick="addNote()" class="btn-primary rounded-xl px-4 text-xs font-semibold">Salvar</button>
                 </div>
-              </div>
+              </section>
             `}
-            <label class="block text-xs font-semibold text-campeao-ink">Filtrar notas
-              <select onchange="appState.noteStatusFilter=this.value; renderApp()"
-                class="mt-1 w-full px-3 py-2.5 rounded-xl border border-campeao-line bg-white text-sm">
-                <option value="all" ${appState.noteStatusFilter === 'all' ? 'selected' : ''}>Todos os status</option>
-                ${[['PENDENTE', 'Pendente'], ['APROVADO', 'Aprovada'], ['REVISAR', 'Em revisão'], ['ESTORNADA', 'Estornada']].map(([value, label]) => `
-                  <option value="${value}" ${appState.noteStatusFilter === value ? 'selected' : ''}>${label}</option>
-                `).join('')}
-              </select>
-            </label>
-            <div class="space-y-2.5">
-              ${notes.length ? notes.map((note) => {
-                const noteId = note.noteId || String(note.id || '').replace('nota-', '');
-                const status = note.status || 'PENDENTE';
-                const statusLabel = {
-                  PENDENTE: 'Pendente',
-                  APROVADO: 'Aprovada',
-                  REVISAR: 'Em revisão',
-                  ESTORNADA: 'Estornada'
-                }[status] || status;
-                return `
-                  <article class="hairline-card rounded-2xl p-3.5 space-y-2">
-                    <div class="flex items-start justify-between gap-2">
-                      <div class="min-w-0">
-                        <p class="text-xs font-bold text-campeao-ink truncate">${escapeHtml(note.titulo)}</p>
-                        <p class="text-[11px] text-campeao-muted mt-0.5">${escapeHtml(note.autor)} · ${escapeHtml(note.tempo)}</p>
+
+            <section aria-label="${isAdmin ? 'Notas para revisar e histórico' : 'Notas e registros'}" class="space-y-3">
+              <header class="flex items-end justify-between gap-3">
+                <div>
+                  <h2 class="text-sm font-bold text-campeao-ink">${isAdmin ? 'Notas da equipe' : 'Notas e registros'}</h2>
+                  <p class="mt-0.5 text-[10px] text-campeao-muted">
+                    ${isAdmin ? 'Acompanhe a fila de aprovação e o histórico.' : 'Acompanhe as notas registradas pela equipe.'}
+                  </p>
+                </div>
+                <span class="shrink-0 text-[10px] font-semibold text-campeao-muted">${notes.length} exibida${notes.length === 1 ? '' : 's'}</span>
+              </header>
+              <label class="block text-xs font-semibold text-campeao-ink">Exibir
+                <select aria-label="Filtrar notas" onchange="appState.noteStatusFilter=this.value; renderApp()"
+                  class="mt-1 w-full rounded-xl border border-campeao-line bg-white px-3 py-2.5 text-sm">
+                  ${isAdmin ? `<option value="queue" ${noteFilter === 'queue' ? 'selected' : ''}>Aguardando revisão</option>` : ''}
+                  <option value="all" ${noteFilter === 'all' ? 'selected' : ''}>Todas as notas</option>
+                  ${[['PENDENTE', 'Pendentes'], ['REVISAR', 'Em revisão'], ['APROVADO', 'Aprovadas'], ['ESTORNADA', 'Estornadas']].map(([value, label]) => `
+                    <option value="${value}" ${noteFilter === value ? 'selected' : ''}>${label}</option>
+                  `).join('')}
+                </select>
+              </label>
+              <div class="space-y-2.5">
+                ${notes.length ? notes.map((note) => {
+                  const noteId = note.noteId || '';
+                  const status = getEquipeNoteStatus(note);
+                  const statusLabel = {
+                    PENDENTE: 'Pendente',
+                    APROVADO: 'Aprovada',
+                    REVISAR: 'Em revisão',
+                    ESTORNADA: 'Estornada',
+                    REGISTRO: 'Registro'
+                  }[status] || status;
+                  const dateLabel = note.tempo ||
+                    (Number.isFinite(Number(note.createdAt)) && Number(note.createdAt) > 0
+                      ? new Date(Number(note.createdAt)).toLocaleDateString('pt-BR')
+                      : 'Sem data');
+                  const canReview = isAdmin && noteId && isNoteAwaitingReview(note);
+                  const noteHasPhoto = isAdmin && noteId;
+                  return `
+                    <article class="hairline-card overflow-hidden rounded-2xl">
+                      <div class="flex items-start justify-between gap-3 p-3.5">
+                        <div class="min-w-0">
+                          <p class="break-words text-xs font-bold text-campeao-ink">${escapeHtml(note.titulo || 'Nota sem número')}</p>
+                          <p class="mt-1 text-[10px] text-campeao-muted">${escapeHtml(note.autor || 'Funcionário')} · ${escapeHtml(dateLabel)}</p>
+                        </div>
+                        <span class="shrink-0 rounded-full px-2 py-1 text-[9px] font-bold ${
+                          status === 'APROVADO' ? 'bg-campeao-greenSoft text-campeao-greenDark' :
+                          status === 'ESTORNADA' ? 'bg-red-50 text-red-700' :
+                          status === 'PENDENTE' || status === 'REVISAR' ? 'bg-amber-50 text-amber-800' :
+                          'bg-campeao-surface text-campeao-muted'
+                        }">${escapeHtml(statusLabel)}</span>
                       </div>
-                      <span class="shrink-0 rounded-full px-2 py-1 text-[10px] font-semibold ${
-                        status === 'APROVADO' ? 'bg-green-50 text-green-800' :
-                        status === 'ESTORNADA' ? 'bg-red-50 text-red-700' :
-                        status === 'REVISAR' ? 'bg-amber-50 text-amber-800' :
-                        'bg-slate-100 text-slate-700'
-                      }">${escapeHtml(statusLabel)}</span>
-                    </div>
-                    <p class="text-[11px] text-campeao-muted">${escapeHtml(note.detalhe)}</p>
-                    ${note.noteId ? `
-                      <div class="flex flex-wrap gap-x-3 gap-y-1 text-[10px] font-medium text-campeao-muted">
-                        <span>${Number(note.points || 0).toLocaleString('pt-BR')} pts</span>
-                        <span>${Number(note.volumeM3 || 0).toLocaleString('pt-BR')} m³</span>
-                        <span>${Number(note.itemCount || 0)} itens</span>
-                      </div>
-                    ` : ''}
-                    ${isAdmin && note.noteId ? `
-                      <div class="flex flex-wrap gap-2 pt-1">
-                        <button onclick="startNoteEdit('${note.noteId}')" class="btn-ghost px-2.5 py-1.5 rounded-lg text-[10px] font-semibold">Editar</button>
-                        ${status !== 'APROVADO' && status !== 'ESTORNADA' ? `
-                          <button onclick="setNoteStatus('${note.noteId}', 'Aprovado')" class="btn-primary px-2.5 py-1.5 rounded-lg text-[10px] font-semibold">Aprovar</button>
-                        ` : ''}
-                        ${status === 'PENDENTE' || status === 'APROVADO' ? `
-                          <button onclick="setNoteStatus('${note.noteId}', 'Revisar')" class="btn-ghost px-2.5 py-1.5 rounded-lg text-[10px] font-semibold">Pedir revisão</button>
-                        ` : ''}
-                        ${status !== 'ESTORNADA' ? `
-                          <button onclick="beginCancelNote('${note.noteId}')" class="text-red-700 px-2 py-1.5 rounded-lg text-[10px] font-semibold">Estornar</button>
-                        ` : ''}
-                      </div>
-                      ${appState.noteCancelId === note.noteId ? `
-                        <div class="rounded-xl bg-red-50 border border-red-100 p-2.5 space-y-2">
-                          <label class="block text-[10px] font-semibold text-red-900">Motivo do estorno
-                            <input id="noteCancelReason" value="${escapeHtml(appState.noteCancelReason)}"
-                              oninput="appState.noteCancelReason=this.value" maxlength="250" required
-                              class="mt-1 w-full px-3 py-2 rounded-lg border border-red-200 bg-white text-xs" />
-                          </label>
-                          <div class="flex gap-2">
-                            <button onclick="cancelNoteFromForm('${note.noteId}')" class="bg-red-700 text-white px-3 py-1.5 rounded-lg text-[10px] font-semibold">Confirmar estorno</button>
-                            <button onclick="appState.noteCancelId=''; appState.noteCancelReason=''; renderApp()" class="text-xs text-campeao-muted">Voltar</button>
+                      ${note.detalhe ? `<p class="px-3.5 pb-3 text-[11px] leading-relaxed text-campeao-muted">${escapeHtml(note.detalhe)}</p>` : ''}
+                      ${noteId ? `
+                        <div class="grid grid-cols-2 gap-2 border-t border-campeao-line bg-campeao-surface/50 p-3">
+                          <div class="rounded-lg bg-white p-2.5">
+                            <p class="text-[9px] text-campeao-muted">Pontos previstos</p>
+                            <p class="mt-0.5 text-xs font-bold text-campeao-greenDark">${Number(note.points || 0).toLocaleString('pt-BR')} pts</p>
+                          </div>
+                          <div class="rounded-lg bg-white p-2.5">
+                            <p class="text-[9px] text-campeao-muted">Itens · erros</p>
+                            <p class="mt-0.5 text-xs font-semibold text-campeao-ink">${Number(note.itemCount || 0)} · ${Number(note.errorCount || 0)}</p>
+                          </div>
+                          <div class="rounded-lg bg-white p-2.5">
+                            <p class="text-[9px] text-campeao-muted">Unidades</p>
+                            <p class="mt-0.5 text-xs font-semibold text-campeao-ink">${Number(note.unitCount || 0).toLocaleString('pt-BR')}</p>
+                          </div>
+                          <div class="rounded-lg bg-white p-2.5">
+                            <p class="text-[9px] text-campeao-muted">Volume</p>
+                            <p class="mt-0.5 text-xs font-semibold text-campeao-ink">${Number(note.volumeM3 || 0).toLocaleString('pt-BR', { maximumFractionDigits: 2 })} m³</p>
                           </div>
                         </div>
                       ` : ''}
+                      ${isAdmin && noteId ? `
+                        <div class="space-y-2.5 border-t border-campeao-line p-3">
+                          ${renderAiAuditSummary(note)}
+                          ${noteHasPhoto ? `
+                            <button type="button" onclick="toggleNotePhoto('${escapeHtml(noteId)}')"
+                              class="btn-ghost w-full rounded-xl py-2 text-[10px] font-semibold">
+                              ${appState.reviewPhotoNoteId === noteId && appState.reviewPhotoDataUrl ? 'Ocultar anexo' : 'Conferir anexo da nota'}
+                            </button>
+                            ${appState.reviewPhotoNoteId === noteId ? `
+                              ${appState.reviewPhotoRequestId
+                                ? '<p class="text-center text-[10px] text-campeao-muted">Carregando anexo…</p>'
+                                : appState.reviewPhotoDataUrl
+                                  ? `<img src="${appState.reviewPhotoDataUrl}" alt="Anexo da nota ${escapeHtml(note.titulo || '')}"
+                                      class="max-h-80 w-full rounded-xl border border-campeao-line bg-white object-contain" />`
+                                  : appState.reviewPhotoError
+                                    ? `<p class="text-center text-[10px] text-amber-800">${escapeHtml(appState.reviewPhotoError)}</p>`
+                                    : ''}
+                            ` : ''}
+                          ` : ''}
+                          <div class="grid grid-cols-2 gap-2">
+                            <button type="button" onclick="startNoteEdit('${escapeHtml(noteId)}')"
+                              class="btn-ghost rounded-xl py-2 text-[10px] font-semibold">Corrigir dados</button>
+                            ${canReview && status === 'PENDENTE' ? `
+                              <button type="button" onclick="setNoteStatus('${escapeHtml(noteId)}', 'Revisar')"
+                                class="btn-ghost rounded-xl py-2 text-[10px] font-semibold">Solicitar revisão</button>
+                            ` : status === 'APROVADO' ? `
+                              <button type="button" onclick="setNoteStatus('${escapeHtml(noteId)}', 'Revisar')"
+                                class="btn-ghost rounded-xl py-2 text-[10px] font-semibold">Pedir revisão</button>
+                            ` : `<span></span>`}
+                            ${status !== 'ESTORNADA' ? `
+                              <button type="button" onclick="beginCancelNote('${escapeHtml(noteId)}')"
+                                class="rounded-xl border border-red-100 bg-red-50 py-2 text-[10px] font-semibold text-red-700">Estornar nota</button>
+                            ` : `<span></span>`}
+                            ${canReview ? `
+                              <button type="button" onclick="setNoteStatus('${escapeHtml(noteId)}', 'Aprovado')"
+                                class="btn-primary col-span-2 rounded-xl py-2.5 text-xs font-semibold">Aprovar e liberar pontos</button>
+                            ` : ''}
+                          </div>
+                          ${appState.noteCancelId === noteId ? `
+                            <div class="space-y-2 rounded-xl border border-red-100 bg-red-50 p-2.5">
+                              <label class="block text-[10px] font-semibold text-red-900">Motivo do estorno
+                                <input id="noteCancelReason" value="${escapeHtml(appState.noteCancelReason)}"
+                                  oninput="appState.noteCancelReason=this.value" maxlength="250" required
+                                  class="mt-1 w-full rounded-lg border border-red-200 bg-white px-3 py-2 text-xs" />
+                              </label>
+                              <div class="flex gap-2">
+                                <button type="button" onclick="cancelNoteFromForm('${escapeHtml(noteId)}')"
+                                  class="rounded-lg bg-red-700 px-3 py-1.5 text-[10px] font-semibold text-white">Confirmar estorno</button>
+                                <button type="button" onclick="appState.noteCancelId=''; appState.noteCancelReason=''; renderApp()"
+                                  class="rounded-lg px-3 py-1.5 text-[10px] text-campeao-muted">Voltar</button>
+                              </div>
+                            </div>
+                          ` : ''}
+                        </div>
+                      ` : ''}
+                    </article>
+                  `;
+                }).join('') : `
+                  <div class="hairline-card rounded-2xl p-6 text-center">
+                    <div class="mx-auto flex h-10 w-10 items-center justify-center rounded-full ${
+                      noteFilter === 'queue' ? 'bg-campeao-greenSoft text-campeao-greenDark' : 'bg-campeao-surface text-campeao-muted'
+                    }">${noteFilter === 'queue' ? '✓' : '—'}</div>
+                    <p class="mt-2 text-xs font-bold text-campeao-ink">
+                      ${noteFilter === 'queue' ? 'Nenhuma nota aguardando revisão' : 'Nenhuma nota neste filtro'}
+                    </p>
+                    <p class="mt-1 text-[10px] text-campeao-muted">
+                      ${noteFilter === 'queue' ? 'Quando uma nota for enviada, ela aparecerá nesta fila.' : 'Escolha outro status para consultar as notas.'}
+                    </p>
+                    ${noteFilter === 'queue' ? `
+                      <button type="button" onclick="appState.noteStatusFilter='all'; renderApp()"
+                        class="mt-3 text-[10px] font-semibold text-campeao-greenDark">Ver histórico de notas</button>
                     ` : ''}
-                  </article>
-                `;
-              }).join('') : `
-                <div class="hairline-card rounded-2xl p-5 text-center text-sm text-campeao-muted">
-                  Nenhuma nota encontrada para este filtro.
-                </div>
-              `}
-            </div>
+                  </div>
+                `}
+              </div>
+            </section>
             ${appState.observations.length ? `
-              <div class="space-y-2">
+              <section class="space-y-2">
                 <h2 class="text-xs font-bold text-campeao-ink">Observações da equipe</h2>
                 ${appState.observations.slice(0, 20).map((observation) => `
-                  <div class="hairline-card rounded-xl p-3">
+                  <article class="hairline-card rounded-xl p-3">
                     <p class="text-xs font-semibold text-campeao-ink">${escapeHtml(observation.titulo)}</p>
                     <p class="text-[11px] text-campeao-muted">${escapeHtml(observation.autor)} · ${escapeHtml(observation.tempo)}</p>
-                  </div>
+                  </article>
                 `).join('')}
-              </div>
+              </section>
             ` : ''}
           `}
         </div>
@@ -2010,6 +2258,53 @@
       appState.employeeForm = null;
       renderApp();
       showToast('Cadastro salvo.');
+    }
+
+    function saveAdminUserFromForm(event) {
+      event.preventDefault();
+      const usernameInput = document.getElementById('adminUsername');
+      const passwordInput = document.getElementById('adminPassword');
+      const username = String(usernameInput?.value || '').trim().toUpperCase();
+      const password = String(passwordInput?.value || '');
+      if (!/^[A-Z0-9][A-Z0-9._-]{2,31}$/.test(username)) {
+        showToast('Use um usuário de 3 a 32 caracteres: letras, números, ponto, hífen ou sublinhado.');
+        return;
+      }
+      if (password.length < 6 || password.length > 8) {
+        showToast('A senha deve ter de 6 a 8 caracteres.');
+        return;
+      }
+      if (appState.employees.some((employee) =>
+        String(employee.matricula || '').toUpperCase() === username
+      )) {
+        showToast('Esse usuário já está vinculado a um funcionário.');
+        return;
+      }
+      if (IS_ANDROID_APP && window.AndroidApp) {
+        try {
+          const result = JSON.parse(window.AndroidApp.createAdminUser(username, password));
+          if (!result.success) {
+            showToast(result.message || 'Não foi possível criar o acesso administrativo.');
+            return;
+          }
+          passwordInput.value = '';
+          applyNativeBootstrap();
+          renderApp();
+          showToast(result.message);
+        } catch (error) {
+          console.error('Falha ao criar acesso administrativo.', error);
+          showToast('Não foi possível criar o acesso administrativo.');
+        }
+        return;
+      }
+      const adminUsers = Array.isArray(appState.adminUsers) ? appState.adminUsers : [];
+      if (adminUsers.some((user) => String(user.username).toUpperCase() === username)) {
+        showToast('Esse usuário já está cadastrado.');
+        return;
+      }
+      appState.adminUsers = [...adminUsers, { username, role: 'ADMIN' }];
+      renderApp();
+      showToast('Acesso administrativo criado.');
     }
 
     function setEmployeeActive(employeeId, active) {
@@ -2113,7 +2408,7 @@
             return;
           }
           appState.noteForm = null;
-          appState.noteStatusFilter = 'all';
+          appState.noteStatusFilter = 'queue';
           applyNativeBootstrap();
           renderApp();
           showToast(result.message);
@@ -2140,6 +2435,35 @@
       } catch (error) {
         console.error('Falha na auditoria da nota.', error);
         showToast('Não foi possível atualizar a auditoria da nota.');
+      }
+    }
+
+    function toggleNotePhoto(noteId) {
+      if (appState.reviewPhotoNoteId === noteId) {
+        appState.reviewPhotoNoteId = '';
+        appState.reviewPhotoRequestId = '';
+        appState.reviewPhotoDataUrl = '';
+        appState.reviewPhotoError = '';
+        renderApp();
+        return;
+      }
+      if (!IS_ANDROID_APP || !window.AndroidApp) {
+        showToast('A visualização do anexo está disponível no aplicativo.');
+        return;
+      }
+      const requestId = `note-photo-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      appState.reviewPhotoNoteId = noteId;
+      appState.reviewPhotoRequestId = requestId;
+      appState.reviewPhotoDataUrl = '';
+      appState.reviewPhotoError = '';
+      renderApp();
+      try {
+        window.AndroidApp.loadNotePhoto(noteId, requestId);
+      } catch (error) {
+        console.error('Falha ao carregar o anexo da nota.', error);
+        appState.reviewPhotoRequestId = '';
+        appState.reviewPhotoError = 'Não foi possível carregar a imagem da nota.';
+        renderApp();
       }
     }
 
@@ -2214,21 +2538,17 @@
     // =========================================================================
 
     function getReportData() {
-      const monthCount = appState.reportWindow === '3m' ? 3 : 6;
+      const monthCount = 6;
       const start = new Date();
       start.setDate(1);
       start.setHours(0, 0, 0, 0);
       start.setMonth(start.getMonth() - monthCount + 1);
-      const employees = appState.employees.filter((employee) =>
-        appState.reportSector === 'geral' || employee.setor === appState.reportSector
-      );
-      const employeeIds = new Set(employees.map((employee) => String(employee.id)));
+      const employees = appState.employees;
       const notes = appState.notes.filter((note) => {
         const time = Number(note.createdAt);
         return note.noteId &&
           Number.isFinite(time) &&
-          time >= start.getTime() &&
-          (appState.reportSector === 'geral' || employeeIds.has(String(note.employeeId)));
+          time >= start.getTime();
       });
       return { employees, notes, start, monthCount };
     }
@@ -2345,13 +2665,13 @@
         `;
       }
       const { employees, notes, start, monthCount } = getReportData();
-      const approved = notes.filter((note) => note.status === 'APROVADO');
-      const pendingCount = notes.filter((note) =>
+      const pendingNotes = appState.notes.filter((note) =>
         note.status === 'PENDENTE' || note.status === 'REVISAR'
-      ).length;
+      );
+      const approved = notes.filter((note) => note.status === 'APROVADO');
+      const pendingCount = pendingNotes.length;
       const points = approved.reduce((total, note) => total + (Number(note.points) || 0), 0);
       const volume = approved.reduce((total, note) => total + (Number(note.volumeM3) || 0), 0);
-      const sectors = [...new Set(appState.employees.map((employee) => employee.setor).filter(Boolean))].sort();
       const perEmployee = employees.map((employee) => {
         const employeeNotes = approved.filter((note) => note.employeeId === String(employee.id));
         return {
@@ -2383,185 +2703,303 @@
           return (b.approvedPoints + (Number(b.pontosAjusteAdm) || 0)) -
             (a.approvedPoints + (Number(a.pontosAjusteAdm) || 0));
         });
-      const pendingNotes = notes.filter((note) =>
-        note.status === 'PENDENTE' || note.status === 'REVISAR'
-      );
-
       return `
-        <div class="space-y-4 pb-2">
-          <div class="flex items-start justify-between gap-2 pt-1">
+        <div class="space-y-5 pb-3">
+          <header class="flex items-start justify-between gap-3 pt-1">
             <div>
-              <div class="flex items-center gap-1.5">
-                <h1 class="text-lg font-bold tracking-tight text-campeao-ink">Painel gerencial</h1>
+              <span class="text-[10px] font-bold uppercase tracking-[0.14em] text-campeao-greenDark">Área administrativa</span>
+              <div class="flex items-center gap-2 mt-1">
+                <h1 class="text-xl font-bold tracking-tight text-campeao-ink">Visão geral</h1>
                 <span class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase bg-campeao-greenSoft text-campeao-greenDark">ADM</span>
               </div>
-              <p class="text-[11px] text-campeao-muted">Dados salvos neste aparelho · desde ${start.toLocaleDateString('pt-BR')}</p>
+              <p class="text-[11px] text-campeao-muted mt-1">Indicadores dos últimos 6 meses · desde ${start.toLocaleDateString('pt-BR')}</p>
             </div>
-          </div>
+          </header>
 
-          <div class="grid grid-cols-2 gap-2">
-            <button onclick="setReportWindow('3m')" class="py-2 rounded-xl text-xs font-semibold border ${appState.reportWindow === '3m' ? 'bg-campeao-greenDark text-white border-campeao-greenDark' : 'bg-white text-campeao-muted border-campeao-line'}">Últimos 3 meses</button>
-            <button onclick="setReportWindow('6m')" class="py-2 rounded-xl text-xs font-semibold border ${appState.reportWindow === '6m' ? 'bg-campeao-greenDark text-white border-campeao-greenDark' : 'bg-white text-campeao-muted border-campeao-line'}">Últimos 6 meses</button>
-          </div>
+          ${renderAdmTeamPerformanceSection(filteredEmployees, perEmployee, notes, monthCount)}
 
-          <div class="flex gap-2 overflow-x-auto pb-1">
-            ${[['geral', 'Todos os setores'], ...sectors.map((sector) => [sector, sector])].map(([value, label]) => `
-              <button onclick="setReportSector('${escapeHtml(value)}')"
-                class="shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-semibold border ${appState.reportSector === value ? 'bg-campeao-ink text-white border-campeao-ink' : 'bg-white text-campeao-muted border-campeao-line'}">
-                ${escapeHtml(label)}
-              </button>
-            `).join('')}
-          </div>
-
-          <div class="grid grid-cols-2 gap-2">
-            <div class="hairline-card rounded-2xl p-3">
-              <p class="text-[10px] text-campeao-muted">Pontos aprovados</p>
-              <p class="text-base font-bold text-campeao-greenDark mt-1">${points.toLocaleString('pt-BR')}</p>
+          <section aria-label="Resumo do período" class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-xs font-bold text-campeao-ink">Resumo do período</h2>
+              <span class="text-[10px] text-campeao-muted">${approved.length + notes.filter((note) => note.status === 'PENDENTE' || note.status === 'REVISAR').length} notas no período</span>
             </div>
-            <div class="hairline-card rounded-2xl p-3">
-              <p class="text-[10px] text-campeao-muted">Volume aprovado</p>
-              <p class="text-base font-bold text-campeao-amber mt-1">${volume.toLocaleString('pt-BR', { maximumFractionDigits: 2 })} m³</p>
-            </div>
-            <div class="hairline-card rounded-2xl p-3">
-              <p class="text-[10px] text-campeao-muted">Notas aprovadas</p>
-              <p class="text-base font-bold text-campeao-ink mt-1">${approved.length}</p>
-            </div>
-            <div class="hairline-card rounded-2xl p-3">
-              <p class="text-[10px] text-campeao-muted">Aguardando auditoria</p>
-              <p class="text-base font-bold ${pendingCount ? 'text-amber-700' : 'text-campeao-greenDark'} mt-1">${pendingCount}</p>
-            </div>
-          </div>
-
-          <section class="hairline-card rounded-2xl p-3.5">
-            <div class="flex items-center justify-between gap-3">
-              <div>
-                <h2 class="text-xs font-bold text-campeao-ink">Meta semanal da unidade</h2>
-                <p class="text-[10px] text-campeao-muted mt-0.5">Ajuste em blocos de 200 pontos.</p>
+            <div class="grid grid-cols-2 gap-2">
+              <div class="hairline-card rounded-2xl p-3.5">
+                <p class="text-[10px] font-medium text-campeao-muted">Pontos aprovados</p>
+                <p class="text-lg font-bold text-campeao-greenDark mt-1">${points.toLocaleString('pt-BR')} <span class="text-[10px] font-semibold">pts</span></p>
               </div>
-              <span class="text-sm font-bold text-campeao-greenDark whitespace-nowrap">
-                ${Number(appState.admMetaSemanal || 0).toLocaleString('pt-BR')} pts
-              </span>
-            </div>
-            <div class="grid grid-cols-2 gap-2 mt-3">
-              <button onclick="updateAdmMeta(-200)" class="btn-ghost py-2 rounded-xl text-xs font-semibold">− 200 pts</button>
-              <button onclick="updateAdmMeta(200)" class="btn-primary py-2 rounded-xl text-xs font-semibold">+ 200 pts</button>
+              <div class="hairline-card rounded-2xl p-3.5">
+                <p class="text-[10px] font-medium text-campeao-muted">Volume aprovado</p>
+                <p class="text-lg font-bold text-campeao-amber mt-1">${volume.toLocaleString('pt-BR', { maximumFractionDigits: 2 })} <span class="text-[10px] font-semibold">m³</span></p>
+              </div>
+              <div class="hairline-card rounded-2xl p-3.5">
+                <p class="text-[10px] font-medium text-campeao-muted">Notas aprovadas</p>
+                <p class="text-lg font-bold text-campeao-ink mt-1">${approved.length}</p>
+              </div>
+              <button type="button" onclick="openNoteAuditQueue()"
+                class="hairline-card rounded-2xl p-3.5 text-left ${pendingCount ? 'border-amber-200 bg-amber-50/60' : ''}">
+                <p class="text-[10px] font-medium text-campeao-muted">Notas para revisar</p>
+                <p class="text-lg font-bold ${pendingCount ? 'text-amber-700' : 'text-campeao-greenDark'} mt-1">${pendingCount}</p>
+                <span class="text-[9px] text-campeao-muted">${pendingCount ? 'Abrir fila de revisão' : 'Fila sem pendências'}</span>
+              </button>
             </div>
           </section>
 
           ${renderMonthlyPerformanceChart(reportRows)}
 
-          <section class="hairline-card rounded-2xl overflow-hidden">
-            <div class="px-3.5 py-3 bg-campeao-surface/60 space-y-3">
-              <div>
-                <h2 class="text-xs font-bold text-campeao-ink">Desempenho por funcionário</h2>
-                <p class="text-[10px] text-campeao-muted mt-0.5">Busca e ordenação dos resultados do período selecionado.</p>
-              </div>
-              <div class="grid grid-cols-1 gap-2">
-                <input
-                  id="admReportSearch"
-                  type="search"
-                  value="${escapeHtml(appState.admReportSearch)}"
-                  oninput="updateAdmReportSearch(this.value)"
-                  placeholder="Buscar por nome, matrícula ou setor"
-                  aria-label="Buscar funcionário no relatório"
-                  class="min-w-0 px-3 py-2 rounded-xl border border-campeao-line bg-white text-xs"
-                />
-                <select
-                  onchange="appState.admReportSort = this.value; renderApp();"
-                  aria-label="Ordenar funcionários"
-                  class="min-w-0 px-3 py-2 rounded-xl border border-campeao-line bg-white text-xs text-campeao-ink"
-                >
-                  <option value="points" ${appState.admReportSort === 'points' ? 'selected' : ''}>Ordenar: pontos</option>
-                  <option value="notes" ${appState.admReportSort === 'notes' ? 'selected' : ''}>Ordenar: notas</option>
-                  <option value="volume" ${appState.admReportSort === 'volume' ? 'selected' : ''}>Ordenar: volume</option>
-                  <option value="name" ${appState.admReportSort === 'name' ? 'selected' : ''}>Ordenar: nome</option>
-                </select>
-              </div>
-            </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-left text-[10px]" style="min-width:680px">
-                <thead class="text-campeao-muted bg-white">
-                  <tr>
-                    <th scope="col" class="px-3.5 py-2 font-semibold">Funcionário</th>
-                    <th scope="col" class="px-3 py-2 font-semibold">Setor</th>
-                    <th scope="col" class="px-3 py-2 font-semibold" style="text-align:right">Notas</th>
-                    <th scope="col" class="px-3 py-2 font-semibold" style="text-align:right">Volume</th>
-                    <th scope="col" class="px-3 py-2 font-semibold" style="text-align:right">Ajuste ADM</th>
-                    <th scope="col" class="px-3 py-2 font-semibold" style="text-align:right">Total</th>
-                    <th scope="col" class="px-3.5 py-2 font-semibold" style="text-align:right">Ação</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-campeao-line">
-                  ${filteredEmployees.length ? filteredEmployees.map((employee, index) => {
-                    const adjustment = Number(employee.pontosAjusteAdm) || 0;
-                    return `
-                      <tr class="bg-white">
-                        <td class="px-3.5 py-2.5">
-                          <div class="flex items-center gap-2">
-                            <span class="w-5 text-campeao-muted">${index + 1}º</span>
-                            <span class="font-semibold text-campeao-ink">${escapeHtml(employee.nome)}</span>
-                          </div>
-                          <p class="text-campeao-muted" style="padding-left:1.75rem">${escapeHtml(employee.matricula || 'Sem matrícula')}</p>
-                        </td>
-                        <td class="px-3 py-2.5 text-campeao-muted">${escapeHtml(employee.setor || '—')}</td>
-                        <td class="px-3 py-2.5 tabular-nums" style="text-align:right">${employee.approvedNotes}</td>
-                        <td class="px-3 py-2.5 tabular-nums" style="text-align:right">${employee.approvedVolume.toLocaleString('pt-BR', { maximumFractionDigits: 2 })} m³</td>
-                        <td class="px-3 py-2.5 tabular-nums" style="text-align:right">${adjustment > 0 ? '+' : ''}${adjustment.toLocaleString('pt-BR')}</td>
-                        <td class="px-3 py-2.5 font-bold text-campeao-greenDark tabular-nums" style="text-align:right">${(employee.approvedPoints + adjustment).toLocaleString('pt-BR')} pts</td>
-                        <td class="px-3.5 py-2.5" style="text-align:right">
-                          <button
-                            type="button"
-                            onclick="adjustAdmBonus('${employee.id}', 50)"
-                            aria-label="Conceder 50 pontos para ${escapeHtml(employee.nome)}"
-                            class="btn-ghost px-2 py-1 rounded-lg text-[10px] font-semibold whitespace-nowrap"
-                          >+50 pts</button>
-                        </td>
-                      </tr>
-                    `;
-                  }).join('') : `
-                    <tr><td colspan="7" class="p-4 text-center text-campeao-muted">
-                      ${perEmployee.length ? 'Nenhum funcionário corresponde à busca.' : 'Nenhum funcionário cadastrado.'}
-                    </td></tr>
-                  `}
-                </tbody>
-              </table>
-            </div>
-          </section>
-
-          <section class="space-y-2">
+          <section aria-label="Exportar relatório" class="hairline-card rounded-2xl p-3.5 space-y-3">
             <div>
-              <h2 class="text-sm font-bold text-campeao-ink">Auditoria de notas</h2>
-              <p class="text-[10px] text-campeao-muted">Aprovações e revisões atualizam o ranking imediatamente.</p>
+              <h2 class="text-xs font-bold text-campeao-ink">Exportar relatório</h2>
+              <p class="text-[10px] text-campeao-muted mt-0.5">Gere uma cópia dos dados para acompanhamento.</p>
             </div>
-            ${pendingNotes.length ? pendingNotes.map((note) => `
-              <article class="hairline-card rounded-xl p-3 space-y-2">
-                <div class="flex items-start justify-between gap-2">
-                  <div class="min-w-0">
-                    <p class="text-xs font-bold text-campeao-ink truncate">${escapeHtml(note.titulo)}</p>
-                    <p class="text-[10px] text-campeao-muted">${escapeHtml(note.autor)} · ${new Date(Number(note.createdAt)).toLocaleDateString('pt-BR')}</p>
-                  </div>
-                  <span class="text-[10px] font-semibold ${note.status === 'REVISAR' ? 'text-amber-700' : 'text-campeao-muted'}">${note.status === 'REVISAR' ? 'Em revisão' : 'Pendente'}</span>
-                </div>
-                <p class="text-[10px] text-campeao-muted">${Number(note.points || 0).toLocaleString('pt-BR')} pts calculados · ${Number(note.volumeM3 || 0).toLocaleString('pt-BR')} m³</p>
-                ${renderAiAuditSummary(note)}
-                <div class="flex gap-2">
-                  <button onclick="setNoteStatus('${note.noteId}', 'Aprovado')" class="btn-primary px-3 py-1.5 rounded-lg text-[10px] font-semibold">Aprovar</button>
-                  <button onclick="setNoteStatus('${note.noteId}', 'Revisar')" class="btn-ghost px-3 py-1.5 rounded-lg text-[10px] font-semibold">Manter em revisão</button>
-                  <button onclick="selectScreen('equipe'); appState.equipeTab='notas'; startNoteEdit('${note.noteId}')" class="btn-ghost px-3 py-1.5 rounded-lg text-[10px] font-semibold">Editar</button>
-                </div>
-              </article>
-            `).join('') : `
-              <div class="hairline-card rounded-xl p-4 text-center text-xs text-campeao-muted">
-                Todas as notas do período estão auditadas.
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="exportReport('CSV')" class="btn-ghost py-2.5 rounded-xl text-xs font-semibold">Baixar CSV</button>
+              <button type="button" onclick="exportReport('PDF')" class="btn-primary py-2.5 rounded-xl text-xs font-semibold">Imprimir relatório</button>
+            </div>
+            ${appState.exportedAt ? `<p role="status" class="text-center text-[10px] font-medium text-campeao-greenDark">Relatório ${appState.exportedFormat} gerado às ${appState.exportedAt}</p>` : ''}
+          </section>
+        </div>
+      `;
+    }
+
+    function renderAdmTeamPerformanceSection(filteredEmployees, perEmployee, notes, monthCount) {
+      return `
+        <section aria-label="Desempenho da equipe" class="hairline-card rounded-2xl p-3.5 space-y-3">
+          <header class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[9px] font-bold uppercase tracking-[0.12em] text-campeao-greenDark">Gestão da equipe</span>
+              <h2 class="text-sm font-bold text-campeao-ink">Desempenho da equipe</h2>
+              <p class="text-[10px] text-campeao-muted mt-0.5">Pontos, volume e ajustes nos últimos 6 meses.</p>
+            </div>
+            <span class="shrink-0 rounded-full bg-campeao-greenSoft border border-campeao-green/20 px-2.5 py-1 text-[10px] font-semibold text-campeao-greenDark">
+              ${filteredEmployees.length} ${filteredEmployees.length === 1 ? 'funcionário' : 'funcionários'}
+            </span>
+          </header>
+          <div class="grid grid-cols-2 gap-2 rounded-xl bg-campeao-surface p-2.5">
+            <label class="block min-w-0 text-[10px] font-semibold text-campeao-muted">
+              Buscar
+              <input
+                id="admReportSearch"
+                type="search"
+                value="${escapeHtml(appState.admReportSearch)}"
+                oninput="updateAdmReportSearch(this.value)"
+                placeholder="Nome ou matrícula"
+                aria-label="Buscar funcionário no relatório"
+                class="mt-1 w-full min-w-0 px-3 py-2.5 rounded-xl border border-campeao-line bg-white text-[11px]"
+              />
+            </label>
+            <label class="block min-w-0 text-[10px] font-semibold text-campeao-muted">
+              Ordenar
+              <select
+                onchange="appState.admReportSort = this.value; renderApp();"
+                aria-label="Ordenar funcionários"
+                class="mt-1 w-full min-w-0 px-2 py-2.5 rounded-xl border border-campeao-line bg-white text-[11px] text-campeao-ink"
+              >
+                <option value="points" ${appState.admReportSort === 'points' ? 'selected' : ''}>Mais pontos</option>
+                <option value="notes" ${appState.admReportSort === 'notes' ? 'selected' : ''}>Mais notas</option>
+                <option value="volume" ${appState.admReportSort === 'volume' ? 'selected' : ''}>Maior volume</option>
+                <option value="name" ${appState.admReportSort === 'name' ? 'selected' : ''}>Nome</option>
+              </select>
+            </label>
+          </div>
+          <div class="rounded-2xl border border-campeao-line overflow-hidden divide-y divide-campeao-line">
+            ${filteredEmployees.length ? filteredEmployees.map((employee, index) => {
+              const adjustment = Number(employee.pontosAjusteAdm) || 0;
+              const totalPoints = employee.approvedPoints + adjustment;
+              const employeeId = escapeHtml(employee.id);
+              const employeeName = escapeHtml(employee.nome);
+              const expanded = String(appState.admEmployeeExpandedId) === String(employee.id);
+              const detailsId = `admEmployeeDetails-${employeeId}`;
+              const employeeMonthlyRows = getMonthlyReportRows(
+                notes.filter((note) => String(note.employeeId) === String(employee.id)),
+                monthCount
+              );
+              return `
+                <article class="bg-white">
+                  <button type="button" aria-expanded="${expanded}" ${expanded ? `aria-controls="${detailsId}"` : ''}
+                    onclick="toggleAdmEmployeeDetails('${employeeId}')"
+                    class="flex w-full items-center gap-3 px-3 py-3 text-left transition hover:bg-campeao-surface/60">
+                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-campeao-greenSoft text-[10px] font-bold text-campeao-greenDark">
+                      ${index + 1}
+                    </span>
+                    <span class="min-w-0 flex-1">
+                      <span class="block truncate text-xs font-semibold text-campeao-ink">${employeeName}</span>
+                      <span class="mt-0.5 block truncate text-[10px] text-campeao-muted">
+                        ${escapeHtml(employee.matricula || 'Sem matrícula')} · ${escapeHtml(employee.setor || 'Sem setor')}
+                      </span>
+                    </span>
+                    <span class="shrink-0 text-right">
+                      <span class="block text-xs font-bold text-campeao-greenDark">${totalPoints.toLocaleString('pt-BR')}</span>
+                      <span class="block text-[9px] text-campeao-muted">pontos</span>
+                    </span>
+                    <span class="shrink-0 text-campeao-muted" aria-hidden="true">${expanded ? '−' : '+'}</span>
+                  </button>
+                  ${expanded ? `
+                    <div id="${detailsId}" class="space-y-3 border-t border-campeao-line bg-campeao-surface/40 px-3 py-3">
+                      <div class="grid grid-cols-2 gap-2">
+                        <div class="rounded-xl bg-white p-2.5">
+                          <p class="text-[9px] text-campeao-muted">Notas aprovadas</p>
+                          <p class="mt-0.5 text-xs font-semibold text-campeao-ink">${employee.approvedNotes}</p>
+                        </div>
+                        <div class="rounded-xl bg-white p-2.5">
+                          <p class="text-[9px] text-campeao-muted">Volume aprovado</p>
+                          <p class="mt-0.5 text-xs font-semibold text-campeao-ink">${employee.approvedVolume.toLocaleString('pt-BR', { maximumFractionDigits: 2 })} m³</p>
+                        </div>
+                        <div class="rounded-xl bg-white p-2.5">
+                          <p class="text-[9px] text-campeao-muted">Ajustes ADM</p>
+                          <p class="mt-0.5 text-xs font-semibold text-campeao-ink">${adjustment > 0 ? '+' : ''}${adjustment.toLocaleString('pt-BR')} pts</p>
+                        </div>
+                        <div class="rounded-xl bg-campeao-greenSoft/60 p-2.5">
+                          <p class="text-[9px] text-campeao-greenDark">Pontos das notas</p>
+                          <p class="mt-0.5 text-xs font-semibold text-campeao-greenDark">${employee.approvedPoints.toLocaleString('pt-BR')} pts</p>
+                        </div>
+                      </div>
+                      <section aria-label="Desempenho mensal de ${employeeName}" class="rounded-xl border border-campeao-line bg-white p-2.5">
+                        <h3 class="text-[10px] font-bold text-campeao-ink">Evolução mensal</h3>
+                        <div class="mt-2 overflow-x-auto">
+                          <table class="w-full text-[9px]" style="min-width:360px">
+                            <thead>
+                              <tr class="text-left text-campeao-muted">
+                                <th class="pb-1.5 font-semibold">Mês</th>
+                                <th class="pb-1.5 text-right font-semibold">Pontos</th>
+                                <th class="pb-1.5 text-right font-semibold">Notas</th>
+                                <th class="pb-1.5 text-right font-semibold">Volume</th>
+                              </tr>
+                            </thead>
+                            <tbody class="divide-y divide-campeao-line">
+                              ${employeeMonthlyRows.map((row) => `
+                                <tr>
+                                  <th scope="row" class="py-1.5 text-left font-medium text-campeao-ink">${escapeHtml(row.fullLabel)}</th>
+                                  <td class="py-1.5 text-right text-campeao-ink">${row.approvedPoints.toLocaleString('pt-BR')}</td>
+                                  <td class="py-1.5 text-right text-campeao-ink">${row.approvedNotes}</td>
+                                  <td class="py-1.5 text-right text-campeao-ink">${row.approvedVolume.toLocaleString('pt-BR', { maximumFractionDigits: 2 })} m³</td>
+                                </tr>
+                              `).join('')}
+                            </tbody>
+                          </table>
+                        </div>
+                      </section>
+                      <div class="grid grid-cols-2 gap-2">
+                        <button type="button"
+                          onclick="appState.admEmployeeExpandedId='${employeeId}'; appState.pointAdjustmentEmployeeId='${employeeId}'; renderApp()"
+                          aria-label="Ajustar pontos de ${employeeName}"
+                          class="btn-ghost py-2 rounded-xl text-[10px] font-semibold">
+                          Ajuste manual
+                        </button>
+                        <button type="button"
+                          onclick="adjustAdmBonus('${employeeId}', 50, 'Bônus rápido de produtividade')"
+                          aria-label="Conceder 50 pontos para ${employeeName}"
+                          class="btn-primary py-2 rounded-xl text-[10px] font-semibold">
+                          Conceder +50 pts
+                        </button>
+                      </div>
+                      ${String(appState.pointAdjustmentEmployeeId) === String(employee.id) ? `
+                        <form class="rounded-xl border border-campeao-line bg-white p-3 space-y-2.5"
+                          onsubmit="submitAdmPointAdjustment(event, '${employeeId}')">
+                          <div>
+                            <h4 class="text-xs font-bold text-campeao-ink">Ajuste manual de pontos</h4>
+                            <p class="text-[10px] text-campeao-muted mt-0.5">Positivo adiciona; negativo remove pontos.</p>
+                          </div>
+                          <label class="block text-[10px] font-semibold text-campeao-muted">QUANTIDADE DE PONTOS
+                            <input id="admPointAmount" type="number" step="0.01" min="-10000" max="10000" required
+                              class="mt-1 w-full px-3 py-2 rounded-lg border border-campeao-line bg-white text-xs text-campeao-ink" />
+                          </label>
+                          <label class="block text-[10px] font-semibold text-campeao-muted">JUSTIFICATIVA
+                            <input id="admPointReason" type="text" maxlength="250" required
+                              placeholder="Informe o motivo do ajuste"
+                              class="mt-1 w-full px-3 py-2 rounded-lg border border-campeao-line bg-white text-xs text-campeao-ink" />
+                          </label>
+                          <div class="flex gap-2">
+                            <button type="submit" class="btn-primary flex-1 py-2 rounded-lg text-[10px] font-semibold">Salvar ajuste</button>
+                            <button type="button" onclick="appState.pointAdjustmentEmployeeId=''; renderApp()"
+                              class="btn-ghost px-3 py-2 rounded-lg text-[10px] font-semibold">Cancelar</button>
+                          </div>
+                        </form>
+                      ` : ''}
+                    </div>
+                  ` : ''}
+                </article>
+              `;
+            }).join('') : `
+              <div class="p-5 text-center">
+                <p class="text-xs font-semibold text-campeao-ink">Nenhum funcionário encontrado</p>
+                <p class="text-[10px] text-campeao-muted mt-1">
+                  ${perEmployee.length ? 'Tente outra busca.' : 'Não há funcionários cadastrados.'}
+                </p>
               </div>
             `}
-          </section>
-
-          <div class="grid grid-cols-2 gap-2">
-            <button onclick="exportReport('CSV')" class="btn-ghost py-2.5 rounded-xl text-xs font-semibold">Baixar CSV</button>
-            <button onclick="exportReport('PDF')" class="btn-primary py-2.5 rounded-xl text-xs font-semibold">Imprimir relatório</button>
           </div>
-          ${appState.exportedAt ? `<p class="text-center text-[11px] font-medium text-campeao-greenDark">Relatório ${appState.exportedFormat} gerado às ${appState.exportedAt}</p>` : ''}
+        </section>
+      `;
+    }
+
+    function renderConfiguracoesScreen() {
+      if (appState.userRole !== 'adm') {
+        return `
+          <div class="pt-10 pb-6 px-2 text-center space-y-4">
+            <div class="mx-auto w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-campeao-amber">
+              ${ICONS.lock}
+            </div>
+            <h2 class="text-base font-bold text-campeao-ink">Configurações exclusivas do administrador</h2>
+          </div>
+        `;
+      }
+      const adminUsers = (Array.isArray(appState.adminUsers) ? appState.adminUsers : [])
+        .filter((user) => user.role === 'ADMIN')
+        .sort((a, b) => String(a.username).localeCompare(String(b.username), 'pt-BR'));
+      return `
+        <div class="space-y-4 pb-3">
+          <header class="hairline-card rounded-2xl p-4">
+            <span class="text-[9px] font-bold uppercase tracking-[0.14em] text-campeao-greenDark">Área administrativa</span>
+            <h1 class="mt-1 text-lg font-bold tracking-tight text-campeao-ink">Acesso administrativo</h1>
+            <p class="mt-1 text-[11px] leading-relaxed text-campeao-muted">Cadastre e consulte as contas autorizadas a aprovar notas e ajustar pontuações.</p>
+          </header>
+
+          <section aria-label="Contas administrativas" class="hairline-card rounded-2xl p-4 space-y-4">
+            <header class="flex items-center justify-between gap-3">
+              <div>
+                <h2 class="text-sm font-bold text-campeao-ink">Administradores</h2>
+                <p class="mt-0.5 text-[10px] text-campeao-muted">Cada pessoa usa seu próprio acesso.</p>
+              </div>
+              <span class="shrink-0 rounded-full bg-campeao-greenSoft px-2.5 py-1 text-[10px] font-semibold text-campeao-greenDark">
+                ${adminUsers.length} ${adminUsers.length === 1 ? 'conta' : 'contas'}
+              </span>
+            </header>
+            <div class="overflow-hidden rounded-xl border border-campeao-line divide-y divide-campeao-line">
+              ${adminUsers.length ? adminUsers.map((user) => `
+                <div class="flex items-center gap-3 bg-white px-3.5 py-3">
+                  <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-campeao-greenSoft text-[10px] font-bold text-campeao-greenDark">ADM</span>
+                  <div class="min-w-0 flex-1">
+                    <p class="truncate text-xs font-semibold text-campeao-ink">${escapeHtml(user.username)}</p>
+                    <p class="mt-0.5 text-[10px] text-campeao-muted">Acesso administrativo</p>
+                  </div>
+                </div>
+              `).join('') : `
+                <p class="bg-white p-4 text-center text-xs text-campeao-muted">Nenhuma conta administrativa cadastrada.</p>
+              `}
+            </div>
+            <div class="border-t border-campeao-line pt-4">
+              <div class="mb-3">
+                <h3 class="text-xs font-bold text-campeao-ink">Adicionar administrador</h3>
+                <p class="mt-0.5 text-[10px] text-campeao-muted">O novo acesso poderá aprovar notas e fazer ajustes no ranking.</p>
+              </div>
+              <form class="space-y-3" onsubmit="saveAdminUserFromForm(event)">
+                <label class="block text-[10px] font-semibold text-campeao-muted">USUÁRIO
+                  <input id="adminUsername" type="text" required maxlength="32" pattern="[A-Za-z0-9][A-Za-z0-9._\\-]{2,31}"
+                    autocomplete="username" placeholder="Ex.: ADM-002"
+                    oninput="this.value=this.value.toUpperCase()"
+                    class="mt-1 w-full rounded-xl border border-campeao-line bg-white px-3 py-2.5 text-xs text-campeao-ink" />
+                </label>
+                <label class="block text-[10px] font-semibold text-campeao-muted">SENHA INICIAL · 6 A 8 CARACTERES
+                  <input id="adminPassword" type="password" required minlength="6" maxlength="8"
+                    autocomplete="new-password" placeholder="Defina uma senha inicial"
+                    class="mt-1 w-full rounded-xl border border-campeao-line bg-white px-3 py-2.5 text-xs text-campeao-ink" />
+                </label>
+                <button type="submit" class="btn-primary w-full rounded-xl py-2.5 text-xs font-semibold">Criar conta ADM</button>
+              </form>
+            </div>
+          </section>
+          <p class="px-1 text-[10px] leading-relaxed text-campeao-muted">Cadastros, situação dos funcionários e revisão de notas ficam na tela Equipe.</p>
         </div>
       `;
     }
@@ -2735,9 +3173,23 @@
       `;
     }
 
-    function setReportSector(sector) {
-      appState.reportSector = sector;
+    function toggleAdmEmployeeDetails(employeeId) {
+      appState.admEmployeeExpandedId =
+        String(appState.admEmployeeExpandedId) === String(employeeId) ? '' : String(employeeId);
+      appState.pointAdjustmentEmployeeId = '';
       renderApp();
+    }
+
+    function openNoteAuditQueue() {
+      appState.equipeTab = 'notas';
+      appState.noteStatusFilter = 'queue';
+      selectScreen('equipe');
+      requestAnimationFrame(() => {
+        document.getElementById('teamNoteAuditQueue')?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start'
+        });
+      });
     }
 
     function updateAdmReportSearch(value) {
@@ -2748,12 +3200,6 @@
       const refreshedInput = document.getElementById('admReportSearch');
       refreshedInput?.focus();
       refreshedInput?.setSelectionRange(cursor, cursor);
-    }
-
-    function setReportWindow(win) {
-      appState.reportWindow = win === '3m' ? '3m' : '6m';
-      appState.selectedChartPoint.index = 0;
-      renderApp();
     }
 
     function toggleReportSeries(key) {
@@ -2791,13 +3237,13 @@
             employeeNotes.reduce((total, note) => total + (Number(note.volumeM3) || 0), 0)
           ];
         }).sort((a, b) => b[6] - a[6]);
-        const monthlySummary = getMonthlyReportRows(notes, appState.reportWindow === '3m' ? 3 : 6);
+        const monthlySummary = getMonthlyReportRows(notes, 6);
         const rows = [
           ['Relatório gerencial SantriRank'],
           ['Período inicial', start.toLocaleDateString('pt-BR')],
           ['Período final', new Date().toLocaleDateString('pt-BR')],
-          ['Janela', appState.reportWindow === '3m' ? 'Últimos 3 meses' : 'Últimos 6 meses'],
-          ['Setor', appState.reportSector === 'geral' ? 'Todos os setores' : appState.reportSector],
+          ['Janela', 'Últimos 6 meses'],
+          ['Setor', 'Todos os setores'],
           ['Gerado em', new Date().toLocaleString('pt-BR')],
           [],
           ['Resumo'],
@@ -2905,16 +3351,28 @@
       showToast(`Status de auditoria atualizado para ${appState.admAuditStatus[empId]}.`);
     }
 
-    function adjustAdmBonus(empId, bonusPts) {
+    function submitAdmPointAdjustment(event, empId) {
+      event.preventDefault();
+      const amount = Number(document.getElementById('admPointAmount')?.value);
+      const reason = document.getElementById('admPointReason')?.value?.trim() || '';
+      if (!Number.isFinite(amount) || amount === 0 || !reason) {
+        showToast('Informe um ajuste diferente de zero e a justificativa.');
+        return;
+      }
+      adjustAdmBonus(empId, amount, reason);
+    }
+
+    function adjustAdmBonus(empId, bonusPts, reason = 'Ajuste rápido pelo painel ADM') {
       const emp = appState.employees.find((e) => e.id === empId);
       if (!emp) return;
       if (IS_ANDROID_APP && window.AndroidApp) {
         try {
-          const result = JSON.parse(window.AndroidApp.adjustBonus(empId, bonusPts));
+          const result = JSON.parse(window.AndroidApp.adjustBonus(empId, bonusPts, reason));
           if (!result.success) {
             showToast(result.message || 'Não foi possível aplicar o bônus.');
             return;
           }
+          appState.pointAdjustmentEmployeeId = '';
           applyNativeBootstrap();
           renderApp();
           showToast(result.message);
@@ -2925,31 +3383,9 @@
         return;
       }
       emp.pontosAjusteAdm = (Number(emp.pontosAjusteAdm) || 0) + bonusPts;
+      appState.pointAdjustmentEmployeeId = '';
       renderApp();
-      showToast(`Bônus ADM de +${bonusPts} pts aplicado a ${emp.nome}.`);
-    }
-
-    function updateAdmMeta(delta) {
-      const newGoal = Math.max(500, appState.admMetaSemanal + delta);
-      if (IS_ANDROID_APP && window.AndroidApp) {
-        try {
-          const result = JSON.parse(window.AndroidApp.updateWeeklyGoal(newGoal));
-          if (!result.success) {
-            showToast(result.message || 'Não foi possível atualizar a meta.');
-            return;
-          }
-          applyNativeBootstrap();
-          renderApp();
-          showToast(result.message);
-        } catch (error) {
-          console.error('Falha ao atualizar meta.', error);
-          showToast('Não foi possível atualizar a meta.');
-        }
-        return;
-      }
-      appState.admMetaSemanal = newGoal;
-      renderApp();
-      showToast(`Meta semanal ajustada para ${appState.admMetaSemanal.toLocaleString('pt-BR')} pts.`);
+      showToast(`Ajuste ADM de ${bonusPts > 0 ? '+' : ''}${bonusPts} pts aplicado a ${emp.nome}.`);
     }
 
     function setRankingPeriod(p) {
@@ -3073,6 +3509,8 @@
           return renderEquipeScreen();
         case 'relatorios':
           return renderRelatoriosScreen();
+        case 'configuracoes':
+          return renderConfiguracoesScreen();
         default:
           return renderRankingScreen();
       }
@@ -3084,7 +3522,10 @@
         { key: 'ranking', label: 'Ranking', icon: ICONS.navRanking },
         { key: 'scanner', label: 'Scanner', icon: ICONS.navScanner },
         { key: 'equipe', label: 'Equipe', icon: ICONS.navEquipe },
-        ...(isAdm ? [{ key: 'relatorios', label: 'Relatórios', icon: ICONS.navRelatorios }] : [])
+        ...(isAdm ? [
+          { key: 'relatorios', label: 'Relatórios', icon: ICONS.navRelatorios },
+          { key: 'configuracoes', label: 'Config.', icon: ICONS.navSettings }
+        ] : [])
       ];
 
       return `
@@ -3145,8 +3586,8 @@
       document.querySelectorAll('.screen-tab').forEach((btn) => {
         const key = btn.getAttribute('data-screen-tab');
         const active = appState.viewMode === 'single' && appState.activeScreen === key;
-        const locked = key === 'relatorios' && !isAdm;
-        btn.textContent = locked ? 'Relatórios (ADM)' : SCREEN_LABELS[key];
+        const locked = ['relatorios', 'configuracoes'].includes(key) && !isAdm;
+        btn.textContent = locked ? `${SCREEN_LABELS[key]} (ADM)` : SCREEN_LABELS[key];
         if (btn.closest('.md\\:hidden')) {
           btn.className = `screen-tab shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer ${
             active
