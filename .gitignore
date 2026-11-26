@@ -40,3 +40,6 @@ app/build/generated/ksp/
 
 # Compose compiler
 app/build/generated/compose/
+
+# Generated APK binaries
+*.apk

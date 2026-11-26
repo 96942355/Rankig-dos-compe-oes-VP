@@ -1,12 +1,23 @@
 <!DOCTYPE html>
+<!-- ============================================================================
+   RANKING DOS CAMPEÕES — Interface WebView (Android)
+   Arquivo: app/src/main/assets/index.html
+   Descrição: Interface completa do app (login, ranking, scanner, equipe, relatórios).
+   Contém HTML, CSS (estilo customizado) e JavaScript (lógica da aplicação).
+   ============================================================================ -->
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>SantriRank Pro — Campeão da Construção (Brasília-DF)</title>
+  <title>Ranking dos Campeões — Campeão da Construção (Brasília-DF)</title>
   <link href="tailwind.css" rel="stylesheet" />
 
   <style>
+    /* ============================================================================
+       CSS CUSTOMIZADO — Estilos visuais do app
+       - Fontes: Inter e Plus Jakarta Sans
+       - Componentes: cards, pódio, botões, telefone, scan laser, ranking, login
+       ============================================================================ */
     @font-face {
       font-family: 'Inter';
       font-style: normal;
@@ -148,13 +159,182 @@
 
     .login-brand-panel {
       background:
-        radial-gradient(circle at 85% 12%, rgba(245, 194, 66, 0.18), transparent 34%),
-        linear-gradient(145deg, #123f27 0%, #166534 58%, #1b7a3f 100%);
+        radial-gradient(circle at 82% 12%, rgba(202, 138, 4, 0.16), transparent 28%),
+        linear-gradient(155deg, #07170f 0%, #0b2b1b 58%, #123a24 100%);
+      border-bottom: 1px solid rgba(250, 204, 21, 0.12);
     }
 
     .login-brand-logo {
-      filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.13));
+      filter: none;
     }
+
+    .login-card {
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      box-shadow:
+        0 18px 48px -24px rgba(6, 20, 12, 0.55),
+        0 2px 10px rgba(6, 20, 12, 0.08);
+    }
+
+    .login-input {
+      transition: border-color 150ms ease;
+    }
+
+    .login-input:focus {
+      border-color: #166534;
+      outline: none;
+    }
+
+    .login-input:focus + .login-label,
+    .login-input:not(:placeholder-shown) + .login-label {
+      transform: translateY(-1.4rem) scale(0.75);
+      color: #166534;
+    }
+
+    .login-label {
+      pointer-events: none;
+      position: absolute;
+      left: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      transition: all 150ms ease;
+    }
+
+    .login-role-btn {
+      transition: all 150ms ease;
+    }
+
+    .login-role-btn.active {
+      background: linear-gradient(135deg, #166534, #15803D);
+      color: white;
+    }
+
+    .login-btn-primary {
+      background: linear-gradient(135deg, #eab308 0%, #ca8a04 100%);
+      color: #172012;
+      box-shadow:
+        0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      transition: all 150ms ease;
+    }
+
+    .login-btn-primary:hover {
+      filter: brightness(1.05);
+    }
+
+    .login-btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .login-btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .login-show-pass:hover {
+      color: #166534;
+    }
+
+    .login-anim { animation: none; }
+
+    .login-bg-pattern { background-size: 24px 24px; }
+
+    .login-show-pass:hover {
+      color: #166534;
+    }
+
+    /* Login utility classes */
+    .login-bg-pattern { background-size: 24px 24px; }
+    .w-16 { width: 4rem; }
+    .h-16 { height: 4rem; }
+    .w-14 { width: 3.5rem; }
+    .h-14 { height: 3.5rem; }
+    .w-3\.5 { width: 0.875rem; }
+    .h-3\.5 { height: 0.875rem; }
+    .w-2\.5 { width: 0.625rem; }
+    .h-2\.5 { height: 0.625rem; }
+    .w-1\.5 { width: 0.375rem; }
+    .h-1\.5 { height: 0.375rem; }
+    .w-4 { width: 1rem; }
+    .h-4 { height: 1rem; }
+    .w-8 { width: 2rem; }
+    .h-8 { height: 2rem; }
+    .pt-10 { padding-top: 2.5rem; }
+    .pb-8 { padding-bottom: 2rem; }
+    .pt-6 { padding-top: 1.5rem; }
+    .pb-5 { padding-bottom: 1.25rem; }
+    .pt-5 { padding-top: 1.25rem; }
+    .pb-2 { padding-bottom: 0.5rem; }
+    .px-5 { padding-left: 1.25rem; padding-right: 1.25rem; }
+    .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+    .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+    .mb-4 { margin-bottom: 1rem; }
+    .mb-5 { margin-bottom: 1.25rem; }
+    .mt-1\.5 { margin-top: 0.375rem; }
+    .mt-3 { margin-top: 0.75rem; }
+    .mt-3\.5 { margin-top: 0.875rem; }
+    .mt-5 { margin-top: 1.25rem; }
+    .mr-0\.5 { margin-right: 0.125rem; }
+    .rounded-lg { border-radius: 0.5rem; }
+    .rounded-xl { border-radius: 0.75rem; }
+    .rounded-2xl { border-radius: 1rem; }
+    .text-emerald-300 { color: #6ee7b7; }
+    .bg-emerald-500 { background-color: #10b981; }
+    .bg-emerald-300 { background-color: #6ee7b7; }
+    .text-emerald-800 { color: #065f46; }
+    .bg-white\/10 { background-color: rgba(255,255,255,0.1); }
+    .bg-white\/95 { background-color: rgba(255,255,255,0.95); }
+    .bg-white\/5 { background-color: rgba(255,255,255,0.05); }
+    .border-white\/10 { border-color: rgba(255,255,255,0.1); }
+    .text-white\/70 { color: rgba(255,255,255,0.7); }
+    .tracking-wider { letter-spacing: 0.05em; }
+    .shrink-0 { flex-shrink: 0; }
+    .flex-1 { flex: 1 1 0%; }
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-2\.5 { gap: 0.625rem; }
+    .gap-3 { gap: 0.75rem; }
+    .animate-spin { animation: spin 1s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .pointer-events-none { pointer-events: none; }
+    .relative { position: relative; }
+    .absolute { position: absolute; }
+    .-top-10 { top: -2.5rem; }
+    .-right-10 { right: -2.5rem; }
+    .-bottom-8 { bottom: -2rem; }
+    .-left-8 { left: -2rem; }
+    .overflow-hidden { overflow: hidden; }
+    .max-w-sm { max-width: 24rem; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .text-center { text-align: center; }
+    .leading-tight { line-height: 1.25; }
+    .leading-relaxed { line-height: 1.625; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .text-\[9px\] { font-size: 9px; }
+    .text-\[10px\] { font-size: 10px; }
+    .text-\[11px\] { font-size: 11px; }
+    .text-xs { font-size: 0.75rem; }
+    .text-sm { font-size: 0.875rem; }
+    .text-lg { font-size: 1.125rem; }
+    .text-xl { font-size: 1.25rem; }
+    .border-2 { border-width: 2px; }
+    .border-t-white { border-top-color: #fff; }
+    .border-white\/30 { border-color: rgba(255,255,255,0.3); }
+    .bg-white { background-color: #fff; }
+    .text-campeao-muted { color: #6B7280; }
+    .text-campeao-ink { color: #111827; }
+    .text-campeao-subtle { color: #9CA3AF; }
+    .text-campeao-greenDark { color: #166534; }
+    .bg-campeao-greenSoft { background-color: #DCFCE7; }
+    .bg-campeao-surface\/50 { background-color: rgba(247,248,250,0.5); }
+    .border-campeao-line { border-color: #E6E8EC; }
+    .shadow-sm { box-shadow: 0 1px 2px 0 rgba(0,0,0,0.05); }
+    .shadow-lg { box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
+    .justify-center { justify-content: center; }
+    .justify-between { justify-content: space-between; }
+    .items-center { align-items: center; }
+    .flex { display: flex; }
+    .flex-col { flex-direction: column; }
+    .space-y-4 > * + * { margin-top: 1rem; }
 
     .min-h-full { min-height: 100%; }
     .max-w-md { max-width: 28rem; }
@@ -256,6 +436,7 @@
       }
     }
   </style>
+    /* FIM DO CSS CUSTOMIZADO */
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -274,7 +455,7 @@
           </svg>
         </div>
         <div class="truncate">
-          <span class="font-semibold text-sm text-campeao-ink">SantriRank Pro</span>
+          <span class="font-semibold text-sm text-campeao-ink">Ranking dos Campeões</span>
           <span class="hidden sm:inline text-xs text-campeao-muted ml-2">Campeão da Construção • Brasília-DF</span>
         </div>
       </div>
@@ -359,6 +540,17 @@
   </div>
 
   <script>
+    // ============================================================================
+    // JAVASCRIPT — Lógica da aplicação (início do script)
+    // - Constantes, ícones e rótulos de tela
+    // - Detecção de ambiente Android (IS_ANDROID_APP)
+    // - Estado da aplicação (appState)
+    // - Bootstrap nativo (dados iniciais via AndroidApp)
+    // - Autenticação (handleLogin, onLoginResult, rememberUser)
+    // - Funções auxiliares (cálculo de pontos, formatação, renderização)
+    // - Telas: login, ranking, scanner/OCR, equipe, relatórios
+    // - Callbacks do Android (onLoginResult, onScanAnalysisResult, onNotePhotoResult)
+    // ============================================================================
     // =========================================================================
     // ÍCONES VETORIAIS (ICONS) & RÓTULOS
     // =========================================================================
@@ -611,6 +803,12 @@
     ];
 
     const IS_ANDROID_APP = new URLSearchParams(window.location.search).get('app') === '1';
+
+    // ---------------------------------------------------------------------------
+    // ESTADO DA APLICAÇÃO (appState)
+    // Armazena: tela ativa, papel do usuário (adm/operador), modo de exibição,
+    // período do ranking, dados de login, funcionários, notas, observações, etc.
+    // ---------------------------------------------------------------------------
     let appState = {
       activeScreen: IS_ANDROID_APP ? 'login' : 'ranking',
       userRole: 'adm',
@@ -619,6 +817,7 @@
       loginId: '',
       loginPin: '',
       loginPinVisible: false,
+      loginPending: false,
       employees: JSON.parse(JSON.stringify(INITIAL_EMPLOYEES)),
       notes: JSON.parse(JSON.stringify(INITIAL_NOTES)),
       observations: [],
@@ -723,6 +922,10 @@
       }
     }
 
+    // ---------------------------------------------------------------------------
+    // BOOTSTRAP NATIVO — Carrega dados iniciais via AndroidApp (ponte JS↔Kotlin)
+    // Chama AndroidApp.bootstrap() e recebe o resultado em applyNativeBootstrapResult()
+    // ---------------------------------------------------------------------------
     function applyNativeBootstrap() {
       if (!IS_ANDROID_APP || !window.AndroidApp) return;
       try {
@@ -780,6 +983,10 @@
       renderApp();
     };
 
+    // ---------------------------------------------------------------------------
+    // CALLBACK DO ANDROID — window.onScanAnalysisResult(requestId, resultJson)
+    // Recebe o resultado da análise OCR/IA de uma nota scaneada via AndroidApp.
+    // ---------------------------------------------------------------------------
     window.onScanAnalysisResult = function (requestId, resultJson) {
       let result;
       try {
@@ -826,6 +1033,55 @@
         appState.scanAnalysisError = result.message || 'Não foi possível analisar a nota.';
       }
       renderApp();
+    };
+
+    // ---------------------------------------------------------------------------
+    // CALLBACK DO ANDROID — window.onLoginResult(resultJson)
+    // Recebe o resultado assíncrono do login (sucesso/erro/bloqueado), define o
+    // papel do usuário, salva a matrícula e redireciona para relatórios (ADM)
+    // ou ranking (operador).
+    // ---------------------------------------------------------------------------
+    window.onLoginResult = function (resultJson) {
+      console.log('[DEBUG] onLoginResult called with:', resultJson);
+      appState.loginPending = false;
+      let result;
+      try {
+        result = JSON.parse(resultJson);
+      } catch (error) {
+        console.error('Resposta inválida do login.', error);
+        loginError = 'Não foi possível autenticar. Tente novamente.';
+        renderApp();
+        return;
+      }
+      console.log('[DEBUG] Parsed login result:', result);
+      if (!result.success) {
+        loginError = result.message || 'Matrícula ou senha inválida.';
+        renderApp();
+        return;
+      }
+      appState.userRole = result.role === 'ADMIN' ? 'adm' : 'operador';
+      console.log('[DEBUG] User role set to:', appState.userRole);
+      try {
+        const saveResult = JSON.parse(window.AndroidApp.rememberUsername(appState.loginId.trim()));
+        console.log('[DEBUG] rememberUsername result:', saveResult);
+        if (!saveResult.success) {
+          console.warn('Não foi possível salvar a matrícula.', saveResult.message);
+        }
+      } catch (error) {
+        console.error('Não foi possível salvar a matrícula.', error);
+      }
+
+      appState.loginPin = '';
+      appState.viewMode = 'single';
+      setViewMode('single');
+      appState.activeScreen = appState.userRole === 'adm' ? 'relatorios' : 'ranking';
+      console.log('[DEBUG] Navigating to:', appState.activeScreen);
+      renderApp();
+      showToast(
+        appState.userRole === 'adm'
+          ? 'Sessão ADM iniciada.'
+          : 'Sessão operador iniciada.'
+      );
     };
 
     window.onNotePhotoResult = function (requestId, resultJson) {
@@ -980,87 +1236,122 @@
     // =========================================================================
 
     function renderLoginScreen() {
+      const roleLabel = appState.userRole === 'adm' ? 'Administrador' : 'Operador';
       return `
-        <div class="max-w-md mx-auto min-h-full flex flex-col justify-center py-5 px-1">
-          <div class="login-brand-panel rounded-[2rem] p-5 text-center text-white overflow-hidden relative shadow-xl">
-            <div class="absolute inset-0 opacity-20 pointer-events-none" aria-hidden="true"></div>
-            <img
-              src="logo.jpg"
-              alt="Campeão da Construção"
-              class="login-brand-logo relative mx-auto w-24 h-24 rounded-2xl object-contain bg-white p-2"
-            />
-            <div class="relative mt-4">
-              <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/15 px-3 py-1 text-[9px] font-bold uppercase tracking-[0.16em] text-white/80">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span>
-                Acesso corporativo · Brasília
+        <div class="min-h-full flex flex-col" style="background-color: #F7F8FA;">
+
+          <div class="login-brand-panel px-6 pt-10 pb-8 text-center text-white relative">
+
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white/95 shadow-lg mb-4 overflow-hidden">
+              <img src="logo.jpg" alt="Campeão da Construção" class="w-full h-full object-contain p-1" />
+            </div>
+            <h1 class="text-xl font-bold tracking-tight">Ranking dos <span class="text-emerald-300">Campeões</span></h1>
+            <p class="text-xs text-white/70 mt-1.5 font-medium">Madeireira Campeão da Construção</p>
+            <div class="flex items-center justify-center gap-1.5 mt-3">
+              <span class="inline-flex items-center gap-1 rounded-full bg-white/10 border border-white/10 px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-white/70">
+                <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                Brasília-DF
               </span>
-              <h1 class="text-2xl font-bold tracking-tight mt-2">SantriRank</h1>
-              <p class="text-xs text-white/80 mt-1">Ranking, equipe e resultados em um só lugar</p>
             </div>
           </div>
 
-          <div class="hairline-card rounded-3xl p-5 mt-4 space-y-4 shadow-sm">
-            <div class="text-center">
-              <h2 class="text-lg font-bold text-campeao-ink">Que bom ter você de volta</h2>
-              <p class="text-xs text-campeao-muted mt-1">Entre com sua matrícula e sua senha de acesso.</p>
-            </div>
-            <div class="space-y-1.5">
-              <label for="loginId" class="block text-xs font-semibold text-campeao-ink mb-1.5">Matrícula ou usuário</label>
-              <input
-                id="loginId"
-                type="text"
-                value="${escapeHtml(appState.loginId)}"
-                oninput="appState.loginId = this.value"
-                maxlength="80"
-                placeholder="Digite sua matrícula"
-                autocomplete="username"
-                autocapitalize="none"
-                spellcheck="false"
-                class="w-full px-4 py-3.5 rounded-2xl border border-campeao-line bg-campeao-surface/60 text-sm font-medium text-campeao-ink focus:outline-none focus:bg-white focus:border-campeao-green transition"
-              />
-            </div>
-            <div class="space-y-1.5">
-              <label for="loginPassword" class="block text-xs font-semibold text-campeao-ink mb-1.5">Senha</label>
-              <div class="relative">
-              <input
-                id="loginPassword"
-                type="${appState.loginPinVisible ? 'text' : 'password'}"
-                value="${escapeHtml(appState.loginPin)}"
-                oninput="appState.loginPin = this.value.slice(0, 8); this.value = appState.loginPin; document.getElementById('loginPasswordCount').textContent = appState.loginPin.length + '/8 caracteres'"
-                maxlength="8"
-                required
-                placeholder="Sua senha (até 8 caracteres)"
-                autocomplete="current-password"
-                class="w-full px-4 py-3.5 pr-16 rounded-2xl border border-campeao-line bg-campeao-surface/60 text-sm font-medium text-campeao-ink focus:outline-none focus:bg-white focus:border-campeao-green transition"
-              />
-              <button type="button" onclick="toggleLoginPassword()" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-campeao-greenDark">
-                ${appState.loginPinVisible ? 'Ocultar' : 'Mostrar'}
-              </button>
+          <div class="flex-1 px-5 pt-6 pb-5">
+            <div class="max-w-sm mx-auto">
+
+              <div class="login-card rounded-2xl p-5">
+                <div class="flex items-center gap-2.5 mb-5">
+                  <div class="w-8 h-8 rounded-lg bg-campeao-greenSoft flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4 text-campeao-greenDark" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 7a3 3 0 1 1-6 0"/><path d="M12 12v6"/><path d="M8 14h8"/><rect x="4" y="6" width="16" height="15" rx="2"/></svg>
+                  </div>
+                  <div>
+                    <h2 class="text-sm font-bold text-campeao-ink leading-tight">Bem-vindo de volta</h2>
+                    <p class="text-[11px] text-campeao-muted">Entre com seus dados de acesso</p>
+                  </div>
+                </div>
+
+                <div class="space-y-4">
+                  <div class="relative">
+                    <input
+                      id="loginId"
+                      type="text"
+                      value="${escapeHtml(appState.loginId)}"
+                      oninput="appState.loginId = this.value"
+                      onkeydown="if(event.key === 'Enter'){event.preventDefault(); handleLogin();}"
+                      maxlength="80"
+                      placeholder=" "
+                      autocomplete="username"
+                      autocapitalize="none"
+                      spellcheck="false"
+                      class="login-input w-full px-4 pt-5 pb-2 rounded-xl border border-campeao-line bg-campeao-surface/50 text-sm font-medium text-campeao-ink focus:outline-none focus:bg-white"
+                    />
+                    <label for="loginId" class="login-label text-xs font-semibold text-campeao-muted">Matrícula ou usuário</label>
+                    <svg class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-campeao-muted pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                  </div>
+
+                  <div class="relative">
+                    <input
+                      id="loginPassword"
+                      type="${appState.loginPinVisible ? 'text' : 'password'}"
+                      value="${escapeHtml(appState.loginPin)}"
+                      oninput="appState.loginPin = this.value.slice(0, 15); this.value = appState.loginPin; document.getElementById('loginPasswordCount').textContent = appState.loginPin.length + '/15'"
+                      onkeydown="if(event.key === 'Enter'){event.preventDefault(); handleLogin();}"
+                      maxlength="15"
+                      required
+                      placeholder=" "
+                      autocomplete="current-password"
+                      class="login-input w-full px-4 pt-5 pb-2 pr-20 rounded-xl border border-campeao-line bg-campeao-surface/50 text-sm font-medium text-campeao-ink focus:outline-none focus:bg-white"
+                    />
+                    <label for="loginPassword" class="login-label text-xs font-semibold text-campeao-muted">Senha</label>
+                    <button type="button" onclick="toggleLoginPassword()" class="login-show-pass absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-campeao-muted">
+                      ${appState.loginPinVisible ? 'OCULTAR' : 'MOSTRAR'}
+                    </button>
+                  </div>
+
+                  <div class="flex items-center justify-between">
+                    <p id="loginPasswordCount" class="text-[10px] text-campeao-muted">${appState.loginPin.length}/15</p>
+                    ${loginError ? `<p role="alert" class="text-[10px] font-semibold text-red-600 flex items-center gap-1"><svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>${escapeHtml(loginError)}</p>` : ''}
+                  </div>
+                </div>
+
+                <button
+                  onclick="handleLogin()"
+                  class="login-btn-primary w-full py-3 rounded-xl text-sm font-bold mt-5 ${appState.loginPending ? 'opacity-50 pointer-events-none' : ''}"
+                  ${appState.loginPending ? 'disabled' : ''}
+                >
+                  <span class="flex items-center justify-center gap-2">
+                    ${appState.loginPending ? '<svg class="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 2 5.373 2 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Entrando...' : '<span>Entrar na minha conta</span><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>'}
+                  </span>
+                </button>
+
+                <p class="text-center text-[9px] leading-relaxed text-campeao-subtle mt-3.5">
+                  <svg class="inline w-2.5 h-2.5 mr-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                  Sua senha não é salva neste aparelho
+                </p>
               </div>
-              <p id="loginPasswordCount" class="text-right text-[10px] text-campeao-muted">${appState.loginPin.length}/8 caracteres</p>
-            </div>
-            <button
-              onclick="handleLogin()"
-              ${nativeBootstrapReady ? '' : 'disabled'}
-              class="btn-primary w-full py-3.5 rounded-2xl text-sm font-semibold ${nativeBootstrapReady ? 'cursor-pointer' : 'cursor-wait opacity-60'}"
-            >
-              ${nativeBootstrapReady
-                ? 'Entrar na minha conta'
-                : 'Carregando dados...'}
-            </button>
-            ${loginError ? `<p role="alert" class="text-[11px] font-medium text-red-600">${escapeHtml(loginError)}</p>` : ''}
-            <p class="text-center text-[10px] leading-relaxed text-campeao-muted">
-              Sua matrícula fica salva neste aparelho após o acesso. Sua senha não é salva.
-            </p>
-          </div>
 
-          <p class="text-center text-[10px] text-campeao-subtle mt-4">
-            <span class="inline-flex items-center gap-1.5">🔒 Acesso autorizado · Conexão protegida</span>
-          </p>
+              <div class="flex items-center justify-center gap-3 mt-5">
+                <div class="flex items-center gap-1.5">
+                  <div class="w-1.5 h-1.5 rounded-full bg-emerald-500"></div>
+                  <span class="text-[9px] font-medium text-campeao-muted">Conexão segura</span>
+                </div>
+                <div class="w-px h-3 bg-campeao-line"></div>
+                <div class="flex items-center gap-1.5">
+                  <svg class="w-3 h-3 text-campeao-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg>
+                  <span class="text-[9px] font-medium text-campeao-muted">v1.0.0</span>
+                </div>
+              </div>
+
+            </div>
+          </div>
         </div>
       `;
     }
 
+    // ---------------------------------------------------------------------------
+    // AUTENTICAÇÃO — handleLogin()
+    // Valida matrícula e senha, chama AndroidApp.login() (assíncrono via callback
+    // window.onLoginResult) e navega para a tela correta após o sucesso.
+    // ---------------------------------------------------------------------------
     function handleLogin() {
       loginError = '';
       if (!appState.loginId.trim() || !appState.loginPin) {
@@ -1068,35 +1359,16 @@
         renderApp();
         return;
       }
-      if (appState.loginPin.length > 8) {
-        loginError = 'A senha pode ter no máximo 8 caracteres.';
+      if (appState.loginPin.length > 15) {
+        loginError = 'A senha pode ter no máximo 15 caracteres.';
         renderApp();
         return;
       }
       if (IS_ANDROID_APP && window.AndroidApp) {
-        let result;
-        try {
-          result = JSON.parse(window.AndroidApp.login(appState.loginId.trim(), appState.loginPin));
-        } catch (error) {
-          console.error('Falha ao autenticar o usuário.', error);
-          loginError = 'Não foi possível autenticar. Tente novamente.';
-          renderApp();
-          return;
-        }
-        if (!result.success) {
-          loginError = result.message || 'Matrícula ou senha inválida.';
-          renderApp();
-          return;
-        }
-        appState.userRole = result.role === 'ADMIN' ? 'adm' : 'operador';
-        try {
-          const saveResult = JSON.parse(window.AndroidApp.rememberUsername(appState.loginId.trim()));
-          if (!saveResult.success) {
-            console.warn('Não foi possível salvar a matrícula.', saveResult.message);
-          }
-        } catch (error) {
-          console.error('Não foi possível salvar a matrícula.', error);
-        }
+        appState.loginPending = true;
+        renderApp();
+        window.AndroidApp.login(appState.loginId.trim(), appState.loginPin);
+        return;
       } else {
         try {
           window.localStorage.setItem('santriRankRememberedLogin', appState.loginId.trim());
@@ -1655,34 +1927,38 @@
       if (appState.scanAnalysisLoading || appState.scanConfirmRequestId) return;
       const reader = new FileReader();
       reader.onload = () => {
-        try {
-          const result = JSON.parse(
-            window.AndroidApp.submitScan(
-              appState.scanEmployeeId,
-              appState.scanPhotoName,
-              appState.scanObservation,
-              String(reader.result || '')
-            )
-          );
-          if (!result.success) {
-            showToast(result.message || 'Não foi possível registrar a nota.');
-            return;
+        const cb = 'onSubmitScanResult';
+        window[cb] = function (resultJson) {
+          delete window[cb];
+          try {
+            const result = JSON.parse(resultJson);
+            if (!result.success) {
+              showToast(result.message || 'Não foi possível registrar a nota.');
+              return;
+            }
+            clearScanAnalysisPreview();
+            appState.scanPhotoSource = '';
+            appState.scanPhotoName = '';
+            appState.scanObservation = '';
+            selectedPhotoFile = null;
+            applyNativeBootstrap();
+            appState.activeScreen = 'equipe';
+            appState.equipeTab = 'notas';
+            appState.noteStatusFilter = 'queue';
+            renderApp();
+            showToast(result.message);
+          } catch (error) {
+            console.error('Falha ao registrar nota manual.', error);
+            showToast('Não foi possível registrar a nota.');
           }
-          clearScanAnalysisPreview();
-          appState.scanPhotoSource = '';
-          appState.scanPhotoName = '';
-          appState.scanObservation = '';
-          selectedPhotoFile = null;
-          applyNativeBootstrap();
-          appState.activeScreen = 'equipe';
-          appState.equipeTab = 'notas';
-          appState.noteStatusFilter = 'queue';
-          renderApp();
-          showToast(result.message);
-        } catch (error) {
-          console.error('Falha ao enviar a nota sem IA.', error);
-          showToast('Não foi possível enviar a nota. Tente novamente.');
-        }
+        };
+        window.AndroidApp.submitScan(
+          appState.scanEmployeeId,
+          appState.scanPhotoName,
+          appState.scanObservation,
+          String(reader.result || ''),
+          cb
+        );
       };
       reader.onerror = () => showToast('Não foi possível ler a foto selecionada.');
       reader.readAsDataURL(selectedPhotoFile);
@@ -1851,9 +2127,9 @@
                   </label>
                   <label class="block text-xs font-semibold text-campeao-ink">
                     ${employeeForm.id ? 'Nova senha (opcional)' : 'Senha inicial'}
-                    <input id="employeePassword" type="password" minlength="6" maxlength="8" ${employeeForm.id ? '' : 'required'}
-                      autocomplete="new-password" placeholder="De 6 a 8 caracteres"
-                      oninput="appState.employeeForm.password=this.value.slice(0, 8); this.value=appState.employeeForm.password"
+                    <input id="employeePassword" type="password" minlength="6" maxlength="15" ${employeeForm.id ? '' : 'required'}
+                      autocomplete="new-password" placeholder="De 6 a 15 caracteres"
+                      oninput="appState.employeeForm.password=this.value.slice(0, 15); this.value=appState.employeeForm.password"
                       class="mt-1 w-full px-3 py-2.5 rounded-xl border border-campeao-line bg-white text-sm" />
                   </label>
                   <button type="submit" class="btn-primary w-full py-2.5 rounded-xl text-sm font-semibold">
@@ -2215,28 +2491,34 @@
       const form = appState.employeeForm;
       if (!form) return;
       if (IS_ANDROID_APP && window.AndroidApp) {
-        try {
-          const result = JSON.parse(window.AndroidApp.saveEmployee(
-            form.id,
-            form.code,
-            form.name,
-            form.job,
-            form.sector,
-            form.situation,
-            form.password
-          ));
-          if (!result.success) {
-            showToast(result.message || 'Não foi possível salvar o cadastro.');
-            return;
+        const cb = 'onSaveEmployeeResult';
+        window[cb] = function (resultJson) {
+          delete window[cb];
+          try {
+            const result = JSON.parse(resultJson);
+            if (!result.success) {
+              showToast(result.message || 'Não foi possível salvar o cadastro.');
+              return;
+            }
+            appState.employeeForm = null;
+            applyNativeBootstrap();
+            renderApp();
+            showToast(result.message);
+          } catch (error) {
+            console.error('Falha ao salvar funcionário.', error);
+            showToast('Não foi possível salvar o cadastro do funcionário.');
           }
-          appState.employeeForm = null;
-          applyNativeBootstrap();
-          renderApp();
-          showToast(result.message);
-        } catch (error) {
-          console.error('Falha ao salvar funcionário.', error);
-          showToast('Não foi possível salvar o cadastro do funcionário.');
-        }
+        };
+        window.AndroidApp.saveEmployee(
+          form.id,
+          form.code,
+          form.name,
+          form.job,
+          form.sector,
+          form.situation,
+          form.password,
+          cb
+        );
         return;
       }
       const employee = {
@@ -2270,8 +2552,8 @@
         showToast('Use um usuário de 3 a 32 caracteres: letras, números, ponto, hífen ou sublinhado.');
         return;
       }
-      if (password.length < 6 || password.length > 8) {
-        showToast('A senha deve ter de 6 a 8 caracteres.');
+      if (password.length < 6 || password.length > 15) {
+        showToast('A senha deve ter de 6 a 15 caracteres.');
         return;
       }
       if (appState.employees.some((employee) =>
@@ -2281,20 +2563,25 @@
         return;
       }
       if (IS_ANDROID_APP && window.AndroidApp) {
-        try {
-          const result = JSON.parse(window.AndroidApp.createAdminUser(username, password));
-          if (!result.success) {
-            showToast(result.message || 'Não foi possível criar o acesso administrativo.');
-            return;
+        const cb = 'onCreateAdminUserResult';
+        window[cb] = function (resultJson) {
+          delete window[cb];
+          try {
+            const result = JSON.parse(resultJson);
+            if (!result.success) {
+              showToast(result.message || 'Não foi possível criar o acesso administrativo.');
+              return;
+            }
+            passwordInput.value = '';
+            applyNativeBootstrap();
+            renderApp();
+            showToast(result.message);
+          } catch (error) {
+            console.error('Falha ao criar acesso administrativo.', error);
+            showToast('Não foi possível criar o acesso administrativo.');
           }
-          passwordInput.value = '';
-          applyNativeBootstrap();
-          renderApp();
-          showToast(result.message);
-        } catch (error) {
-          console.error('Falha ao criar acesso administrativo.', error);
-          showToast('Não foi possível criar o acesso administrativo.');
-        }
+        };
+        window.AndroidApp.createAdminUser(username, password, cb);
         return;
       }
       const adminUsers = Array.isArray(appState.adminUsers) ? appState.adminUsers : [];
@@ -2309,19 +2596,24 @@
 
     function setEmployeeActive(employeeId, active) {
       if (IS_ANDROID_APP && window.AndroidApp) {
-        try {
-          const result = JSON.parse(window.AndroidApp.setEmployeeActive(employeeId, active));
-          if (!result.success) {
-            showToast(result.message || 'Não foi possível atualizar o funcionário.');
-            return;
+        const cb = 'onSetEmployeeActiveResult';
+        window[cb] = function (resultJson) {
+          delete window[cb];
+          try {
+            const result = JSON.parse(resultJson);
+            if (!result.success) {
+              showToast(result.message || 'Não foi possível atualizar o funcionário.');
+              return;
+            }
+            applyNativeBootstrap();
+            renderApp();
+            showToast(result.message);
+          } catch (error) {
+            console.error('Falha ao atualizar situação do funcionário.', error);
+            showToast('Não foi possível atualizar a situação do funcionário.');
           }
-          applyNativeBootstrap();
-          renderApp();
-          showToast(result.message);
-        } catch (error) {
-          console.error('Falha ao atualizar situação do funcionário.', error);
-          showToast('Não foi possível atualizar a situação do funcionário.');
-        }
+        };
+        window.AndroidApp.setEmployeeActive(employeeId, active, cb);
         return;
       }
       const employee = appState.employees.find((item) => item.id === employeeId);
@@ -2388,34 +2680,40 @@
         return;
       }
       if (IS_ANDROID_APP && window.AndroidApp) {
-        try {
-          const result = JSON.parse(window.AndroidApp.saveManualNote(
-            form.id,
-            form.employeeId,
-            form.number,
-            values[0],
-            values[1],
-            values[2],
-            values[3],
-            values[4],
-            values[5],
-            values[6],
-            values[7],
-            document.getElementById('noteObservation').value
-          ));
-          if (!result.success) {
-            showToast(result.message || 'Não foi possível salvar a nota.');
-            return;
+        const cb = 'onSaveManualNoteResult';
+        window[cb] = function (resultJson) {
+          delete window[cb];
+          try {
+            const result = JSON.parse(resultJson);
+            if (!result.success) {
+              showToast(result.message || 'Não foi possível salvar a nota.');
+              return;
+            }
+            appState.noteForm = null;
+            appState.noteStatusFilter = 'queue';
+            applyNativeBootstrap();
+            renderApp();
+            showToast(result.message);
+          } catch (error) {
+            console.error('Falha ao salvar nota.', error);
+            showToast('Não foi possível salvar a nota.');
           }
-          appState.noteForm = null;
-          appState.noteStatusFilter = 'queue';
-          applyNativeBootstrap();
-          renderApp();
-          showToast(result.message);
-        } catch (error) {
-          console.error('Falha ao salvar nota.', error);
-          showToast('Não foi possível salvar a nota.');
-        }
+        };
+        window.AndroidApp.saveManualNote(
+          form.id,
+          form.employeeId,
+          form.number,
+          values[0],
+          values[1],
+          values[2],
+          values[3],
+          values[4],
+          values[5],
+          values[6],
+          values[7],
+          document.getElementById('noteObservation').value,
+          cb
+        );
         return;
       }
       showToast('O cadastro manual de notas está disponível no aplicativo.');
@@ -2423,19 +2721,25 @@
 
     function setNoteStatus(noteId, status) {
       if (!IS_ANDROID_APP || !window.AndroidApp) return;
-      try {
-        const result = JSON.parse(window.AndroidApp.setNotaAuditStatus(noteId, status));
-        if (!result.success) {
-          showToast(result.message || 'Não foi possível atualizar a auditoria.');
-          return;
+      const cb = 'onSetNotaAuditStatusResult';
+      window[cb] = function (resultJson) {
+        delete window[cb];
+        try {
+          const result = JSON.parse(resultJson);
+          if (!result.success) {
+            showToast(result.message || 'Não foi possível atualizar a auditoria.');
+            return;
+          }
+          applyNativeBootstrap();
+          renderApp();
+          showToast(result.message);
+        } catch (error) {
+          console.error('Falha na auditoria da nota.', error);
+          showToast('Não foi possível atualizar a auditoria da nota.');
         }
-        applyNativeBootstrap();
-        renderApp();
-        showToast(result.message);
-      } catch (error) {
-        console.error('Falha na auditoria da nota.', error);
-        showToast('Não foi possível atualizar a auditoria da nota.');
-      }
+      };
+window.AndroidApp.setNotaAuditStatus(noteId, status, cb);
+    }
     }
 
     function toggleNotePhoto(noteId) {
@@ -2478,22 +2782,28 @@
         showToast('Informe o motivo do estorno.');
         return;
       }
-      try {
-        const result = JSON.parse(window.AndroidApp.cancelNote(noteId, appState.noteCancelReason));
-        if (!result.success) {
-          showToast(result.message || 'Não foi possível estornar a nota.');
-          return;
+      if (!IS_ANDROID_APP || !window.AndroidApp) return;
+      const cb = 'onCancelNoteResult';
+      window[cb] = function (resultJson) {
+        delete window[cb];
+        try {
+          const result = JSON.parse(resultJson);
+          if (!result.success) {
+            showToast(result.message || 'Não foi possível estornar a nota.');
+            return;
+          }
+          appState.noteCancelId = '';
+          appState.noteCancelReason = '';
+          appState.noteStatusFilter = 'all';
+          applyNativeBootstrap();
+          renderApp();
+          showToast(result.message);
+        } catch (error) {
+          console.error('Falha ao estornar nota.', error);
+          showToast('Não foi possível estornar a nota.');
         }
-        appState.noteCancelId = '';
-        appState.noteCancelReason = '';
-        appState.noteStatusFilter = 'all';
-        applyNativeBootstrap();
-        renderApp();
-        showToast(result.message);
-      } catch (error) {
-        console.error('Falha ao estornar nota.', error);
-        showToast('Não foi possível estornar a nota.');
-      }
+      };
+      window.AndroidApp.cancelNote(noteId, appState.noteCancelReason, cb);
     }
 
     function addNote() {
@@ -2506,20 +2816,25 @@
           showToast('Selecione o funcionário relacionado à observação.');
           return;
         }
-        try {
-          const result = JSON.parse(window.AndroidApp.addObservation(employee.id, el.value.trim()));
-          if (!result.success) {
-            showToast(result.message || 'Não foi possível salvar a observação.');
-            return;
+        const cb = 'onAddObservationResult';
+        window[cb] = function (resultJson) {
+          delete window[cb];
+          try {
+            const result = JSON.parse(resultJson);
+            if (!result.success) {
+              showToast(result.message || 'Não foi possível salvar a observação.');
+              return;
+            }
+            el.value = '';
+            applyNativeBootstrap();
+            renderApp();
+            showToast(result.message);
+          } catch (error) {
+            console.error('Falha ao salvar observação.', error);
+            showToast('Não foi possível salvar a observação.');
           }
-          el.value = '';
-          applyNativeBootstrap();
-          renderApp();
-          showToast(result.message);
-        } catch (error) {
-          console.error('Falha ao salvar observação.', error);
-          showToast('Não foi possível salvar a observação.');
-        }
+        };
+        window.AndroidApp.addObservation(employee.id, el.value.trim(), cb);
         return;
       }
       appState.notes.unshift({
@@ -2991,7 +3306,7 @@
                     class="mt-1 w-full rounded-xl border border-campeao-line bg-white px-3 py-2.5 text-xs text-campeao-ink" />
                 </label>
                 <label class="block text-[10px] font-semibold text-campeao-muted">SENHA INICIAL · 6 A 8 CARACTERES
-                  <input id="adminPassword" type="password" required minlength="6" maxlength="8"
+                  <input id="adminPassword" type="password" required minlength="6" maxlength="15"
                     autocomplete="new-password" placeholder="Defina uma senha inicial"
                     class="mt-1 w-full rounded-xl border border-campeao-line bg-white px-3 py-2.5 text-xs text-campeao-ink" />
                 </label>
@@ -3292,22 +3607,27 @@
         ];
         const csv = '\ufeff' + rows.map((row) => row.map(escapeCsv).join(';')).join('\r\n');
         if (IS_ANDROID_APP && window.AndroidApp) {
-          try {
-            const result = JSON.parse(window.AndroidApp.saveCsv(csv));
-            if (!result.success) {
-              showToast(result.message || 'Não foi possível exportar o CSV.');
-              return;
+          const cb = 'onSaveCsvResult';
+          window[cb] = function (resultJson) {
+            delete window[cb];
+            try {
+              const result = JSON.parse(resultJson);
+              if (!result.success) {
+                showToast(result.message || 'Não foi possível exportar o CSV.');
+                return;
+              }
+              appState.exportedFormat = format;
+              appState.exportedAt = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+              renderApp();
+              showToast(result.message);
+            } catch (error) {
+              console.error('Falha ao exportar CSV.', error);
+              showToast('Não foi possível exportar o CSV.');
             }
-            appState.exportedFormat = format;
-            appState.exportedAt = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-            renderApp();
-            showToast(result.message);
-            return;
-          } catch (error) {
-            console.error('Falha ao exportar CSV.', error);
-            showToast('Não foi possível exportar o CSV.');
-            return;
-          }
+          };
+          window.AndroidApp.saveCsv(csv, cb);
+          return;
+        }
         }
         const link = document.createElement('a');
         link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
@@ -3331,19 +3651,24 @@
       const current = appState.admAuditStatus[empId] || 'Aprovado';
       const next = current === 'Aprovado' ? 'Pendente' : 'Aprovado';
       if (IS_ANDROID_APP && window.AndroidApp) {
-        try {
-          const result = JSON.parse(window.AndroidApp.setAuditStatus(empId, next));
-          if (!result.success) {
-            showToast(result.message || 'Não foi possível atualizar a auditoria.');
-            return;
+        const cb = 'onSetAuditStatusResult';
+        window[cb] = function (resultJson) {
+          delete window[cb];
+          try {
+            const result = JSON.parse(resultJson);
+            if (!result.success) {
+              showToast(result.message || 'Não foi possível atualizar a auditoria.');
+              return;
+            }
+            applyNativeBootstrap();
+            renderApp();
+            showToast(result.message);
+          } catch (error) {
+            console.error('Falha ao atualizar auditoria.', error);
+            showToast('Não foi possível atualizar a auditoria.');
           }
-          applyNativeBootstrap();
-          renderApp();
-          showToast(result.message);
-        } catch (error) {
-          console.error('Falha ao atualizar auditoria.', error);
-          showToast('Não foi possível atualizar a auditoria.');
-        }
+        };
+        window.AndroidApp.setAuditStatus(empId, next, cb);
         return;
       }
       appState.admAuditStatus[empId] = next;
@@ -3366,20 +3691,25 @@
       const emp = appState.employees.find((e) => e.id === empId);
       if (!emp) return;
       if (IS_ANDROID_APP && window.AndroidApp) {
-        try {
-          const result = JSON.parse(window.AndroidApp.adjustBonus(empId, bonusPts, reason));
-          if (!result.success) {
-            showToast(result.message || 'Não foi possível aplicar o bônus.');
-            return;
+        const cb = 'onAdjustBonusResult';
+        window[cb] = function (resultJson) {
+          delete window[cb];
+          try {
+            const result = JSON.parse(resultJson);
+            if (!result.success) {
+              showToast(result.message || 'Não foi possível aplicar o bônus.');
+              return;
+            }
+            appState.pointAdjustmentEmployeeId = '';
+            applyNativeBootstrap();
+            renderApp();
+            showToast(result.message);
+          } catch (error) {
+            console.error('Falha ao aplicar bônus.', error);
+            showToast('Não foi possível aplicar o bônus.');
           }
-          appState.pointAdjustmentEmployeeId = '';
-          applyNativeBootstrap();
-          renderApp();
-          showToast(result.message);
-        } catch (error) {
-          console.error('Falha ao aplicar bônus.', error);
-          showToast('Não foi possível aplicar o bônus.');
-        }
+        };
+        window.AndroidApp.adjustBonus(empId, bonusPts, reason, cb);
         return;
       }
       emp.pontosAjusteAdm = (Number(emp.pontosAjusteAdm) || 0) + bonusPts;
@@ -3608,6 +3938,11 @@
       });
     }
 
+    // ---------------------------------------------------------------------------
+    // RENDERIZAÇÃO PRINCIPAL — renderApp()
+    // Desenha a interface com base no appState atual: abas, tela ativa (login,
+    // ranking, scanner, equipe, relatórios) e persiste o estado no localStorage.
+    // ---------------------------------------------------------------------------
     function renderApp() {
       renderTabs();
       saveAppState();

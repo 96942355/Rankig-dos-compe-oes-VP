@@ -1,8 +1,6 @@
 package com.aistudio.santrirank.mcdfbx.data
 
 import android.content.Context
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.asLiveData
 import com.aistudio.santrirank.mcdfbx.model.*
 import com.aistudio.santrirank.mcdfbx.security.LoginGuard
 import com.aistudio.santrirank.mcdfbx.security.PasswordHasher
@@ -235,13 +233,32 @@ class SantriRepository private constructor(
     // =========================================================================
 
     suspend fun seedIfEmpty() {
+        // Garante usuário ADM e operador existam
+        val demoAdmin = appUserDao.findByUsername(DEMO_ADMIN_USERNAME)
+        if (demoAdmin?.role == UsuarioRole.ADMIN.name &&
+            PasswordHasher.verify(LEGACY_DEMO_ADMIN_PASSWORD, demoAdmin.passwordHash)
+        ) {
+            appUserDao.update(demoAdmin.copy(passwordHash = PasswordHasher.hash(DEMO_ADMIN_PASSWORD)))
+        } else if (demoAdmin == null) {
+            val admin = AppUser(
+                username = DEMO_ADMIN_USERNAME,
+                passwordHash = PasswordHasher.hash(DEMO_ADMIN_PASSWORD),
+                role = UsuarioRole.ADMIN.name
+            )
+            appUserDao.insert(admin)
+        }
+        
+        val demoOperador = appUserDao.findByUsername("MAT-104")
+        if (demoOperador == null) {
+            val operador = AppUser(
+                username = "MAT-104",
+                passwordHash = PasswordHasher.hash("1042026"),
+                role = UsuarioRole.OPERADOR.name
+            )
+            appUserDao.insert(operador)
+        }
+
         if (colaboradorDao.getAll().isNotEmpty()) {
-            val demoAdmin = appUserDao.findByUsername(DEMO_ADMIN_USERNAME)
-            if (demoAdmin?.role == UsuarioRole.ADMIN.name &&
-                PasswordHasher.verify(LEGACY_DEMO_ADMIN_PASSWORD, demoAdmin.passwordHash)
-            ) {
-                appUserDao.update(demoAdmin.copy(passwordHash = PasswordHasher.hash(DEMO_ADMIN_PASSWORD)))
-            }
             val weights = scoringWeightsDao.getLatest() ?: ScoringWeights()
             notaSantriDao.getAll()
                 .filter {
@@ -279,22 +296,6 @@ class SantriRepository private constructor(
             metaSemanalUnidade = 500.0
         )
         userWorkspaceDao.insert(workspace)
-
-        // ADM-001 (ADMIN, senha Campeao8)
-        val admin = AppUser(
-            username = DEMO_ADMIN_USERNAME,
-            passwordHash = PasswordHasher.hash(DEMO_ADMIN_PASSWORD),
-            role = UsuarioRole.ADMIN.name
-        )
-        appUserDao.insert(admin)
-
-        // MAT-104 (OPERADOR, senha 1042026)
-        val operador = AppUser(
-            username = "MAT-104",
-            passwordHash = PasswordHasher.hash("1042026"),
-            role = UsuarioRole.OPERADOR.name
-        )
-        appUserDao.insert(operador)
 
         // Colaboradores reais da unidade Brasília-DF
         val nomes = listOf(
@@ -424,7 +425,7 @@ class SantriRepository private constructor(
 
     /** Altera a senha de um usuário no primeiro acesso e marca o flag como concluído. */
     suspend fun trocarSenhaPrimeiroAcesso(username: String, novaSenha: String) {
-        require(novaSenha.length in 4..8) { "A senha deve ter de 4 a 8 caracteres." }
+        require(novaSenha.length in 4..15) { "A senha deve ter de 4 a 15 caracteres." }
         val user = appUserDao.findByUsername(username) ?: return
         val atualizado = user.copy(
             passwordHash = PasswordHasher.hash(novaSenha),
