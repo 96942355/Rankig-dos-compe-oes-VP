@@ -1042,7 +1042,6 @@
     // ou ranking (operador).
     // ---------------------------------------------------------------------------
     window.onLoginResult = function (resultJson) {
-      console.log('[DEBUG] onLoginResult called with:', resultJson);
       appState.loginPending = false;
       let result;
       try {
@@ -1053,17 +1052,14 @@
         renderApp();
         return;
       }
-      console.log('[DEBUG] Parsed login result:', result);
       if (!result.success) {
         loginError = result.message || 'Matrícula ou senha inválida.';
         renderApp();
         return;
       }
       appState.userRole = result.role === 'ADMIN' ? 'adm' : 'operador';
-      console.log('[DEBUG] User role set to:', appState.userRole);
       try {
         const saveResult = JSON.parse(window.AndroidApp.rememberUsername(appState.loginId.trim()));
-        console.log('[DEBUG] rememberUsername result:', saveResult);
         if (!saveResult.success) {
           console.warn('Não foi possível salvar a matrícula.', saveResult.message);
         }
@@ -1075,7 +1071,6 @@
       appState.viewMode = 'single';
       setViewMode('single');
       appState.activeScreen = appState.userRole === 'adm' ? 'relatorios' : 'ranking';
-      console.log('[DEBUG] Navigating to:', appState.activeScreen);
       renderApp();
       showToast(
         appState.userRole === 'adm'
@@ -2738,8 +2733,7 @@
           showToast('Não foi possível atualizar a auditoria da nota.');
         }
       };
-window.AndroidApp.setNotaAuditStatus(noteId, status, cb);
-    }
+      window.AndroidApp.setNotaAuditStatus(noteId, status, cb);
     }
 
     function toggleNotePhoto(noteId) {
@@ -3627,7 +3621,6 @@ window.AndroidApp.setNotaAuditStatus(noteId, status, cb);
           };
           window.AndroidApp.saveCsv(csv, cb);
           return;
-        }
         }
         const link = document.createElement('a');
         link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
