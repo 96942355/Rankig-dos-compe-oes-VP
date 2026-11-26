@@ -24,7 +24,17 @@ Requisitos:
 .\gradlew.bat clean assembleDebug
 ```
 
-O APK é gerado em `app/build/outputs/apk/debug/app-debug.apk`.
+O APK da versão atual está disponível em `releases/RankingDosCampeoes-v1.0.0.apk`.
+
+## Instalação
+
+No Android, transfira o APK para o aparelho, abra o arquivo e autorize a instalação de fontes desconhecidas apenas quando solicitado pelo sistema.
+
+SHA-256 do APK:
+
+```text
+B2CDAAB899A9F2426CC15E58997CA5C401016B1A223A635CBBF165EF0B7EE0BD
+```
 
 ## Estrutura
 

@@ -56,6 +56,13 @@ android {
     }
 }
 
+android.applicationVariants.configureEach {
+    outputs.configureEach {
+        val output = this as com.android.build.gradle.internal.api.BaseVariantOutputImpl
+        output.outputFileName = "RankingDosCampeoes-v1.0.0.apk"
+    }
+}
+
 repositories {
     google()
     mavenCentral()
