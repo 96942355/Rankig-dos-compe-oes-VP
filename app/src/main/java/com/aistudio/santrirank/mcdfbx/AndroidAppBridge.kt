@@ -109,7 +109,9 @@ class AndroidAppBridge(
                 return gson.toJson(
                     mapOf(
                         "authenticated" to false,
-                        "rememberedUsername" to rememberedUsername()
+                        "rememberedUsername" to rememberedUsername(),
+                        "rememberCredentials" to authSession.shouldRememberCredentials(),
+                        "rememberedPassword" to authSession.rememberedPassword()
                     )
                 )
             }
@@ -267,6 +269,44 @@ class AndroidAppBridge(
         context.getSharedPreferences(LOGIN_PREFERENCES, Context.MODE_PRIVATE)
             .getString(REMEMBERED_USERNAME_KEY, "")
             .orEmpty()
+
+    @JavascriptInterface
+    fun saveCredentials(username: String, password: String, remember: Boolean): String = runCatching {
+        val cleanUsername = username.trim().take(MAX_USERNAME_LENGTH)
+        if (cleanUsername.isBlank()) return failure("Informe o usuário.")
+        if (remember) {
+            authSession.rememberCredentials(cleanUsername, password.take(MAX_PASSWORD_LENGTH))
+        } else {
+            authSession.clearRememberedCredentials()
+        }
+        success("Preferência de acesso salva.")
+    }.getOrElse { error ->
+        Log.e(TAG, "Failed to save login credentials.", error)
+        failure("Não foi possível salvar o acesso neste aparelho.")
+    }
+
+    @JavascriptInterface
+    fun getAutoApproveNotes(): String {
+        val enabled = context.getSharedPreferences(LOGIN_PREFERENCES, Context.MODE_PRIVATE)
+            .getBoolean(AUTO_APPROVE_NOTES_KEY, false)
+        return gson.toJson(mapOf("success" to true, "enabled" to enabled))
+    }
+
+    @JavascriptInterface
+    fun setAutoApproveNotes(enabled: Boolean): String = runCatching {
+        if (authSession.currentRole() != UsuarioRole.ADMIN) {
+            failure("Somente o administrador pode alterar esta configuração.")
+        } else {
+            context.getSharedPreferences(LOGIN_PREFERENCES, Context.MODE_PRIVATE)
+                .edit()
+                .putBoolean(AUTO_APPROVE_NOTES_KEY, enabled)
+                .apply()
+            success(if (enabled) "A aprovação automática foi ativada." else "A aprovação automática foi desativada.")
+        }
+    }.getOrElse { error ->
+        Log.e(TAG, "Failed to update automatic note approval.", error)
+        failure("Não foi possível alterar a aprovação automática.")
+    }
 
     @JavascriptInterface
     fun logout() {
@@ -630,6 +670,80 @@ class AndroidAppBridge(
     }
 
     @JavascriptInterface
+    fun setNotaAuditStatusWithErrors(noteId: String, status: String, errorCount: Int, callback: String) {
+        bootstrapScope.launch(Dispatchers.IO) {
+            val result = try {
+                if (authSession.currentRole() != UsuarioRole.ADMIN) {
+                    failure("Somente o administrador pode auditar notas.")
+                } else if (errorCount < 0) {
+                    failure("Informe uma quantidade de erros igual ou maior que zero.")
+                } else {
+                    val note = noteId.toLongOrNull()?.let { repository.getNotaById(it) }
+                        ?: throw Exception("Nota não encontrada.")
+                    if (note.statusAuditoria == StatusAuditoria.ESTORNADA.name) {
+                        throw Exception("Uma nota estornada não pode ser reativada.")
+                    }
+                    val nextStatus = when (status) {
+                        "Aprovado", StatusAuditoria.APROVADO.name -> StatusAuditoria.APROVADO
+                        "Revisar", StatusAuditoria.REVISAR.name -> StatusAuditoria.REVISAR
+                        "Pendente", StatusAuditoria.PENDENTE.name -> StatusAuditoria.PENDENTE
+                        else -> throw Exception("Selecione um status válido.")
+                    }
+                    val itemWeightFactor = note.analiseIaJson
+                        .takeIf { it.isNotBlank() }
+                        ?.let { analysisJson ->
+                            runCatching {
+                                gson.fromJson(analysisJson, AiAnalysisSnapshot::class.java)?.itemWeightFactor
+                            }.getOrNull()
+                        } ?: 1.0
+                    val recalculated = SantriScoreCalculator.calculate(
+                        qtdItens = note.qtdItens,
+                        qtdUnidades = note.qtdUnidades,
+                        volumeM3 = note.volumeM3,
+                        areaM2 = note.areaM2,
+                        metrosLineares = note.metrosLineares,
+                        qtdSacos = note.qtdSacos,
+                        weights = repository.getScoringWeights(),
+                        qtdErros = errorCount,
+                        itemWeightFactor = itemWeightFactor
+                    ).total
+                    val updated = note.copy(
+                        qtdErros = errorCount,
+                        pontuacaoTotal = recalculated,
+                        statusAuditoria = nextStatus.name,
+                        updatedAt = Date()
+                    )
+                    repository.updateNota(updated)
+                    repository.insertAuditLog(
+                        actor = authSession.currentUsername() ?: "sistema",
+                        action = if (nextStatus == StatusAuditoria.APROVADO) {
+                            TipoAcaoAuditoria.APROVACAO_NOTA
+                        } else {
+                            TipoAcaoAuditoria.REVISAO_NOTA
+                        },
+                        targetId = note.id,
+                        previous = "status=${note.statusAuditoria}; erros=${note.qtdErros}; pontos=${note.pontuacaoTotal}",
+                        novo = "status=${nextStatus.name}; erros=$errorCount; pontos=$recalculated",
+                        reason = "Auditoria administrativa com registro de erros"
+                    )
+                    if (nextStatus == StatusAuditoria.APROVADO) {
+                        success("Nota aprovada com ${recalculated.toInt()} pontos após ${errorCount} erro(s).")
+                    } else {
+                        success("Nota marcada como ${nextStatus.name.lowercase(Locale.ROOT)}.")
+                    }
+                }
+            } catch (error: Exception) {
+                Log.e(TAG, "Failed to audit note with errors.", error)
+                failure("Não foi possível concluir a auditoria da nota.")
+            }
+            val json = gson.toJson(result)
+            webView.post {
+                webView.evaluateJavascript("window.${callback}(${JSONObject.quote(json)})", null)
+            }
+        }
+    }
+
+    @JavascriptInterface
     fun cancelNote(noteId: String, reason: String, callback: String) {
         bootstrapScope.launch(Dispatchers.IO) {
             val result = try {
@@ -807,6 +921,7 @@ class AndroidAppBridge(
                             "areaM2" to scanResult.areaM2,
                             "linearMeters" to scanResult.metrosLineares,
                             "bagCount" to scanResult.qtdSacos,
+                            "errorCount" to scanResult.qtdErros,
                             "basePoints" to baseScore.total,
                             "suggestedPoints" to suggestedScore.total,
                             "baseItemPoints" to baseScore.itensPts,
@@ -907,8 +1022,18 @@ class AndroidAppBridge(
             }
         )
         pending.photoFile.copyTo(photoFile, overwrite = true)
+        val autoApprove = context.getSharedPreferences(LOGIN_PREFERENCES, Context.MODE_PRIVATE)
+            .getBoolean(AUTO_APPROVE_NOTES_KEY, false)
         val noteId = try {
-            repository.insertNota(note)
+            repository.insertNota(
+                note.copy(
+                    statusAuditoria = if (autoApprove) {
+                        StatusAuditoria.APROVADO.name
+                    } else {
+                        StatusAuditoria.PENDENTE.name
+                    }
+                )
+            )
         } catch (error: Exception) {
             photoFile.delete()
             throw error
@@ -920,13 +1045,23 @@ class AndroidAppBridge(
                 action = TipoAcaoAuditoria.REVISAO_NOTA,
                 targetId = noteId,
                 previous = "",
-                novo = "status=PENDENTE; pontos=${note.pontuacaoTotal}",
-                reason = "Nota enviada com prévia de pontuação da IA"
+                novo = "status=${if (autoApprove) "APROVADO" else "PENDENTE"}; pontos=${note.pontuacaoTotal}",
+                reason = if (autoApprove) {
+                    "Nota aprovada automaticamente pela configuração do administrador"
+                } else {
+                    "Nota enviada com prévia de pontuação da IA"
+                }
             )
-            success(
-                "Prévia de ${note.pontuacaoTotal.toInt()} pontos confirmada. " +
-                    "Nota enviada para aprovação do ADM."
-            )
+            if (autoApprove) {
+                success(
+                    "Prévia de ${note.pontuacaoTotal.toInt()} pontos confirmada e aprovada automaticamente."
+                )
+            } else {
+                success(
+                    "Prévia de ${note.pontuacaoTotal.toInt()} pontos confirmada. " +
+                        "Nota enviada para aprovação do ADM."
+                )
+            }
         } catch (error: Exception) {
             Log.e(TAG, "Note saved but audit log could not be recorded.", error)
             failure("A nota foi salva, mas não foi possível registrar a auditoria. Avise o ADM e não reenvie.")
@@ -1342,6 +1477,7 @@ class AndroidAppBridge(
         const val MAX_USERNAME_LENGTH = 80
         const val LOGIN_PREFERENCES = "santrirank_login"
         const val REMEMBERED_USERNAME_KEY = "remembered_username"
+        const val AUTO_APPROVE_NOTES_KEY = "auto_approve_notes"
         val ADMIN_USERNAME_REGEX = Regex("^[A-Z0-9][A-Z0-9._-]{2,${MAX_ADMIN_USERNAME_LENGTH - 1}}$")
         val IMAGE_DATA_URI_REGEX = Regex("^data:(image/(?:jpeg|png|webp));base64$")
     }

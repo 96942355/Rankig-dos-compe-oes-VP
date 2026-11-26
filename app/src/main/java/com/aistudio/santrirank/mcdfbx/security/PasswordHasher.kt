@@ -81,6 +81,9 @@ class AuthSession(private val context: Context) {
     private val keyUsername = "session_username"
     private val keyRole = "session_role"
     private val keyLastActivity = "session_last_activity"
+    private val keyRememberCredentials = "remember_credentials"
+    private val keyRememberedUsername = "remembered_username"
+    private val keyRememberedPassword = "remembered_password"
     private val inactivityTimeoutMs = 15L * 60 * 1000
 
     private val preferences: android.content.SharedPreferences by lazy {
@@ -132,8 +135,34 @@ class AuthSession(private val context: Context) {
         preferences.edit().clear().apply()
     }
 
+    fun rememberCredentials(username: String, password: String) {
+        preferences.edit()
+            .putBoolean(keyRememberCredentials, true)
+            .putString(keyRememberedUsername, username)
+            .putString(keyRememberedPassword, password)
+            .apply()
+    }
+
+    fun clearRememberedCredentials() {
+        preferences.edit()
+            .remove(keyRememberCredentials)
+            .remove(keyRememberedUsername)
+            .remove(keyRememberedPassword)
+            .apply()
+    }
+
+    fun shouldRememberCredentials(): Boolean =
+        preferences.getBoolean(keyRememberCredentials, false)
+
+    fun rememberedUsername(): String =
+        preferences.getString(keyRememberedUsername, "").orEmpty()
+
+    fun rememberedPassword(): String =
+        preferences.getString(keyRememberedPassword, "").orEmpty()
+
     /** Verifica se a sessão expirou por inatividade (> 15 min). */
     private fun isExpired(): Boolean {
+        if (shouldRememberCredentials()) return false
         val token = preferences.getString(keySessionToken, null) ?: return true
         val lastActivity = preferences.getLong(keyLastActivity, 0)
         if (lastActivity == 0L) return true
