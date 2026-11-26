@@ -411,7 +411,28 @@
       flex: 1;
       min-height: 0;
       overflow-y: auto;
-      padding: 10px 14px;
+      padding: 0;
+    }
+
+    body.android-app .login-brand-panel {
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    body.android-app .login-card {
+      width: min(100%, 440px);
+      margin: 0 auto;
+      filter: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+
+    #profileModal.hidden {
+      display: none !important;
+      pointer-events: none !important;
     }
 
     body.android-app #toastBanner {
