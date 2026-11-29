@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Ranking dos Campeões — Madeireira Campeão da Construção (Brasília-DF)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./config.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            campeao: {
+              green: '#15803D',
+              greenDark: '#166534',
+              greenSoft: '#F0FDF4',
+              amber: '#B45309',
+              amberLight: '#D97706',
+              amberSoft: '#FFFBEB',
+              gold: '#CA8A04',
+              surface: '#F7F8FA',
+              card: '#FFFFFF',
+              line: '#E6E8EC',
+              ink: '#111827',
+              muted: '#6B7280',
+              subtle: '#9CA3AF'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #F7F8FA;
+      color: #111827;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .hairline-card {
+      background: #FFFFFF;
+      border: 1px solid #E6E8EC;
+      box-shadow: 0 2px 10px -4px rgba(17, 24, 39, 0.04);
+    }
+
+    .podio-gold {
+      background: linear-gradient(180deg, #FFFDF7 0%, #FFFBEB 100%);
+      border: 1px solid #FDE68A;
+      box-shadow: 0 6px 18px -6px rgba(180, 83, 9, 0.14);
+    }
+
+    .podio-crown {
+      background: linear-gradient(180deg, #F9FEFB 0%, #F0FDF4 100%);
+      border: 1px solid #BBF7D0;
+      box-shadow: 0 4px 14px -6px rgba(21, 128, 61, 0.12);
+    }
+
+    .podio-bronze {
+      background: linear-gradient(180deg, #FFFDFB 0%, #FFF7ED 100%);
+      border: 1px solid #FED7AA;
+      box-shadow: 0 4px 14px -6px rgba(194, 65, 12, 0.10);
+    }
+
+    .btn-primary {
+      background: #166534;
+      color: #FFFFFF;
+      border: 1px solid #14532D;
+      transition: background-color 150ms ease, transform 120ms ease, box-shadow 150ms ease;
+      box-shadow: 0 2px 6px rgba(22, 101, 52, 0.16);
+    }
+    .btn-primary:hover { background: #15803D; }
+    .btn-primary:active { transform: scale(0.99); }
+
+    .btn-ghost {
+      background: #FFFFFF;
+      color: #374151;
+      border: 1px solid #E6E8EC;
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }
+    .btn-ghost:hover { background: #F9FAFB; border-color: #D1D5DB; }
+
+    .pb-safe {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-20 md:pb-0">
+
+  <!-- Cabeçalho Responsivo (Mobile, Tablet, Desktop e TV) -->
+  <header id="appHeader" class="w-full bg-white/95 backdrop-blur border-b border-campeao-line sticky top-0 z-30 hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Marca & Status do Banco -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-campeao-greenSoft border border-campeao-green/20 flex items-center justify-center text-campeao-greenDark shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+            <path d="M4 22h16" />
+            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+            <path d="M14 14.66V17c0 .55-.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="font-bold text-sm sm:text-base text-campeao-ink truncate">Ranking dos Campeões</span>
+            <span id="dbStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+              Conectando...
+            </span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-campeao-muted truncate">Madeireira Campeão da Construção • Brasília-DF</p>
+        </div>
+      </div>
+
+      <!-- Navegação Desktop/Tablet -->
+      <nav aria-label="Navegação desktop" class="hidden md:flex items-center gap-1 bg-campeao-surface p-1 rounded-xl border border-campeao-line">
+        <button onclick="setTab('ranking')" data-tab="ranking" class="nav-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">Ranking</button>
+        <button onclick="setTab('notas')" data-tab="notas" class="nav-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">Notas & Santri</button>
+        <button onclick="setTab('equipe')" data-tab="equipe" class="nav-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">Equipe</button>
+        <button onclick="setTab('relatorios')" data-tab="relatorios" class="nav-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">Relatórios & ADM</button>
+      </nav>
+
+      <!-- Controles de Modo TV, Perfil e Sair -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          onclick="toggleTvMode()"
+          id="tvModeBtn"
+          title="Alternar exibição em tela cheia para TV do pátio"
+          class="btn-ghost px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer hidden sm:inline-flex items-center gap-1.5"
+        >
+          <span>📺</span>
+          <span id="tvModeLabel">Modo TV</span>
+        </button>
+
+        <span id="loggedUserBadge" class="hidden lg:inline-flex items-center px-2.5 py-1 rounded-xl bg-campeao-surface border border-campeao-line text-xs font-semibold text-campeao-ink">
+          ADM-001
+        </span>
+
+        <button
+          onclick="logoutWeb()"
+          title="Sair ou trocar de conta"
+          class="btn-ghost px-3 py-1.5 rounded-xl text-xs font-semibold text-red-700 hover:bg-red-50 cursor-pointer"
+        >
+          Sair
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Barra de Navegação Inferior Fixa para Smartphones (Touch Friendly) -->
+  <nav id="mobileBottomNav" aria-label="Navegação mobile" class="hidden md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-campeao-line px-2 pt-1.5 pb-safe">
+    <div id="mobileNavGrid" class="grid grid-cols-4 gap-1 max-w-md mx-auto">
+      <button onclick="setTab('ranking')" data-mobile-tab="ranking" class="mobile-nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-[11px] font-semibold cursor-pointer">
+        <span class="text-sm leading-none mb-1">🏆</span>
+        <span>Ranking</span>
+      </button>
+      <button onclick="setTab('notas')" data-mobile-tab="notas" class="mobile-nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-[11px] font-semibold cursor-pointer">
+        <span class="text-sm leading-none mb-1">🧾</span>
+        <span>Notas</span>
+      </button>
+      <button onclick="setTab('equipe')" data-mobile-tab="equipe" class="mobile-nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-[11px] font-semibold cursor-pointer">
+        <span class="text-sm leading-none mb-1">👥</span>
+        <span>Equipe</span>
+      </button>
+      <button onclick="setTab('relatorios')" data-mobile-tab="relatorios" class="mobile-nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-[11px] font-semibold cursor-pointer">
+        <span class="text-sm leading-none mb-1">📊</span>
+        <span>ADM</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Toast de Feedback -->
+  <div id="toast" class="fixed bottom-20 md:bottom-6 right-4 left-4 sm:left-auto sm:right-6 z-50 hidden sm:max-w-sm">
+    <div class="rounded-2xl px-4 py-3 text-white font-medium text-xs shadow-lg flex items-center gap-2.5 bg-campeao-ink">
+      <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+      <span id="toastMessage">Sincronizado.</span>
+    </div>
+  </div>
+
+  <!-- Conteúdo Principal Responsivo -->
+  <main id="mainContainer" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7"></main>
+
+  <!-- Modal de Detalhes do Auxiliar (Responsivo Mobile Bottom Sheet / Desktop Modal) -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden bg-black/40 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeDetailModal()">
+    <div id="detailModalBox" class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl border border-campeao-line p-5 sm:p-6 space-y-4 shadow-xl" onclick="event.stopPropagation()"></div>
+  </div>
+
+  <!-- Modal de PIN Gerencial ADM -->
+  <div id="pinModal" class="fixed inset-0 z-50 hidden bg-black/40 backdrop-blur-[1px] flex items-center justify-center p-4" onclick="closePinModal()">
+    <div class="bg-white w-full max-w-xs rounded-3xl border border-campeao-line p-5 space-y-4 shadow-xl" onclick="event.stopPropagation()">
+      <div class="space-y-1">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-campeao-greenDark">Segurança Corporativa ADM</span>
+        <h3 class="text-sm font-bold text-campeao-ink">Confirmar PIN Gerencial</h3>
+        <p id="pinModalDesc" class="text-xs text-campeao-muted">Informe o PIN da unidade (padrão: 2026) para autorizar.</p>
+      </div>
+      <input id="pinInput" type="password" inputmode="numeric" maxlength="6" placeholder="••••" class="w-full px-3.5 py-2.5 rounded-xl border border-campeao-line text-center text-base font-bold tracking-widest" />
+      <div class="flex gap-2">
+        <button type="button" onclick="closePinModal()" class="btn-ghost flex-1 py-2.5 rounded-xl text-xs font-semibold cursor-pointer">Cancelar</button>
+        <button type="button" onclick="confirmPinAction()" class="btn-primary flex-1 py-2.5 rounded-xl text-xs font-semibold cursor-pointer">Autorizar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase SDK Modular v11.6.1 -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // CONFIGURAÇÃO DE CONEXÃO COM O BANCO DE DADOS DO APLICATIVO (FIRESTORE)
+    // =========================================================================
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'santrirank-mcdfbx';
+
+    const SUPABASE_CONFIG = window.SANTRIRANK_SUPABASE_CONFIG || {
+      url: "",
+      publishableKey: ""
+    };
+
+    const DEFAULT_WEIGHTS = {
+      baseNota: 15,
+      porItem: 3,
+      porMetroLinear: 4,
+      porUnidade: 2,
+      porM3: 14,
+      bonusCargaM3: 30,
+      thresholdCargaM3: 2.0
+    };
+
+    const SEED_COLABORADORES = [
+      { id: 'emp-1', matricula: '2.468', nome: 'Francisco', cargo: 'Auxiliar / Conferente', setor: 'Expedição', situacao: 'ATIVO', pontos: 2840, volumeM3: 148.5, notas: 46 },
+      { id: 'emp-2', matricula: 'CC-112', nome: 'Camila Ferreira', cargo: 'Operadora de Empilhadeira', setor: 'Expedição', situacao: 'ATIVO', pontos: 2690, volumeM3: 162.0, notas: 41 },
+      { id: 'emp-3', matricula: 'CC-108', nome: 'Lucas Mendes', cargo: 'Auxiliar de Estoque', setor: 'Pátio & Corte', situacao: 'ATIVO', pontos: 2410, volumeM3: 119.2, notas: 38 },
+      { id: 'emp-4', matricula: 'CC-119', nome: 'Juliana Rocha', cargo: 'Separadora de Carga', setor: 'Expedição', situacao: 'ATIVO', pontos: 2085, volumeM3: 96.4, notas: 33 },
+      { id: 'emp-5', matricula: 'CC-125', nome: 'Bruno Almeida', cargo: 'Auxiliar de Pátio', setor: 'Balcão Brasília', situacao: 'ATIVO', pontos: 1860, volumeM3: 88.0, notas: 29 }
+    ];
+
+    const SEED_NOTAS = [
+      {
+        id: 'nota-seed-1',
+        numeroPedido: '6.397.023',
+        entrega: '8.369.360',
+        colaboradorMatricula: '2.468',
+        colaboradorNome: 'Francisco',
+        descricao: '16,000 MT Cabo Flexível 6mm Preto + 16,000 MT Cabo Flexível 6mm Vermelho + 1,000 PC Disjuntor 32A Steck',
+        itens: 3,
+        metrosLineares: 32,
+        unidades: 1,
+        volumeM3: 0,
+        pontos: 154,
+        origem: 'SANTRI_PC',
+        statusAuditoria: 'APROVADA',
+        createdAt: Date.now() - 3600000
+      }
+    ];
+
+    const state = {
+      isAuthenticated: false,
+      loginRole: 'operador',
+      loginError: '',
+      loginAttempts: 0,
+      loggedUserName: '',
+      loggedUserMatricula: '',
+      activeTab: 'ranking',
+      role: 'adm',
+      period: 'semana',
+      tvMode: false,
+      sectorFilter: 'TODOS',
+      searchQuery: '',
+      dbConnected: false,
+      dbModeLabel: 'Local / Demo',
+      db: null,
+      auth: null,
+      user: null,
+      colaboradores: JSON.parse(JSON.stringify(SEED_COLABORADORES)),
+      notas: JSON.parse(JSON.stringify(SEED_NOTAS)),
+      auditLogs: [],
+      weights: { ...DEFAULT_WEIGHTS },
+      metaSemanal: 2200,
+      managingEmpId: null,
+      pendingPinCallback: null,
+      previewNota: { itens: 3, ml: 32, un: 1, m3: 0 }
+    };
+
+    // =========================================================================
+    // MOTOR ÚNICO DE PONTUAÇÃO (ALINHADO COM O APP ANDROID E O PC SANTRI)
+    // =========================================================================
+    function calculatePoints({ itens = 0, metrosLineares = 0, unidades = 0, volumeM3 = 0 }) {
+      const w = state.weights;
+      const bonus = Number(volumeM3) >= w.thresholdCargaM3 ? w.bonusCargaM3 : 0;
+      const total =
+        w.baseNota +
+        Number(itens) * w.porItem +
+        Number(metrosLineares) * w.porMetroLinear +
+        Number(unidades) * w.porUnidade +
+        Number(volumeM3) * w.porM3 +
+        bonus;
+      return Math.max(0, Math.round(total));
+    }
+
+    function escapeHtml(text) {
+      return String(text || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getInitials(name) {
+      const parts = String(name || 'CC').trim().split(/\s+/);
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+
+    function fmtNum(n) {
+      return Math.round(Number(n || 0)).toLocaleString('pt-BR');
+    }
+
+    function fmtTime(ts) {
+      if (!ts) return 'Agora';
+      return new Date(ts).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('toast');
+      const txt = document.getElementById('toastMessage');
+      if (!box || !txt) return;
+      txt.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('hidden'), 3400);
+    }
+
+    function updateDbBadge() {
+      const badge = document.getElementById('dbStatusBadge');
+      if (!badge) return;
+      if (state.dbConnected) {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-campeao-greenSoft text-campeao-greenDark border border-campeao-green/20 shrink-0';
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span><span>${escapeHtml(state.dbModeLabel)}</span>`;
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 shrink-0';
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span>${escapeHtml(state.dbModeLabel)}</span>`;
+      }
+    }
+
+    // =========================================================================
+    // SINCRONIZAÇÃO EM TEMPO REAL COM FIRESTORE
+    // =========================================================================
+    function colRef(name) {
+      return collection(state.db, 'artifacts', appId, 'public', 'data', name);
+    }
+
+    function docRef(name, id) {
+      return doc(state.db, 'artifacts', appId, 'public', 'data', name, id);
+    }
+
+    async function logAudit(actionType, targetId, reason, prevVal = '', newVal = '') {
+      const entry = {
+        id: 'log-' + Date.now(),
+        actor: state.loggedUserMatricula || (state.role === 'adm' ? 'ADM-WEB' : 'AUXILIAR-WEB'),
+        actionType,
+        targetId,
+        previousValue: String(prevVal),
+        newValue: String(newVal),
+        reason,
+        createdAt: Date.now()
+      };
+      state.auditLogs.unshift(entry);
+      if (state.dbConnected && state.db && state.user) {
+        try {
+          await addDoc(colRef('audit_logs'), entry);
+        } catch (err) {
+          console.error('Erro ao gravar log de auditoria:', err);
+        }
+      }
+    }
+
+    async function initFirebaseSync() {
+      try {
+        if (!SUPABASE_CONFIG.url || !SUPABASE_CONFIG.publishableKey) {
+          state.dbConnected = false;
+          state.dbModeLabel = 'Modo Local (Configure Supabase)';
+          updateDbBadge();
+          render();
+          return;
+        }
+
+        const app = initializeApp(EMBEDDED_FIREBASE_CONFIG);
+        state.auth = getAuth(app);
+        state.db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(state.auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(state.auth);
+        }
+
+        onAuthStateChanged(state.auth, (user) => {
+          if (!user) return;
+          state.user = user;
+          state.dbConnected = true;
+          state.dbModeLabel = 'Banco Conectado • Ao Vivo';
+          updateDbBadge();
+          attachFirestoreListeners();
+        });
+      } catch (err) {
+        console.error('Falha ao conectar no Firebase:', err);
+        state.dbConnected = false;
+        state.dbModeLabel = 'Offline / Local';
+        updateDbBadge();
+        render();
+      }
+    }
+
+    function attachFirestoreListeners() {
+      onSnapshot(
+        colRef('colaboradores'),
+        async (snap) => {
+          if (snap.empty) {
+            for (const emp of SEED_COLABORADORES) {
+              await setDoc(docRef('colaboradores', emp.id), emp);
+            }
+            return;
+          }
+          state.colaboradores = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          render();
+        },
+        (err) => console.error('Erro listener colaboradores:', err)
+      );
+
+      onSnapshot(
+        colRef('notas_santri'),
+        async (snap) => {
+          if (snap.empty) {
+            for (const n of SEED_NOTAS) {
+              await setDoc(docRef('notas_santri', n.id), n);
+            }
+            return;
+          }
+          state.notas = snap.docs
+            .map((d) => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          render();
+        },
+        (err) => console.error('Erro listener notas_santri:', err)
+      );
+
+      onSnapshot(
+        colRef('audit_logs'),
+        (snap) => {
+          state.auditLogs = snap.docs
+            .map((d) => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          if (state.activeTab === 'relatorios') render();
+        },
+        (err) => console.error('Erro listener audit_logs:', err)
+      );
+
+      onSnapshot(
+        docRef('config', 'scoring_weights'),
+        async (snap) => {
+          if (!snap.exists()) {
+            await setDoc(docRef('config', 'scoring_weights'), { ...DEFAULT_WEIGHTS, metaSemanal: 2200 });
+            return;
+          }
+          const data = snap.data();
+          state.weights = { ...DEFAULT_WEIGHTS, ...data };
+          if (data.metaSemanal) state.metaSemanal = Number(data.metaSemanal);
+          render();
+        },
+        (err) => console.error('Erro listener config:', err)
+      );
+    }
+
+    // =========================================================================
+    // AÇÕES EXPOSTAS PARA UI (LOGIN, NAVEGAÇÃO, PIN ADM E CRUD)
+    // =========================================================================
+    window.setTab = function (tab) {
+      if (tab === 'relatorios' && state.role !== 'adm') {
+        showToast('Acesso restrito ao Administrador (ADM).');
+        return;
+      }
+      state.activeTab = tab;
+      state.tvMode = false;
+      render();
+    };
+
+    window.setPeriod = function (p) {
+      state.period = p;
+      render();
+    };
+
+    window.setSectorFilter = function (s) {
+      state.sectorFilter = s;
+      render();
+    };
+
+    window.toggleTvMode = function () {
+      state.tvMode = !state.tvMode;
+      if (state.tvMode) state.activeTab = 'ranking';
+      render();
+      showToast(state.tvMode ? 'Modo TV do Pátio ativado.' : 'Modo padrão restaurado.');
+    };
+
+    window.setLoginRole = function (role) {
+      state.loginRole = role;
+      state.loginError = '';
+      render();
+    };
+
+    window.handleWebLogin = function (event) {
+      event.preventDefault();
+      if (state.loginAttempts >= 5) {
+        state.loginError = 'Muitas tentativas. Aguarde alguns instantes antes de tentar novamente.';
+        render();
+        return;
+      }
+
+      const matricula = document.getElementById('loginMatriculaInput').value.trim().toUpperCase();
+      const senha = document.getElementById('loginSenhaInput').value.trim();
+
+      if (!matricula || !senha) {
+        state.loginError = 'Informe sua matrícula/código e a senha corporativa.';
+        render();
+        return;
+      }
+
+      if (state.loginRole === 'adm') {
+        if ((matricula === 'ADM-001' || matricula === 'ADM') && (senha === 'Campeao@2026' || senha === '2026')) {
+          state.isAuthenticated = true;
+          state.role = 'adm';
+          state.loggedUserName = 'Gerência Brasília';
+          state.loggedUserMatricula = 'ADM-001';
+          state.loginError = '';
+          state.loginAttempts = 0;
+          state.activeTab = 'ranking';
+          render();
+          showToast('Bem-vindo, Administrador (ADM-001).');
+          return;
+        }
+        state.loginAttempts += 1;
+        state.loginError = `Credenciais ADM inválidas. Tentativas restantes: ${Math.max(0, 5 - state.loginAttempts)}.`;
+        render();
+        return;
+      }
+
+      const colab = state.colaboradores.find(
+        (c) => String(c.matricula).toUpperCase() === matricula && c.situacao !== 'AFASTADO'
+      );
+      if (!colab) {
+        state.loginAttempts += 1;
+        state.loginError = `Matrícula ${matricula} não encontrada ou inativa.`;
+        render();
+        return;
+      }
+
+      if (senha.length < 4) {
+        state.loginAttempts += 1;
+        state.loginError = 'Senha corporativa inválida (mínimo 4 caracteres).';
+        render();
+        return;
+      }
+
+      state.isAuthenticated = true;
+      state.role = 'operador';
+      state.loggedUserName = colab.nome;
+      state.loggedUserMatricula = colab.matricula;
+      state.loginError = '';
+      state.loginAttempts = 0;
+      state.activeTab = 'ranking';
+      render();
+      showToast(`Bem-vindo, ${colab.nome} (${colab.matricula})!`);
+    };
+
+    window.logoutWeb = function () {
+      state.isAuthenticated = false;
+      state.tvMode = false;
+      state.loginError = '';
+      render();
+      showToast('Sessão encerrada com segurança.');
+    };
+
+    function requestAdminPin(description, callback) {
+      if (state.role !== 'adm') {
+        showToast('Ação permitida apenas para Administrador (ADM).');
+        return;
+      }
+      state.pendingPinCallback = callback;
+      const descEl = document.getElementById('pinModalDesc');
+      const inpEl = document.getElementById('pinInput');
+      if (descEl) descEl.textContent = description;
+      if (inpEl) inpEl.value = '';
+      document.getElementById('pinModal')?.classList.remove('hidden');
+      setTimeout(() => inpEl?.focus(), 60);
+    }
+
+    window.closePinModal = function () {
+      state.pendingPinCallback = null;
+      document.getElementById('pinModal')?.classList.add('hidden');
+    };
+
+    window.confirmPinAction = function () {
+      const pin = document.getElementById('pinInput')?.value.trim();
+      if (pin !== '2026') {
+        showToast('PIN gerencial inválido.');
+        return;
+      }
+      const cb = state.pendingPinCallback;
+      window.closePinModal();
+      if (typeof cb === 'function') cb();
+    };
+
+    window.updateNotaPreview = function () {
+      const itens = Number(document.getElementById('notaItens')?.value || 0);
+      const ml = Number(document.getElementById('notaMl')?.value || 0);
+      const un = Number(document.getElementById('notaUn')?.value || 0);
+      const m3 = Number(document.getElementById('notaM3')?.value || 0);
+      state.previewNota = { itens, ml, un, m3 };
+      const previewEl = document.getElementById('notaPointsPreview');
+      if (previewEl) {
+        previewEl.textContent = `+${calculatePoints({ itens, metrosLineares: ml, unidades: un, volumeM3: m3 })} pts`;
+      }
+    };
+
+    window.submitWebReceipt = async function (event) {
+      event.preventDefault();
+      const numeroPedido = document.getElementById('notaPedido').value.trim();
+      const entrega = document.getElementById('notaEntrega').value.trim();
+      const matricula = document.getElementById('notaColaborador').value;
+      const descricao = document.getElementById('notaDescricao').value.trim();
+      const itens = Number(document.getElementById('notaItens').value || 0);
+      const ml = Number(document.getElementById('notaMl').value || 0);
+      const un = Number(document.getElementById('notaUn').value || 0);
+      const m3 = Number(document.getElementById('notaM3').value || 0);
+
+      if (!numeroPedido || !matricula) {
+        showToast('Informe o número do pedido e o auxiliar responsável.');
+        return;
+      }
+
+      if (state.notas.some((n) => String(n.numeroPedido).trim() === numeroPedido)) {
+        showToast(`Pedido #${numeroPedido} já foi lançado anteriormente.`);
+        return;
+      }
+
+      const colab = state.colaboradores.find((c) => c.matricula === matricula);
+      if (!colab) {
+        showToast('Colaborador não encontrado.');
+        return;
+      }
+
+      const pontos = calculatePoints({ itens, metrosLineares: ml, unidades: un, volumeM3: m3 });
+      const novaNota = {
+        id: 'nota-' + Date.now(),
+        numeroPedido,
+        entrega,
+        colaboradorMatricula: colab.matricula,
+        colaboradorNome: colab.nome,
+        descricao: descricao || `${itens} itens • ${ml} MT • ${un} PC • ${m3} m³`,
+        itens,
+        metrosLineares: ml,
+        unidades: un,
+        volumeM3: m3,
+        pontos,
+        origem: 'WEB_SANTRI',
+        statusAuditoria: 'APROVADA',
+        createdAt: Date.now()
+      };
+
+      const novosPontos = Number(colab.pontos || 0) + pontos;
+      const novoVolume = Number((Number(colab.volumeM3 || 0) + m3).toFixed(2));
+      const novasNotas = Number(colab.notas || 0) + 1;
+
+      if (state.dbConnected && state.db && state.user) {
+        try {
+          await setDoc(docRef('notas_santri', novaNota.id), novaNota);
+          await updateDoc(docRef('colaboradores', colab.id), {
+            pontos: novosPontos,
+            volumeM3: novoVolume,
+            notas: novasNotas
+          });
+        } catch (err) {
+          console.error('Erro ao salvar no Firestore:', err);
+          showToast('Erro ao sincronizar com o banco.');
+          return;
+        }
+      } else {
+        state.notas.unshift(novaNota);
+        colab.pontos = novosPontos;
+        colab.volumeM3 = novoVolume;
+        colab.notas = novasNotas;
+        render();
+      }
+
+      await logAudit('LANCAR_NOTA', numeroPedido, `Pedido #${numeroPedido} creditado para ${colab.nome}`, '', `+${pontos} pts`);
+      event.target.reset();
+      state.previewNota = { itens: 0, ml: 0, un: 0, m3: 0 };
+      showToast(`Pedido #${numeroPedido} lançado! +${pontos} pts para ${colab.nome}.`);
+    };
+
+    window.revertNotaByAdmin = function (notaId) {
+      const nota = state.notas.find((n) => n.id === notaId);
+      if (!nota) return;
+      requestAdminPin(`Estornar Pedido #${nota.numeroPedido} (-${nota.pontos} pts)?`, async () => {
+        const colab = state.colaboradores.find((c) => c.matricula === nota.colaboradorMatricula);
+        if (colab) {
+          const novosPts = Math.max(0, Number(colab.pontos || 0) - Number(nota.pontos || 0));
+          const novoVol = Math.max(0, Number((Number(colab.volumeM3 || 0) - Number(nota.volumeM3 || 0)).toFixed(2)));
+          const novasN = Math.max(0, Number(colab.notas || 0) - 1);
+          if (state.dbConnected && state.db && state.user) {
+            await updateDoc(docRef('colaboradores', colab.id), { pontos: novosPts, volumeM3: novoVol, notas: novasN });
+          } else {
+            colab.pontos = novosPts;
+            colab.volumeM3 = novoVol;
+            colab.notas = novasN;
+          }
+        }
+        if (state.dbConnected && state.db && state.user) {
+          await deleteDoc(docRef('notas_santri', notaId));
+        } else {
+          state.notas = state.notas.filter((n) => n.id !== notaId);
+          render();
+        }
+        await logAudit('ESTORNO_NOTA', nota.numeroPedido, `Estorno ADM do pedido #${nota.numeroPedido}`, `${nota.pontos} pts`, '0 pts');
+        showToast(`Pedido #${nota.numeroPedido} estornado.`);
+      });
+    };
+
+    window.createColaboradorWeb = async function (event) {
+      event.preventDefault();
+      if (state.role !== 'adm') {
+        showToast('Apenas o ADM pode cadastrar colaboradores.');
+        return;
+      }
+      const nome = document.getElementById('empNome').value.trim();
+      const matricula = document.getElementById('empMatricula').value.trim().toUpperCase();
+      const cargo = document.getElementById('empCargo').value.trim();
+      const setor = document.getElementById('empSetor').value;
+      const pontos = Math.max(0, Number(document.getElementById('empPontos').value || 0));
+
+      if (!nome || !matricula || !cargo) {
+        showToast('Preencha nome, matrícula e cargo.');
+        return;
+      }
+
+      if (state.colaboradores.some((c) => String(c.matricula).toUpperCase() === matricula)) {
+        showToast(`Matrícula ${matricula} já cadastrada.`);
+        return;
+      }
+
+      const novo = {
+        id: 'emp-' + Date.now(),
+        matricula,
+        nome,
+        cargo,
+        setor,
+        situacao: 'ATIVO',
+        pontos,
+        volumeM3: 0,
+        notas: 0
+      };
+
+      if (state.dbConnected && state.db && state.user) {
+        await setDoc(docRef('colaboradores', novo.id), novo);
+      } else {
+        state.colaboradores.push(novo);
+        render();
+      }
+      await logAudit('CADASTRO_COLABORADOR', matricula, `Cadastro de ${nome} (${cargo})`, '', `${pontos} pts`);
+      event.target.reset();
+      showToast(`Auxiliar ${nome} (${matricula}) cadastrado!`);
+    };
+
+    window.toggleManageEmp = function (empId) {
+      state.managingEmpId = state.managingEmpId === empId ? null : empId;
+      render();
+    };
+
+    window.adjustColaboradorPoints = function (empId) {
+      const emp = state.colaboradores.find((c) => c.id === empId);
+      if (!emp) return;
+      const delta = Number(document.getElementById(`adjDelta-${empId}`)?.value || 0);
+      const motivo = document.getElementById(`adjMotivo-${empId}`)?.value.trim();
+      if (!delta || !motivo) {
+        showToast('Informe o valor (+/-) e o motivo do ajuste.');
+        return;
+      }
+
+      requestAdminPin(`Autorizar ajuste de ${delta > 0 ? '+' : ''}${delta} pts para ${emp.nome}?`, async () => {
+        const anteriores = Number(emp.pontos || 0);
+        const atualizados = Math.max(0, anteriores + delta);
+        if (state.dbConnected && state.db && state.user) {
+          await updateDoc(docRef('colaboradores', emp.id), { pontos: atualizados });
+        } else {
+          emp.pontos = atualizados;
+          render();
+        }
+        await logAudit('AJUSTE_PONTOS', emp.matricula, `${emp.nome}: ${motivo}`, `${anteriores} pts`, `${atualizados} pts`);
+        showToast(`Pontuação de ${emp.nome} atualizada!`);
+      });
+    };
+
+    window.saveWeightsWeb = function (event) {
+      event.preventDefault();
+      requestAdminPin('Salvar novos pesos da fórmula de pontuação?', async () => {
+        const nextWeights = {
+          baseNota: Math.max(0, Number(document.getElementById('wBaseNota').value || 0)),
+          porItem: Math.max(0, Number(document.getElementById('wPorItem').value || 0)),
+          porMetroLinear: Math.max(0, Number(document.getElementById('wPorMl').value || 0)),
+          porUnidade: Math.max(0, Number(document.getElementById('wPorUn').value || 0)),
+          porM3: Math.max(0, Number(document.getElementById('wPorM3').value || 0)),
+          bonusCargaM3: Math.max(0, Number(document.getElementById('wBonusCarga').value || 0)),
+          thresholdCargaM3: 2.0
+        };
+        const metaSemanal = Math.max(500, Number(document.getElementById('wMetaSemanal').value || 2200));
+
+        state.weights = nextWeights;
+        state.metaSemanal = metaSemanal;
+
+        if (state.dbConnected && state.db && state.user) {
+          await setDoc(docRef('config', 'scoring_weights'), { ...nextWeights, metaSemanal });
+        }
+        await logAudit('ALTERAR_PESOS', 'CONFIG_UNIDADE', 'Atualização dos pesos de pontuação ADM', '', `Meta ${metaSemanal} pts`);
+        render();
+        showToast('Pesos de pontuação e meta atualizados!');
+      });
+    };
+
+    window.exportCsvWeb = function () {
+      requestAdminPin('Exportar relatório CSV da unidade Brasília-DF?', async () => {
+        const header = 'Posicao;Matricula;Nome;Cargo;Setor;Pontos;Volume_m3;Notas\n';
+        const rows = getRanked()
+          .map((e, i) => `${i + 1};${e.matricula};"${e.nome}";"${e.cargo}";"${e.setor}";${e.displayPts};${e.displayVol};${e.displayNotas}`)
+          .join('\n');
+        const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `ranking_campeoes_brasilia_${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        await logAudit('EXPORTAR_CSV', 'RELATORIO_DF', 'Exportação CSV gerencial', '', `${state.colaboradores.length} registros`);
+        showToast('Relatório CSV exportado.');
+      });
+    };
+
+    window.openDetailModal = function (empId) {
+      const ranked = getRanked();
+      const idx = ranked.findIndex((e) => e.id === empId);
+      const emp = ranked[idx];
+      if (!emp) return;
+
+      const metaPct = Math.min(100, Math.round((Number(emp.pontos || 0) / state.metaSemanal) * 100));
+      const ultimasNotas = state.notas.filter((n) => n.colaboradorMatricula === emp.matricula).slice(0, 3);
+
+      const box = document.getElementById('detailModalBox');
+      box.innerHTML = `
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-12 h-12 rounded-2xl bg-campeao-greenSoft border border-campeao-green/20 flex items-center justify-center text-sm font-bold text-campeao-greenDark shrink-0">
+              ${escapeHtml(getInitials(emp.nome))}
+            </div>
+            <div class="min-w-0">
+              <h3 class="text-base font-bold text-campeao-ink truncate">${escapeHtml(emp.nome)}</h3>
+              <p class="text-xs text-campeao-muted truncate">${escapeHtml(emp.matricula)} • ${escapeHtml(emp.cargo)}</p>
+            </div>
+          </div>
+          <span class="px-3 py-1 rounded-full text-xs font-bold bg-campeao-surface border border-campeao-line text-campeao-ink shrink-0">
+            #${idx + 1} Lugar
+          </span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5 text-center">
+          <div class="p-3 rounded-2xl bg-campeao-surface border border-campeao-line">
+            <p class="text-[11px] text-campeao-muted">Pontos</p>
+            <p class="text-sm sm:text-base font-bold text-campeao-greenDark">${fmtNum(emp.displayPts)}</p>
+          </div>
+          <div class="p-3 rounded-2xl bg-campeao-surface border border-campeao-line">
+            <p class="text-[11px] text-campeao-muted">Volume</p>
+            <p class="text-sm sm:text-base font-bold text-campeao-ink">${emp.displayVol} m³</p>
+          </div>
+          <div class="p-3 rounded-2xl bg-campeao-surface border border-campeao-line">
+            <p class="text-[11px] text-campeao-muted">Notas</p>
+            <p class="text-sm sm:text-base font-bold text-campeao-ink">${emp.displayNotas}</p>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-xs font-semibold">
+            <span class="text-campeao-muted">Progresso da Meta Semanal</span>
+            <span class="text-campeao-greenDark">${metaPct}%</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-campeao-surface overflow-hidden border border-campeao-line">
+            <div class="h-full bg-campeao-greenDark rounded-full" style="width: ${metaPct}%"></div>
+          </div>
+        </div>
+
+        ${ultimasNotas.length ? `
+          <div class="space-y-1.5">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-campeao-muted">Últimas Notas Separadas</p>
+            <div class="space-y-1.5">
+              ${ultimasNotas.map((n) => `
+                <div class="px-3 py-2 rounded-xl bg-campeao-surface border border-campeao-line flex items-center justify-between text-xs">
+                  <span class="font-semibold text-campeao-ink truncate">Pedido #${escapeHtml(n.numeroPedido)}</span>
+                  <span class="font-bold text-campeao-greenDark shrink-0">+${n.pontos} pts</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
+
+        <button type="button" onclick="closeDetailModal()" class="btn-ghost w-full py-2.5 rounded-xl text-xs font-semibold cursor-pointer">
+          Fechar
+        </button>
+      `;
+      document.getElementById('detailModal')?.classList.remove('hidden');
+    };
+
+    window.closeDetailModal = function () {
+      document.getElementById('detailModal')?.classList.add('hidden');
+    };
+
+    function renderLoginView() {
+      const isAdmLogin = state.loginRole === 'adm';
+      const defaultId = isAdmLogin ? 'ADM-001' : '2.468';
+      const defaultPass = isAdmLogin ? 'Campeao@2026' : '24682026';
+
+      return `
+        <div class="min-h-[82vh] flex items-center justify-center py-6">
+          <div class="w-full max-w-md hairline-card rounded-3xl p-6 sm:p-8 space-y-6">
+            <!-- Cabeçalho Institucional -->
+            <div class="text-center space-y-2">
+              <div class="w-14 h-14 mx-auto rounded-2xl bg-campeao-greenSoft border border-campeao-green/20 flex items-center justify-center text-campeao-greenDark">
+                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+                  <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+                  <path d="M4 22h16" />
+                  <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+                  <path d="M14 14.66V17c0 .55-.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+                  <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+                </svg>
+              </div>
+              <h1 class="text-lg sm:text-xl font-bold text-campeao-ink">Ranking dos Campeões</h1>
+              <p class="text-xs text-campeao-muted">Madeireira Campeão da Construção • Brasília-DF</p>
+            </div>
+
+            <!-- Seletor de Perfil -->
+            <div class="grid grid-cols-2 gap-1.5 bg-campeao-surface p-1 rounded-2xl border border-campeao-line">
+              <button
+                type="button"
+                onclick="setLoginRole('operador')"
+                class="py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${!isAdmLogin ? 'bg-white text-campeao-ink shadow-2xs border border-campeao-line' : 'text-campeao-muted'}"
+              >
+                Auxiliar de Estoque
+              </button>
+              <button
+                type="button"
+                onclick="setLoginRole('adm')"
+                class="py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${isAdmLogin ? 'bg-white text-campeao-ink shadow-2xs border border-campeao-line' : 'text-campeao-muted'}"
+              >
+                Administrador (ADM)
+              </button>
+            </div>
+
+            <!-- Formulário de Acesso -->
+            <form onsubmit="handleWebLogin(event)" class="space-y-4">
+              <div>
+                <label class="block text-xs font-semibold text-campeao-muted mb-1.5">
+                  ${isAdmLogin ? 'Matrícula Gerencial ADM' : 'Matrícula / Código Santri'}
+                </label>
+                <input
+                  id="loginMatriculaInput"
+                  type="text"
+                  value="${defaultId}"
+                  placeholder="${isAdmLogin ? 'ADM-001' : 'Ex: 2.468'}"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-campeao-line text-sm font-semibold text-campeao-ink uppercase"
+                  required
+                />
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-campeao-muted mb-1.5">Senha Corporativa</label>
+                <input
+                  id="loginSenhaInput"
+                  type="password"
+                  value="${defaultPass}"
+                  placeholder="••••••••"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-campeao-line text-sm font-semibold text-campeao-ink"
+                  required
+                />
+              </div>
+
+              ${state.loginError ? `
+                <div class="p-3 rounded-xl bg-red-50 border border-red-200 text-xs font-medium text-red-700">
+                  ${escapeHtml(state.loginError)}
+                </div>
+              ` : ''}
+
+              <button type="submit" class="btn-primary w-full py-3 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer">
+                Entrar no Sistema
+              </button>
+            </form>
+
+            <div class="pt-3 border-t border-campeao-line text-center space-y-1">
+              <p class="text-[11px] text-campeao-muted">
+                Acesso Rápido Demo: <strong>${isAdmLogin ? 'ADM-001 / Campeao@2026' : '2.468 (Francisco) / 24682026'}</strong>
+              </p>
+              <p class="text-[10px] text-campeao-subtle">Uso exclusivo interno • Sincronizado com o aplicativo</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function getRanked() {
+      const factor = state.period === 'hoje' ? 0.25 : state.period === 'mes' ? 3.8 : 1.0;
+      return state.colaboradores
+        .filter((c) => state.sectorFilter === 'TODOS' || c.setor === state.sectorFilter)
+        .map((c) => ({
+          ...c,
+          displayPts: Math.round(Number(c.pontos || 0) * factor),
+          displayVol: (Number(c.volumeM3 || 0) * factor).toFixed(1),
+          displayNotas: Math.max(0, Math.round(Number(c.notas || 0) * factor))
+        }))
+        .sort((a, b) => b.displayPts - a.displayPts);
+    }
+
+    // =========================================================================
+    // RENDERIZAÇÃO DAS TELAS RESPONSIVAS
+    // =========================================================================
+    function renderRankingView() {
+      const ranked = getRanked();
+      const first = ranked[0];
+      const second = ranked[1];
+      const third = ranked[2];
+      const totalPts = ranked.reduce((s, c) => s + c.displayPts, 0);
+      const totalNotas = ranked.reduce((s, c) => s + c.displayNotas, 0);
+
+      return `
+        <div class="space-y-6">
+          <!-- Barra de Filtros Responsiva -->
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div>
+              <h1 class="text-lg sm:text-xl lg:text-2xl font-bold text-campeao-ink">
+                ${state.tvMode ? 'Placar ao Vivo — Pátio Brasília-DF' : 'Ranking de Produtividade do Estoque'}
+              </h1>
+              <p class="text-xs sm:text-sm text-campeao-muted">Toque em qualquer auxiliar para visualizar detalhes e notas separadas.</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <select
+                onchange="setSectorFilter(this.value)"
+                aria-label="Filtrar por setor"
+                class="px-3 py-2 rounded-xl border border-campeao-line bg-white text-xs font-semibold text-campeao-ink"
+              >
+                <option value="TODOS" ${state.sectorFilter === 'TODOS' ? 'selected' : ''}>Todos os Setores</option>
+                <option value="Expedição" ${state.sectorFilter === 'Expedição' ? 'selected' : ''}>Expedição</option>
+                <option value="Pátio & Corte" ${state.sectorFilter === 'Pátio & Corte' ? 'selected' : ''}>Pátio & Corte</option>
+                <option value="Balcão Brasília" ${state.sectorFilter === 'Balcão Brasília' ? 'selected' : ''}>Balcão Brasília</option>
+              </select>
+
+              <div class="flex bg-white p-1 rounded-xl border border-campeao-line">
+                <button type="button" onclick="setPeriod('hoje')" class="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${state.period === 'hoje' ? 'bg-campeao-greenDark text-white' : 'text-campeao-muted'}">Hoje</button>
+                <button type="button" onclick="setPeriod('semana')" class="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${state.period === 'semana' ? 'bg-campeao-greenDark text-white' : 'text-campeao-muted'}">Semana</button>
+                <button type="button" onclick="setPeriod('mes')" class="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${state.period === 'mes' ? 'bg-campeao-greenDark text-white' : 'text-campeao-muted'}">Mês</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPIs Compactos (2 colunas no mobile, 4 no desktop) -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div class="hairline-card rounded-2xl p-4">
+              <p class="text-[11px] font-semibold text-campeao-muted">Pontos no Período</p>
+              <p class="text-lg sm:text-xl font-bold text-campeao-greenDark mt-1">${fmtNum(totalPts)}</p>
+            </div>
+            <div class="hairline-card rounded-2xl p-4">
+              <p class="text-[11px] font-semibold text-campeao-muted">Notas Separadas</p>
+              <p class="text-lg sm:text-xl font-bold text-campeao-ink mt-1">${fmtNum(totalNotas)}</p>
+            </div>
+            <div class="hairline-card rounded-2xl p-4">
+              <p class="text-[11px] font-semibold text-campeao-muted">Auxiliares no Placar</p>
+              <p class="text-lg sm:text-xl font-bold text-campeao-ink mt-1">${ranked.length}</p>
+            </div>
+            <div class="hairline-card rounded-2xl p-4">
+              <p class="text-[11px] font-semibold text-campeao-muted">Meta Semanal</p>
+              <p class="text-lg sm:text-xl font-bold text-campeao-amber mt-1">${fmtNum(state.metaSemanal)} pts</p>
+            </div>
+          </div>
+
+          <!-- Top 3 Pódio (Empilhado no mobile, lado a lado no tablet/desktop/TV) -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 items-end">
+            ${second ? `
+              <button type="button" onclick="openDetailModal('${second.id}')" class="order-2 sm:order-1 podio-crown rounded-3xl p-4 sm:p-5 text-center space-y-2 cursor-pointer transition hover:-translate-y-0.5">
+                <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white text-campeao-greenDark border border-emerald-200">2º Lugar</span>
+                <div class="w-12 h-12 sm:w-14 sm:h-14 mx-auto rounded-full bg-white border border-emerald-200 flex items-center justify-center text-sm sm:text-base font-bold text-campeao-greenDark">
+                  ${escapeHtml(getInitials(second.nome))}
+                </div>
+                <p class="text-sm sm:text-base font-bold text-campeao-ink truncate">${escapeHtml(second.nome)}</p>
+                <p class="text-xs text-campeao-muted truncate">${escapeHtml(second.matricula)} • ${escapeHtml(second.setor)}</p>
+                <p class="text-base sm:text-lg font-extrabold text-campeao-greenDark">${fmtNum(second.displayPts)} pts</p>
+              </button>
+            ` : ''}
+
+            ${first ? `
+              <button type="button" onclick="openDetailModal('${first.id}')" class="order-1 sm:order-2 podio-gold rounded-3xl p-5 sm:p-6 text-center space-y-2 cursor-pointer transition hover:-translate-y-0.5">
+                <div class="text-2xl leading-none" title="Líder da Unidade">👑</div>
+                <span class="inline-block px-3 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-campeao-amber border border-amber-300">1º LÍDER</span>
+                <div class="w-14 h-14 sm:w-16 sm:h-16 mx-auto rounded-full bg-white border-2 border-amber-300 flex items-center justify-center text-base sm:text-lg font-bold text-campeao-amber">
+                  ${escapeHtml(getInitials(first.nome))}
+                </div>
+                <p class="text-base sm:text-lg font-bold text-campeao-ink truncate">${escapeHtml(first.nome)}</p>
+                <p class="text-xs text-campeao-muted truncate">${escapeHtml(first.matricula)} • ${escapeHtml(first.setor)}</p>
+                <p class="text-xl sm:text-2xl font-extrabold text-campeao-amber">${fmtNum(first.displayPts)} pts</p>
+              </button>
+            ` : ''}
+
+            ${third ? `
+              <button type="button" onclick="openDetailModal('${third.id}')" class="order-3 podio-bronze rounded-3xl p-4 sm:p-5 text-center space-y-2 cursor-pointer transition hover:-translate-y-0.5">
+                <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white text-orange-700 border border-orange-200">3º Lugar</span>
+                <div class="w-12 h-12 sm:w-14 sm:h-14 mx-auto rounded-full bg-white border border-orange-200 flex items-center justify-center text-sm sm:text-base font-bold text-orange-700">
+                  ${escapeHtml(getInitials(third.nome))}
+                </div>
+                <p class="text-sm sm:text-base font-bold text-campeao-ink truncate">${escapeHtml(third.nome)}</p>
+                <p class="text-xs text-campeao-muted truncate">${escapeHtml(third.matricula)} • ${escapeHtml(third.setor)}</p>
+                <p class="text-base sm:text-lg font-extrabold text-orange-700">${fmtNum(third.displayPts)} pts</p>
+              </button>
+            ` : ''}
+          </div>
+
+          <!-- Classificação Geral -->
+          <div class="hairline-card rounded-3xl overflow-hidden divide-y divide-campeao-line">
+            <div class="px-4 sm:px-5 py-3 bg-campeao-surface flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-campeao-muted">
+              <span>Classificação Geral</span>
+              <span>Pontuação</span>
+            </div>
+            ${ranked.map((emp, idx) => `
+              <button type="button" onclick="openDetailModal('${emp.id}')" class="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-campeao-surface/60 transition cursor-pointer">
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class="w-6 text-xs sm:text-sm font-bold text-campeao-muted shrink-0">${idx + 1}º</span>
+                  <div class="w-10 h-10 rounded-xl bg-campeao-surface border border-campeao-line flex items-center justify-center text-xs font-bold text-campeao-ink shrink-0">
+                    ${escapeHtml(getInitials(emp.nome))}
+                  </div>
+                  <div class="min-w-0">
+                    <p class="text-xs sm:text-sm font-bold text-campeao-ink truncate">${escapeHtml(emp.nome)}</p>
+                    <p class="text-[11px] sm:text-xs text-campeao-muted truncate">${escapeHtml(emp.matricula)} • ${escapeHtml(emp.cargo)} • ${escapeHtml(emp.setor)}</p>
+                  </div>
+                </div>
+                <div class="text-right shrink-0">
+                  <p class="text-xs sm:text-sm font-bold text-campeao-greenDark tabular-nums">${fmtNum(emp.displayPts)} pts</p>
+                  <p class="text-[11px] text-campeao-muted">${emp.displayNotas} notas • ${emp.displayVol} m³</p>
+                </div>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderNotasView() {
+      const isAdm = state.role === 'adm';
+      const previewPts = calculatePoints({
+        itens: state.previewNota.itens,
+        metrosLineares: state.previewNota.ml,
+        unidades: state.previewNota.un,
+        volumeM3: state.previewNota.m3
+      });
+
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Formulário de Lançamento / Posse de Nota -->
+          <form onsubmit="submitWebReceipt(event)" class="lg:col-span-5 hairline-card rounded-3xl p-5 sm:p-6 space-y-4">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-campeao-greenDark">Registro & Posse de Nota</span>
+                <h2 class="text-base sm:text-lg font-bold text-campeao-ink">Lançar Nota do Santri</h2>
+              </div>
+              <div class="text-right shrink-0">
+                <span class="block text-[10px] font-semibold text-campeao-muted">Prévia</span>
+                <span id="notaPointsPreview" class="text-sm font-extrabold text-campeao-greenDark">+${previewPts} pts</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-campeao-muted mb-1">Nº do Pedido Santri *</label>
+                <input id="notaPedido" type="text" placeholder="Ex: 6.397.024" class="w-full px-3.5 py-2.5 rounded-xl border border-campeao-line text-xs sm:text-sm font-semibold" required />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-campeao-muted mb-1">Nº da Entrega</label>
+                <input id="notaEntrega" type="text" placeholder="Ex: 8.369.361" class="w-full px-3.5 py-2.5 rounded-xl border border-campeao-line text-xs sm:text-sm" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-campeao-muted mb-1">Auxiliar de Estoque Responsável *</label>
+              <select id="notaColaborador" class="w-full px-3.5 py-2.5 rounded-xl border border-campeao-line text-xs sm:text-sm font-semibold bg-white" required>
+                ${state.colaboradores.map((c) => `
+                  <option value="${escapeHtml(c.matricula)}">${escapeHtml(c.matricula)} • ${escapeHtml(c.nome)} (${escapeHtml(c.setor)})</option>
+                `).join('')}
+              </select>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-campeao-muted mb-1">Itens</label>
+                <input id="notaItens" type="number" min="0" value="${state.previewNota.itens}" oninput="updateNotaPreview()" class="w-full px-3 py-2 rounded-xl border border-campeao-line text-xs sm:text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-campeao-muted mb-1">Metros (MT)</label>
+                <input id="notaMl" type="number" step="0.1" min="0" value="${state.previewNota.ml}" oninput="updateNotaPreview()" class="w-full px-3 py-2 rounded-xl border border-campeao-line text-xs sm:text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-campeao-muted mb-1">Peças (PC)</label>
+                <input id="notaUn" type="number" step="1" min="0" value="${state.previewNota.un}" oninput="updateNotaPreview()" class="w-full px-3 py-2 rounded-xl border border-campeao-line text-xs sm:text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-campeao-muted mb-1">Volume (m³)</label>
+                <input id="notaM3" type="number" step="0.1" min="0" value="${state.previewNota.m3}" oninput="updateNotaPreview()" class="w-full px-3 py-2 rounded-xl border border-campeao-line text-xs sm:text-sm" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-campeao-muted mb-1">Descrição dos Materiais</label>
+              <input id="notaDescricao" type="text" placeholder="Ex: Cabos flexíveis, disjuntores ou chapas MDF..." class="w-full px-3.5 py-2.5 rounded-xl border border-campeao-line text-xs sm:text-sm" />
+            </div>
+
+            <button type="submit" class="btn-primary w-full py-3 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer">
+              Confirmar e Creditar Pontos no Banco
+            </button>
+          </form>
+
+          <!-- Histórico em Tempo Real -->
+          <div class="lg:col-span-7 hairline-card rounded-3xl overflow-hidden divide-y divide-campeao-line">
+            <div class="px-5 py-3.5 bg-campeao-surface flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-campeao-muted">Histórico Sincronizado de Notas (${state.notas.length})</span>
+              <span class="text-xs font-semibold text-campeao-greenDark">Tempo Real</span>
+            </div>
+            ${state.notas.map((n) => `
+              <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="space-y-1 min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs sm:text-sm font-bold text-campeao-ink">Pedido #${escapeHtml(n.numeroPedido)}</span>
+                    ${n.entrega ? `<span class="text-xs text-campeao-muted">• Entrega ${escapeHtml(n.entrega)}</span>` : ''}
+                    <span class="px-2.5 py-0.5 rounded-md bg-campeao-surface border border-campeao-line text-[11px] font-bold text-campeao-ink">
+                      ${escapeHtml(n.colaboradorMatricula)} • ${escapeHtml(n.colaboradorNome)}
+                    </span>
+                  </div>
+                  <p class="text-xs text-campeao-ink">${escapeHtml(n.descricao)}</p>
+                  <p class="text-[11px] text-campeao-muted">${n.itens} itens • ${n.metrosLineares || 0} MT • ${n.unidades || 0} PC • ${n.volumeM3 || 0} m³ • ${fmtTime(n.createdAt)}</p>
+                </div>
+
+                <div class="flex items-center justify-between sm:justify-end gap-2 shrink-0">
+                  <span class="text-sm font-bold text-campeao-greenDark">+${n.pontos} pts</span>
+                  ${isAdm ? `
+                    <button type="button" onclick="revertNotaByAdmin('${n.id}')" class="btn-ghost px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-red-700 cursor-pointer">
+                      Estornar
+                    </button>
+                  ` : ''}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderEquipeView() {
+      const isAdm = state.role === 'adm';
+      const filtered = state.colaboradores.filter((c) => {
+        const q = state.searchQuery.toLowerCase();
+        return !q || c.nome.toLowerCase().includes(q) || c.matricula.toLowerCase().includes(q) || c.setor.toLowerCase().includes(q);
+      });
+
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          ${isAdm ? `
+            <form onsubmit="createColaboradorWeb(event)" class="lg:col-span-4 hairline-card rounded-3xl p-5 sm:p-6 space-y-3.5">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-campeao-greenDark">Gestão ADM</span>
+              <h2 class="text-base sm:text-lg font-bold text-campeao-ink">Cadastrar Auxiliar</h2>
+              <input id="empNome" type="text" placeholder="Nome completo *" class="w-full px-3.5 py-2.5 rounded-xl border border-campeao-line text-xs sm:text-sm" required />
+              <div class="grid grid-cols-2 gap-2.5">
+                <input id="empMatricula" type="text" placeholder="Matrícula *" class="px-3.5 py-2.5 rounded-xl border border-campeao-line text-xs sm:text-sm uppercase" required />
+                <input id="empPontos" type="number" min="0" value="0" placeholder="Pts iniciais" class="px-3.5 py-2.5 rounded-xl border border-campeao-line text-xs sm:text-sm" />
+              </div>
+              <input id="empCargo" type="text" placeholder="Cargo (ex: Auxiliar de Estoque) *" class="w-full px-3.5 py-2.5 rounded-xl border border-campeao-line text-xs sm:text-sm" required />
+              <select id="empSetor" class="w-full px-3.5 py-2.5 rounded-xl border border-campeao-line text-xs sm:text-sm bg-white">
+                <option value="Expedição">Expedição</option>
+                <option value="Pátio & Corte">Pátio & Corte</option>
+                <option value="Balcão Brasília">Balcão Brasília</option>
+              </select>
+              <button type="submit" class="btn-primary w-full py-2.5 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer">
+                Salvar no Banco
+              </button>
+            </form>
+          ` : ''}
+
+          <div class="${isAdm ? 'lg:col-span-8' : 'lg:col-span-12'} space-y-4">
+            <input
+              type="text"
+              value="${escapeHtml(state.searchQuery)}"
+              oninput="state.searchQuery = this.value; render()"
+              placeholder="Buscar auxiliar por nome, matrícula ou setor..."
+              class="w-full px-4 py-3 rounded-2xl bg-white border border-campeao-line text-xs sm:text-sm"
+            />
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              ${filtered.map((emp) => {
+                const managing = isAdm && state.managingEmpId === emp.id;
+                return `
+                  <div class="hairline-card rounded-2xl p-4 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-10 h-10 rounded-xl bg-campeao-greenSoft border border-campeao-green/20 flex items-center justify-center text-xs font-bold text-campeao-greenDark shrink-0">
+                          ${escapeHtml(getInitials(emp.nome))}
+                        </div>
+                        <div class="min-w-0">
+                          <p class="text-sm font-bold text-campeao-ink truncate">${escapeHtml(emp.nome)}</p>
+                          <p class="text-xs text-campeao-muted truncate">${escapeHtml(emp.matricula)} • ${escapeHtml(emp.setor)}</p>
+                        </div>
+                      </div>
+                      <div class="text-right shrink-0">
+                        <p class="text-xs sm:text-sm font-bold text-campeao-greenDark">${fmtNum(emp.pontos)} pts</p>
+                        ${isAdm ? `
+                          <button type="button" onclick="toggleManageEmp('${emp.id}')" class="btn-ghost mt-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer">
+                            ${managing ? 'Fechar' : 'Ajustar'}
+                          </button>
+                        ` : ''}
+                      </div>
+                    </div>
+
+                    ${managing ? `
+                      <div class="pt-3 border-t border-campeao-line space-y-2">
+                        <p class="text-[11px] font-bold text-campeao-muted">Ajuste Manual Protegido por PIN ADM</p>
+                        <div class="grid grid-cols-3 gap-2">
+                          <input id="adjDelta-${emp.id}" type="number" placeholder="+50 / -20" class="px-2.5 py-2 rounded-xl border border-campeao-line text-xs" />
+                          <input id="adjMotivo-${emp.id}" type="text" placeholder="Motivo do ajuste" class="col-span-2 px-2.5 py-2 rounded-xl border border-campeao-line text-xs" />
+                        </div>
+                        <button type="button" onclick="adjustColaboradorPoints('${emp.id}')" class="btn-primary w-full py-2 rounded-xl text-xs font-semibold cursor-pointer">
+                          Aplicar Ajuste
+                        </button>
+                      </div>
+                    ` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRelatoriosView() {
+      const totalPts = state.colaboradores.reduce((s, c) => s + Number(c.pontos || 0), 0);
+      const totalVol = state.colaboradores.reduce((s, c) => s + Number(c.volumeM3 || 0), 0).toFixed(1);
+      const w = state.weights;
+
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h1 class="text-lg sm:text-xl font-bold text-campeao-ink">Relatórios, Pesos & Auditoria ADM</h1>
+              <p class="text-xs sm:text-sm text-campeao-muted">Configuração sincronizada com o banco de dados do aplicativo.</p>
+            </div>
+            <button type="button" onclick="exportCsvWeb()" class="btn-primary px-4 py-2.5 rounded-xl text-xs font-semibold cursor-pointer self-start sm:self-auto">
+              Exportar Relatório CSV
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="hairline-card rounded-2xl p-4">
+              <p class="text-xs text-campeao-muted">Pontuação Acumulada</p>
+              <p class="text-xl font-bold text-campeao-greenDark mt-1">${fmtNum(totalPts)} pts</p>
+            </div>
+            <div class="hairline-card rounded-2xl p-4">
+              <p class="text-xs text-campeao-muted">Volume Movimentado</p>
+              <p class="text-xl font-bold text-campeao-ink mt-1">${totalVol} m³</p>
+            </div>
+            <div class="hairline-card rounded-2xl p-4">
+              <p class="text-xs text-campeao-muted">Notas Auditadas</p>
+              <p class="text-xl font-bold text-campeao-amber mt-1">${state.notas.length}</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Configuração dos Pesos de Pontuação -->
+            <form onsubmit="saveWeightsWeb(event)" class="lg:col-span-5 hairline-card rounded-3xl p-5 sm:p-6 space-y-4">
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-campeao-greenDark">Regra de Premiação</span>
+                <h2 class="text-base font-bold text-campeao-ink">Pesos de Pontuação da Unidade</h2>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11px] font-semibold text-campeao-muted mb-1">Base por Nota (pts)</label>
+                  <input id="wBaseNota" type="number" min="0" value="${w.baseNota}" class="w-full px-3 py-2 rounded-xl border border-campeao-line text-xs sm:text-sm font-semibold" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-campeao-muted mb-1">Por Item SKU (pts)</label>
+                  <input id="wPorItem" type="number" min="0" value="${w.porItem}" class="w-full px-3 py-2 rounded-xl border border-campeao-line text-xs sm:text-sm font-semibold" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-campeao-muted mb-1">Metro Linear MT (pts)</label>
+                  <input id="wPorMl" type="number" min="0" value="${w.porMetroLinear}" class="w-full px-3 py-2 rounded-xl border border-campeao-line text-xs sm:text-sm font-semibold" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-campeao-muted mb-1">Peça / Unidade (pts)</label>
+                  <input id="wPorUn" type="number" min="0" value="${w.porUnidade}" class="w-full px-3 py-2 rounded-xl border border-campeao-line text-xs sm:text-sm font-semibold" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-campeao-muted mb-1">Volume m³ (pts)</label>
+                  <input id="wPorM3" type="number" min="0" value="${w.porM3}" class="w-full px-3 py-2 rounded-xl border border-campeao-line text-xs sm:text-sm font-semibold" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-campeao-muted mb-1">Bônus Carga ≥2m³</label>
+                  <input id="wBonusCarga" type="number" min="0" value="${w.bonusCargaM3}" class="w-full px-3 py-2 rounded-xl border border-campeao-line text-xs sm:text-sm font-semibold" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-semibold text-campeao-muted mb-1">Meta Semanal por Auxiliar (pts)</label>
+                <input id="wMetaSemanal" type="number" min="500" step="100" value="${state.metaSemanal}" class="w-full px-3 py-2 rounded-xl border border-campeao-line text-xs sm:text-sm font-semibold" />
+              </div>
+
+              <button type="submit" class="btn-primary w-full py-2.5 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer">
+                Salvar Regras de Pontuação
+              </button>
+            </form>
+
+            <!-- Trilha de Auditoria -->
+            <div class="lg:col-span-7 hairline-card rounded-3xl overflow-hidden divide-y divide-campeao-line">
+              <div class="px-5 py-3.5 bg-campeao-surface flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-campeao-muted">Trilha de Auditoria Corporativa</span>
+                <span class="text-xs text-campeao-muted">${state.auditLogs.length} eventos</span>
+              </div>
+              ${state.auditLogs.length === 0 ? `
+                <div class="p-6 text-center text-xs text-campeao-muted">
+                  Nenhuma alteração gerencial registrada nesta sessão.
+                </div>
+              ` : state.auditLogs.slice(0, 12).map((log) => `
+                <div class="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                  <div class="min-w-0">
+                    <span class="font-bold text-campeao-ink">${escapeHtml(log.actionType)}</span>
+                    <span class="text-campeao-muted"> • ${escapeHtml(log.reason)}</span>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0 text-[11px] text-campeao-muted">
+                    ${log.newValue ? `<span class="font-semibold text-campeao-greenDark">${escapeHtml(log.newValue)}</span>` : ''}
+                    <span>${fmtTime(log.createdAt)}</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      const header = document.getElementById('appHeader');
+      const mobileNav = document.getElementById('mobileBottomNav');
+      const main = document.getElementById('mainContainer');
+      if (!main) return;
+
+      if (!state.isAuthenticated) {
+        if (header) header.classList.add('hidden');
+        if (mobileNav) mobileNav.classList.add('hidden');
+        main.innerHTML = renderLoginView();
+        return;
+      }
+
+      if (header) header.classList.remove('hidden');
+      if (mobileNav) mobileNav.classList.remove('hidden');
+
+      const userBadge = document.getElementById('loggedUserBadge');
+      if (userBadge) {
+        userBadge.textContent = `${state.loggedUserMatricula} • ${state.role === 'adm' ? 'ADM' : 'Auxiliar'}`;
+      }
+
+      const isAdm = state.role === 'adm';
+
+      // Atualiza abas Desktop
+      document.querySelectorAll('.nav-tab').forEach((btn) => {
+        const t = btn.getAttribute('data-tab');
+        if (t === 'relatorios' && !isAdm) {
+          btn.classList.add('hidden');
+        } else {
+          btn.classList.remove('hidden');
+        }
+        const active = state.activeTab === t;
+        btn.className = active
+          ? 'nav-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-campeao-ink shadow-2xs border border-campeao-line cursor-pointer'
+          : 'nav-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold text-campeao-muted hover:text-campeao-ink cursor-pointer';
+      });
+
+      // Atualiza barra inferior Mobile
+      const mobileGrid = document.getElementById('mobileNavGrid');
+      if (mobileGrid) {
+        mobileGrid.className = isAdm ? 'grid grid-cols-4 gap-1 max-w-md mx-auto' : 'grid grid-cols-3 gap-1 max-w-md mx-auto';
+      }
+      document.querySelectorAll('.mobile-nav-btn').forEach((btn) => {
+        const t = btn.getAttribute('data-mobile-tab');
+        if (t === 'relatorios' && !isAdm) {
+          btn.classList.add('hidden');
+        } else {
+          btn.classList.remove('hidden');
+        }
+        const active = state.activeTab === t;
+        btn.className = active
+          ? 'mobile-nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-[11px] font-semibold bg-campeao-greenSoft text-campeao-greenDark cursor-pointer'
+          : 'mobile-nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-[11px] font-semibold text-campeao-muted cursor-pointer';
+      });
+
+      const tvLabel = document.getElementById('tvModeLabel');
+      if (tvLabel) {
+        tvLabel.textContent = state.tvMode ? 'Sair TV' : 'Modo TV';
+      }
+
+      if (state.tvMode || state.activeTab === 'ranking') {
+        main.innerHTML = renderRankingView();
+      } else if (state.activeTab === 'notas') {
+        main.innerHTML = renderNotasView();
+      } else if (state.activeTab === 'equipe') {
+        main.innerHTML = renderEquipeView();
+      } else if (state.activeTab === 'relatorios') {
+        main.innerHTML = renderRelatoriosView();
+      }
+    }
+
+    render();
+    initFirebaseSync();
+  </script>
+</body>
+</html>
