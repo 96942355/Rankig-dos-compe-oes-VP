@@ -404,27 +404,26 @@
           render();
           return;
         }
-
-        const app = initializeApp(EMBEDDED_FIREBASE_CONFIG);
-        state.auth = getAuth(app);
-        state.db = getFirestore(app);
-
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(state.auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(state.auth);
-        }
-
-        onAuthStateChanged(state.auth, (user) => {
-          if (!user) return;
-          state.user = user;
-          state.dbConnected = true;
-          state.dbModeLabel = 'Banco Conectado • Ao Vivo';
-          updateDbBadge();
-          attachFirestoreListeners();
+        const response = await fetch(`${SUPABASE_CONFIG.url}/rest/v1/rpc/health_check`, {
+          method: 'POST',
+          headers: {
+            apikey: SUPABASE_CONFIG.publishableKey,
+            Authorization: `Bearer ${SUPABASE_CONFIG.publishableKey}`,
+            'Content-Type': 'application/json'
+          },
+          body: '{}'
         });
+        if (response.ok) {
+          state.dbConnected = false;
+          state.dbModeLabel = 'Supabase Disponível • Dados locais';
+        } else {
+          state.dbConnected = false;
+          state.dbModeLabel = 'Supabase Offline';
+        }
+        updateDbBadge();
+        render();
       } catch (err) {
-        console.error('Falha ao conectar no Firebase:', err);
+        console.error('Falha ao conectar no Supabase:', err);
         state.dbConnected = false;
         state.dbModeLabel = 'Offline / Local';
         updateDbBadge();
