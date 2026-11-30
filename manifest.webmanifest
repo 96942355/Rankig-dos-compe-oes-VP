@@ -1,0 +1,18 @@
+{
+  "name": "Ranking dos Campeões",
+  "short_name": "Campeões",
+  "description": "Ranking da unidade de Brasília",
+  "start_url": "/Rankig-dos-compe-oes-VP/",
+  "scope": "/Rankig-dos-compe-oes-VP/",
+  "display": "standalone",
+  "background_color": "#f4f7f5",
+  "theme_color": "#153f2a",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
